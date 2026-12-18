@@ -1,6 +1,6 @@
 /* Football Mafia: keeps the app's own files for opening offline. Always tries the network first,
    so a new version shows up on the next open. Pool data never goes through here. */
-const CACHE = 'fm-v2';
+const CACHE = 'fm-v1';
 const SHELL = ['./', './index.html', './fm.js', './config.js', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
