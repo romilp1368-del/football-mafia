@@ -93,40 +93,77 @@ body[data-layout=phone] .seg .lbl{display:none}
 <section class="band tab" data-tab="board" id="sec-ucl">
 <style>
 #sec-ucl{padding-bottom:0}
-.ucl{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:14px;padding:16px 18px;display:grid;gap:12px}
-.ucl h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ucl .tag{font:700 12px Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:var(--yel);color:#1c1700;border-radius:999px;padding:3px 10px}
-.ucl p,.ucl ol{margin:0}.ucl ol{padding-left:22px;display:grid;gap:4px}
+.ucl{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ucl-hd{background:var(--pitch);color:#f3f8f2;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.ucl-hd h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ucl-hd .tag{font:700 12px Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:var(--yel);color:#1c1700;border-radius:999px;padding:3px 10px}
+.ucl-hd .cnt{color:#cfe3d4;font-weight:600}
+.ucl-bd{padding:18px 20px;display:grid;gap:18px}
+.ucl h3{margin:0 0 8px;font-size:22px}
+.ucl p,.ucl ol{margin:0}.ucl ol{padding-left:22px;display:grid;gap:6px}
 .ucl table td.num,.ucl table th.num{text-align:right;white-space:nowrap}
-.ucl select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;max-width:100%}
-.ucl .pick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ucl .pick label{font-weight:600}
-.ucl .grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.ucl .g{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
-.ucl .g b{font:700 19px "Barlow Condensed",Barlow,sans-serif}.ucl .g .n{font-size:13px;color:var(--mut);font-weight:600}.ucl .g.me{border-color:var(--yel);box-shadow:inset 0 0 0 1px var(--yel)}
-.ucl .rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-body[data-layout=phone] .ucl .grp{grid-template-columns:1fr 1fr}
+.ucl .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px 28px;align-items:start}
+.ucl .card2{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ucl .favs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ucl .chip{position:relative;display:grid;gap:2px;text-align:left;padding:12px 14px;min-height:72px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.ucl .chip b{font:700 20px "Barlow Condensed",Barlow,sans-serif}.ucl .chip .sm{font-size:13px}
+.ucl .chip[aria-pressed=true]{border-color:var(--yel);background:light-dark(#fff6cc,#2a2510);box-shadow:inset 0 0 0 2px var(--yel)}
+.ucl .chip[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--yel);color:#1c1700;font:700 13px/22px Barlow,sans-serif;text-align:center}
+.ucl .chip:disabled{cursor:default;opacity:.6}.ucl .chip[aria-pressed=true]:disabled{opacity:1}
+.ucl .more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ucl .more .chip{min-height:40px;padding:6px 12px;display:inline-flex;align-items:center;font-weight:600}
+.ucl .more .chip[aria-pressed=true]{padding-right:36px}.ucl .more .chip[aria-pressed=true]::after{top:50%;transform:translateY(-50%)}
+.ucl .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ucl .dots{display:flex;gap:5px}.ucl .dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--yel)}.ucl .dots i.on{background:var(--yel)}
+.ucl .tally{display:grid;gap:8px}
+.ucl .trow{display:grid;grid-template-columns:120px 1fr 28px;gap:10px;align-items:center}
+.ucl .trow .tn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ucl .trow .tb{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.ucl .trow .tb i{display:block;height:100%;background:var(--pitch)}
+.ucl .trow .tc{font-weight:700;text-align:right}
+.ucl .trow .tw{grid-column:2/-1;font-size:13px;color:var(--mut);margin-top:-4px}
+.ucl .rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed var(--line);padding-top:14px}
+.ucl .rec select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;max-width:100%}
+.ucl .src{font-size:13px;color:var(--mut)}
+@media(max-width:900px){.ucl .two{grid-template-columns:1fr}.ucl .favs{grid-template-columns:1fr 1fr}}
+body[data-layout=phone] .ucl .two{grid-template-columns:1fr}body[data-layout=phone] .ucl .favs{grid-template-columns:1fr 1fr}
+body[data-layout=phone] .ucl-hd,body[data-layout=phone] .ucl-bd{padding-left:14px;padding-right:14px}
+body[data-layout=phone] .ucl .trow{grid-template-columns:96px 1fr 24px}
 </style>
 <div class="wrap"><div class="ucl">
- <div class="hd" style="margin:0"><h2><span class="tag">Vote</span>Champions League winner basket</h2><span class="cnt" id="uclCount">Loading picks…</span></div>
- <p><b>The plan:</b> we buy Champions League winner contracts on the four favorites, about $25 on each: Barcelona, Real Madrid, Arsenal and PSG. Each contract costs its price now and pays $1 if that team wins the competition.</p>
- <ol>
-  <li>Buy about $25 of contracts on each of the four.</li>
-  <li>Hold them through the knockouts. As other teams go out, the four still in get more likely to win, so their prices go up.</li>
-  <li>If they reach the semi-finals, either hold all of them to the final, or sell one or two at the higher price and keep the rest.</li>
- </ol>
- <table class="stack"><thead><tr><th>Team</th><th class="num">Price</th><th class="num">$25 buys</th><th class="num">Pays if they win</th><th class="num">Profit on that bet</th></tr></thead><tbody>
-  <tr><td>Barcelona</td><td class="num">24¢</td><td class="num">104 ($24.96)</td><td class="num">$104</td><td class="num up">+$79</td></tr>
-  <tr><td>Real Madrid</td><td class="num">22¢</td><td class="num">113 ($24.86)</td><td class="num">$113</td><td class="num up">+$88</td></tr>
-  <tr><td>Arsenal</td><td class="num">12¢</td><td class="num">208 ($24.96)</td><td class="num">$208</td><td class="num up">+$183</td></tr>
-  <tr><td>PSG</td><td class="num">14¢</td><td class="num">178 ($24.92)</td><td class="num">$178</td><td class="num up">+$153</td></tr>
- </tbody></table>
- <p><b>For the whole basket</b> (about $99.70 in all), only the winner’s contracts pay out and the other three bets go to $0. So the pool ends up <b>+$4</b> if Barcelona wins, <b>+$13</b> if Real Madrid wins, <b>+$108</b> if Arsenal wins, <b>+$78</b> if PSG wins, and <b>−$100</b> if any other team wins. Right now those four together have about a 72% chance.</p>
- <div class="pick"><label for="uclSel">Your pick</label><select id="uclSel" aria-label="Your team"><option value="">Choose a team…</option><optgroup label="Recommended"><option value="bar">Barcelona (recommended)</option><option value="rma">Real Madrid (recommended)</option><option value="ars">Arsenal (recommended)</option><option value="psg">PSG (recommended)</option></optgroup><optgroup label="Other teams"><option value="aek-athens">AEK Athens</option><option value="aston-villa">Aston Villa</option><option value="atletico-madrid">Atlético Madrid</option><option value="bayern-munich">Bayern Munich</option><option value="bod-glimt">Bodø/Glimt</option><option value="borussia-dortmund">Borussia Dortmund</option><option value="club-brugge">Club Brugge</option><option value="como">Como</option><option value="feyenoord">Feyenoord</option><option value="fenerbahce">Fenerbahçe</option><option value="galatasaray">Galatasaray</option><option value="inter-milan">Inter Milan</option><option value="lask">LASK</option><option value="lens">Lens</option><option value="lille">Lille</option><option value="liverpool">Liverpool</option><option value="manchester-city">Manchester City</option><option value="manchester-united">Manchester United</option><option value="napoli">Napoli</option><option value="porto">Porto</option><option value="psv-eindhoven">PSV Eindhoven</option><option value="rb-leipzig">RB Leipzig</option><option value="real-betis">Real Betis</option><option value="roma">Roma</option><option value="sabah">Sabah</option><option value="shakhtar-donetsk">Shakhtar Donetsk</option><option value="slavia-prague">Slavia Prague</option><option value="slovan-bratislava">Slovan Bratislava</option><option value="sporting-cp">Sporting CP</option><option value="vfb-stuttgart">VfB Stuttgart</option><option value="viking">Viking</option><option value="villarreal">Villarreal</option></optgroup><option value="__clear">Clear my pick</option></select></div>
- <p class="sm" id="uclMine"></p>
- <div class="grp" id="uclGrp"></div>
- <p class="sm" id="uclLeft"></p>
- <div class="rec" id="uclRec" hidden><span class="sm">Add a pick someone sent you:</span><select id="uclRecWho" aria-label="Who"></select><select id="uclRecC" aria-label="Their team"><optgroup label="Recommended"><option value="bar">Barcelona (recommended)</option><option value="rma">Real Madrid (recommended)</option><option value="ars">Arsenal (recommended)</option><option value="psg">PSG (recommended)</option></optgroup><optgroup label="Other teams"><option value="aek-athens">AEK Athens</option><option value="aston-villa">Aston Villa</option><option value="atletico-madrid">Atlético Madrid</option><option value="bayern-munich">Bayern Munich</option><option value="bod-glimt">Bodø/Glimt</option><option value="borussia-dortmund">Borussia Dortmund</option><option value="club-brugge">Club Brugge</option><option value="como">Como</option><option value="feyenoord">Feyenoord</option><option value="fenerbahce">Fenerbahçe</option><option value="galatasaray">Galatasaray</option><option value="inter-milan">Inter Milan</option><option value="lask">LASK</option><option value="lens">Lens</option><option value="lille">Lille</option><option value="liverpool">Liverpool</option><option value="manchester-city">Manchester City</option><option value="manchester-united">Manchester United</option><option value="napoli">Napoli</option><option value="porto">Porto</option><option value="psv-eindhoven">PSV Eindhoven</option><option value="rb-leipzig">RB Leipzig</option><option value="real-betis">Real Betis</option><option value="roma">Roma</option><option value="sabah">Sabah</option><option value="shakhtar-donetsk">Shakhtar Donetsk</option><option value="slavia-prague">Slavia Prague</option><option value="slovan-bratislava">Slovan Bratislava</option><option value="sporting-cp">Sporting CP</option><option value="vfb-stuttgart">VfB Stuttgart</option><option value="viking">Viking</option><option value="villarreal">Villarreal</option></optgroup><option value="">Clear their pick</option></select><button class="btn" type="button" id="uclRecBtn">Save</button></div>
- <p class="sm">Prices from Squawka’s Champions League winner page, read Dec 18, 2026 at 12:30 AM ET. They change every day. Fees aren’t included: at about 1.5¢ a contract, the roughly 600 contracts cost about $9 more.</p>
+ <div class="ucl-hd"><h2><span class="tag">Vote</span>Champions League winner</h2><span class="cnt" id="uclCount">Loading picks…</span></div>
+ <div class="ucl-bd">
+  <div class="two">
+   <div>
+    <h3>The plan</h3>
+    <ol>
+     <li>Buy about $25 of winner contracts on each of the four favorites: Barcelona, Real Madrid, Arsenal and PSG. Each contract pays $1 if that team wins.</li>
+     <li>Hold them through the knockouts. As other teams go out, the four still in get more likely to win, so their prices go up.</li>
+     <li>If they reach the semi-finals, hold all of them to the final, or sell one or two at the higher price and keep the rest.</li>
+    </ol>
+   </div>
+   <div class="card2">
+    <table class="stack"><thead><tr><th>Team</th><th class="num">Price</th><th class="num">$25 buys</th><th class="num">Profit if they win</th></tr></thead><tbody>
+     <tr><td>Barcelona</td><td class="num">24¢</td><td class="num">104</td><td class="num up">+$79</td></tr>
+     <tr><td>Real Madrid</td><td class="num">22¢</td><td class="num">113</td><td class="num up">+$88</td></tr>
+     <tr><td>Arsenal</td><td class="num">12¢</td><td class="num">208</td><td class="num up">+$183</td></tr>
+     <tr><td>PSG</td><td class="num">14¢</td><td class="num">178</td><td class="num up">+$153</td></tr>
+    </tbody></table>
+   </div>
+  </div>
+  <div>
+   <h3>Pick your 4 favorites to win it</h3>
+   <div class="bar"><span class="dots" id="uclDots" aria-hidden="true"></span><span class="sm" id="uclMine"></span></div>
+   <div class="favs" id="uclFavs" role="group" aria-label="Recommended teams" style="margin-top:10px"></div>
+   <details id="uclAll" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">All other teams</summary><div class="more" id="uclMore" role="group" aria-label="Other teams"></div></details>
+  </div>
+  <div>
+   <h3>How everyone picked</h3>
+   <div class="tally" id="uclTally"></div>
+   <p class="sm" id="uclLeft" style="margin-top:10px"></p>
+  </div>
+  <div class="rec" id="uclRec" hidden><span class="sm">Add picks someone sent you:</span><select id="uclRecWho" aria-label="Who"></select><select id="uclRec1" aria-label="Team 1"><option value="">—</option><optgroup label="Recommended"><option value="bar">Barcelona</option><option value="rma">Real Madrid</option><option value="ars">Arsenal</option><option value="psg">PSG</option></optgroup><optgroup label="Other teams"><option value="aek-athens">AEK Athens</option><option value="aston-villa">Aston Villa</option><option value="atletico-madrid">Atlético Madrid</option><option value="bayern-munich">Bayern Munich</option><option value="bod-glimt">Bodø/Glimt</option><option value="borussia-dortmund">Borussia Dortmund</option><option value="club-brugge">Club Brugge</option><option value="como">Como</option><option value="feyenoord">Feyenoord</option><option value="fenerbahce">Fenerbahçe</option><option value="galatasaray">Galatasaray</option><option value="inter-milan">Inter Milan</option><option value="lask">LASK</option><option value="lens">Lens</option><option value="lille">Lille</option><option value="liverpool">Liverpool</option><option value="manchester-city">Manchester City</option><option value="manchester-united">Manchester United</option><option value="napoli">Napoli</option><option value="porto">Porto</option><option value="psv-eindhoven">PSV Eindhoven</option><option value="rb-leipzig">RB Leipzig</option><option value="real-betis">Real Betis</option><option value="roma">Roma</option><option value="sabah">Sabah</option><option value="shakhtar-donetsk">Shakhtar Donetsk</option><option value="slavia-prague">Slavia Prague</option><option value="slovan-bratislava">Slovan Bratislava</option><option value="sporting-cp">Sporting CP</option><option value="vfb-stuttgart">VfB Stuttgart</option><option value="viking">Viking</option><option value="villarreal">Villarreal</option></optgroup></select><select id="uclRec2" aria-label="Team 2"><option value="">—</option><optgroup label="Recommended"><option value="bar">Barcelona</option><option value="rma">Real Madrid</option><option value="ars">Arsenal</option><option value="psg">PSG</option></optgroup><optgroup label="Other teams"><option value="aek-athens">AEK Athens</option><option value="aston-villa">Aston Villa</option><option value="atletico-madrid">Atlético Madrid</option><option value="bayern-munich">Bayern Munich</option><option value="bod-glimt">Bodø/Glimt</option><option value="borussia-dortmund">Borussia Dortmund</option><option value="club-brugge">Club Brugge</option><option value="como">Como</option><option value="feyenoord">Feyenoord</option><option value="fenerbahce">Fenerbahçe</option><option value="galatasaray">Galatasaray</option><option value="inter-milan">Inter Milan</option><option value="lask">LASK</option><option value="lens">Lens</option><option value="lille">Lille</option><option value="liverpool">Liverpool</option><option value="manchester-city">Manchester City</option><option value="manchester-united">Manchester United</option><option value="napoli">Napoli</option><option value="porto">Porto</option><option value="psv-eindhoven">PSV Eindhoven</option><option value="rb-leipzig">RB Leipzig</option><option value="real-betis">Real Betis</option><option value="roma">Roma</option><option value="sabah">Sabah</option><option value="shakhtar-donetsk">Shakhtar Donetsk</option><option value="slavia-prague">Slavia Prague</option><option value="slovan-bratislava">Slovan Bratislava</option><option value="sporting-cp">Sporting CP</option><option value="vfb-stuttgart">VfB Stuttgart</option><option value="viking">Viking</option><option value="villarreal">Villarreal</option></optgroup></select><select id="uclRec3" aria-label="Team 3"><option value="">—</option><optgroup label="Recommended"><option value="bar">Barcelona</option><option value="rma">Real Madrid</option><option value="ars">Arsenal</option><option value="psg">PSG</option></optgroup><optgroup label="Other teams"><option value="aek-athens">AEK Athens</option><option value="aston-villa">Aston Villa</option><option value="atletico-madrid">Atlético Madrid</option><option value="bayern-munich">Bayern Munich</option><option value="bod-glimt">Bodø/Glimt</option><option value="borussia-dortmund">Borussia Dortmund</option><option value="club-brugge">Club Brugge</option><option value="como">Como</option><option value="feyenoord">Feyenoord</option><option value="fenerbahce">Fenerbahçe</option><option value="galatasaray">Galatasaray</option><option value="inter-milan">Inter Milan</option><option value="lask">LASK</option><option value="lens">Lens</option><option value="lille">Lille</option><option value="liverpool">Liverpool</option><option value="manchester-city">Manchester City</option><option value="manchester-united">Manchester United</option><option value="napoli">Napoli</option><option value="porto">Porto</option><option value="psv-eindhoven">PSV Eindhoven</option><option value="rb-leipzig">RB Leipzig</option><option value="real-betis">Real Betis</option><option value="roma">Roma</option><option value="sabah">Sabah</option><option value="shakhtar-donetsk">Shakhtar Donetsk</option><option value="slavia-prague">Slavia Prague</option><option value="slovan-bratislava">Slovan Bratislava</option><option value="sporting-cp">Sporting CP</option><option value="vfb-stuttgart">VfB Stuttgart</option><option value="viking">Viking</option><option value="villarreal">Villarreal</option></optgroup></select><select id="uclRec4" aria-label="Team 4"><option value="">—</option><optgroup label="Recommended"><option value="bar">Barcelona</option><option value="rma">Real Madrid</option><option value="ars">Arsenal</option><option value="psg">PSG</option></optgroup><optgroup label="Other teams"><option value="aek-athens">AEK Athens</option><option value="aston-villa">Aston Villa</option><option value="atletico-madrid">Atlético Madrid</option><option value="bayern-munich">Bayern Munich</option><option value="bod-glimt">Bodø/Glimt</option><option value="borussia-dortmund">Borussia Dortmund</option><option value="club-brugge">Club Brugge</option><option value="como">Como</option><option value="feyenoord">Feyenoord</option><option value="fenerbahce">Fenerbahçe</option><option value="galatasaray">Galatasaray</option><option value="inter-milan">Inter Milan</option><option value="lask">LASK</option><option value="lens">Lens</option><option value="lille">Lille</option><option value="liverpool">Liverpool</option><option value="manchester-city">Manchester City</option><option value="manchester-united">Manchester United</option><option value="napoli">Napoli</option><option value="porto">Porto</option><option value="psv-eindhoven">PSV Eindhoven</option><option value="rb-leipzig">RB Leipzig</option><option value="real-betis">Real Betis</option><option value="roma">Roma</option><option value="sabah">Sabah</option><option value="shakhtar-donetsk">Shakhtar Donetsk</option><option value="slavia-prague">Slavia Prague</option><option value="slovan-bratislava">Slovan Bratislava</option><option value="sporting-cp">Sporting CP</option><option value="vfb-stuttgart">VfB Stuttgart</option><option value="viking">Viking</option><option value="villarreal">Villarreal</option></optgroup></select><button class="btn" type="button" id="uclRecBtn">Save</button></div>
+  <p class="src">Prices from Squawka’s Champions League winner page, read Dec 18, 2026 at 12:30 AM ET. They change every day. Fees aren’t included: about 1.5¢ a contract, roughly $9 for all four bets.</p>
+ </div>
 </div></div>
 </section>
 
@@ -2581,53 +2618,60 @@ $('pfList').addEventListener('click',async e=>{
  finally{proofBusy=false}
 });
 
-/* ---------- Champions League winner basket vote: each member picks a team from the dropdown. The pick sits on their
-      own chat doc (uclVote); the owner can add picks people texted him in pool/main (uclVotes); the newer one counts ---------- */
-const UCL_T=[["bar", "Barcelona"], ["rma", "Real Madrid"], ["ars", "Arsenal"], ["psg", "PSG"], ["aek-athens", "AEK Athens"], ["aston-villa", "Aston Villa"], ["atletico-madrid", "Atlético Madrid"], ["bayern-munich", "Bayern Munich"], ["bod-glimt", "Bodø/Glimt"], ["borussia-dortmund", "Borussia Dortmund"], ["club-brugge", "Club Brugge"], ["como", "Como"], ["feyenoord", "Feyenoord"], ["fenerbahce", "Fenerbahçe"], ["galatasaray", "Galatasaray"], ["inter-milan", "Inter Milan"], ["lask", "LASK"], ["lens", "Lens"], ["lille", "Lille"], ["liverpool", "Liverpool"], ["manchester-city", "Manchester City"], ["manchester-united", "Manchester United"], ["napoli", "Napoli"], ["porto", "Porto"], ["psv-eindhoven", "PSV Eindhoven"], ["rb-leipzig", "RB Leipzig"], ["real-betis", "Real Betis"], ["roma", "Roma"], ["sabah", "Sabah"], ["shakhtar-donetsk", "Shakhtar Donetsk"], ["slavia-prague", "Slavia Prague"], ["slovan-bratislava", "Slovan Bratislava"], ["sporting-cp", "Sporting CP"], ["vfb-stuttgart", "VfB Stuttgart"], ["viking", "Viking"], ["villarreal", "Villarreal"]],UCL_FAV=4,UCLN=Object.fromEntries(UCL_T);
+/* ---------- Champions League winner vote: each member picks up to 4 teams. Picks sit on their own chat doc
+      (uclVote {c:[ids], at}); the owner can add picks people texted him in pool/main (uclVotes); the newer one counts ---------- */
+const UCL_T=[["bar", "Barcelona"], ["rma", "Real Madrid"], ["ars", "Arsenal"], ["psg", "PSG"], ["aek-athens", "AEK Athens"], ["aston-villa", "Aston Villa"], ["atletico-madrid", "Atlético Madrid"], ["bayern-munich", "Bayern Munich"], ["bod-glimt", "Bodø/Glimt"], ["borussia-dortmund", "Borussia Dortmund"], ["club-brugge", "Club Brugge"], ["como", "Como"], ["feyenoord", "Feyenoord"], ["fenerbahce", "Fenerbahçe"], ["galatasaray", "Galatasaray"], ["inter-milan", "Inter Milan"], ["lask", "LASK"], ["lens", "Lens"], ["lille", "Lille"], ["liverpool", "Liverpool"], ["manchester-city", "Manchester City"], ["manchester-united", "Manchester United"], ["napoli", "Napoli"], ["porto", "Porto"], ["psv-eindhoven", "PSV Eindhoven"], ["rb-leipzig", "RB Leipzig"], ["real-betis", "Real Betis"], ["roma", "Roma"], ["sabah", "Sabah"], ["shakhtar-donetsk", "Shakhtar Donetsk"], ["slavia-prague", "Slavia Prague"], ["slovan-bratislava", "Slovan Bratislava"], ["sporting-cp", "Sporting CP"], ["vfb-stuttgart", "VfB Stuttgart"], ["viking", "Viking"], ["villarreal", "Villarreal"]],UCL_FAV=4,UCL_MAX=4,UCLN=Object.fromEntries(UCL_T),UCLP={bar:'24¢',rma:'22¢',ars:'12¢',psg:'14¢'};
+const uclList=c=>[...new Set((Array.isArray(c)?c:(c?[c]:[])).map(String).filter(k=>UCLN[k]))].slice(0,UCL_MAX);
 function uclTally(){
  const ms=members(),res={},rec=(pool&&typeof pool.uclVotes==='object'&&pool.uclVotes)||{};
- for(const m of ms){const r=rec[m.id];if(r&&typeof r==='object')res[m.id]={c:String(r.c||''),at:Number(r.at)||0}}
+ for(const m of ms){const r=rec[m.id];if(r&&typeof r==='object')res[m.id]={c:uclList(r.c),at:Number(r.at)||0}}
  for(const d of chatDocs){
   const p=d.player,v=d.uclVote;if(!p||!ms.some(m=>m.id===p)||!v||typeof v!=='object')continue;
-  const at=Number(v.at)||0;if(!res[p]||at>=res[p].at)res[p]={c:String(v.c||''),at};
+  const at=Number(v.at)||0;if(!res[p]||at>=res[p].at)res[p]={c:uclList(v.c),at};
  }
- for(const k in res)if(!UCLN[res[k].c])delete res[k];
+ for(const k in res)if(!res[k].c.length)delete res[k];
  return res;
 }
-let uclBusy=false;
+let uclBusy=false,uclMsg='';
 function renderUcl(){
- const grp=$('uclGrp');if(!grp)return;
- const ms=members(),tally=uclTally(),me=myPlayer(),mine=me&&tally[me]?tally[me].c:'';
- const can=!!db&&!!myId&&canChat&&!!me;
- $('uclCount').textContent=ms.length?`${Object.keys(tally).length} of ${ms.length} picked`:'';
- const sel=$('uclSel');if(document.activeElement!==sel)sel.value=mine||'';sel.disabled=!can||uclBusy;
- const shown=UCL_T.filter(([k],i)=>i<UCL_FAV||ms.some(m=>tally[m.id]&&tally[m.id].c===k));
- grp.innerHTML=shown.map(([k,n],i)=>{
-  const who=ms.filter(m=>tally[m.id]&&tally[m.id].c===k).map(m=>m.name);
-  return `<div class="g${mine===k?' me':''}"><span class="n">${who.length} backing${i<UCL_FAV?' · recommended':''}</span><b>${esc(n)}</b><span>${who.length?esc(who.join(', ')):'Nobody yet'}</span></div>`;
- }).join('');
- $('uclMine').textContent=!chatReady?'':!myId?'Sign in to vote.':!me?'Pick your name first to vote.':!canChat?'Your login can’t save a pick right now. Text Romil your team.':mine?`You’re backing ${UCLN[mine]}. Pick another team to switch.`:'Choose the team you want to back. You can change it any time.';
+ const fv=$('uclFavs');if(!fv)return;
+ const ms=members(),tally=uclTally(),me=myPlayer(),mine=me&&tally[me]?tally[me].c:[];
+ const can=!!db&&!!myId&&canChat&&!!me,full=mine.length>=UCL_MAX;
+ $('uclCount').textContent=ms.length?`${Object.keys(tally).length} of ${ms.length} have picked`:'';
+ const chip=([k,n],big)=>{const on=mine.includes(k);return `<button type="button" class="chip" data-ucl="${k}" aria-pressed="${on}"${can&&!uclBusy&&(on||!full)?'':' disabled'}><b>${esc(n)}</b>${big?`<span class="sm">Recommended · ${UCLP[k]}</span>`:''}</button>`};
+ fv.innerHTML=UCL_T.slice(0,UCL_FAV).map(t=>chip(t,true)).join('');
+ $('uclMore').innerHTML=UCL_T.slice(UCL_FAV).map(t=>chip(t,false)).join('');
+ if(mine.some(k=>!UCL_T.slice(0,UCL_FAV).some(t=>t[0]===k)))$('uclAll').open=true;
+ $('uclDots').innerHTML=Array.from({length:UCL_MAX},(_,i)=>`<i class="${i<mine.length?'on':''}"></i>`).join('');
+ $('uclMine').textContent=uclMsg||(!chatReady?'':!myId?'Sign in to vote.':!me?'Pick your name first to vote.':!canChat?'Your login can’t save picks right now. Text Romil your 4 teams.':full?`Your 4: ${mine.map(k=>UCLN[k]).join(', ')}. Tap one to remove it, then add another.`:`${mine.length} of 4 picked. Tap a team to add it.`);
+ const counts=UCL_T.map(([k,n],i)=>({k,n,i,who:ms.filter(m=>tally[m.id]&&tally[m.id].c.includes(k)).map(m=>m.name)})).filter(t=>t.i<UCL_FAV||t.who.length).sort((a,b)=>b.who.length-a.who.length||a.i-b.i);
+ const max=Math.max(1,ms.length);
+ $('uclTally').innerHTML=counts.map(t=>`<div class="trow"><span class="tn">${esc(t.n)}</span><span class="tb"><i style="width:${Math.round(t.who.length/max*100)}%"></i></span><span class="tc num">${t.who.length}</span>${t.who.length?`<span class="tw">${esc(t.who.join(', '))}</span>`:''}</div>`).join('');
  const left=ms.filter(m=>!tally[m.id]).map(m=>m.name);
- $('uclLeft').textContent=ms.length?(left.length?`Still to pick: ${left.join(', ')}.`:'Everyone has picked a team.'):'';
+ $('uclLeft').textContent=ms.length?(left.length?`Still to pick: ${left.join(', ')}.`:'Everyone has picked.'):'';
  $('uclRec').hidden=!owner||!db;
  if(owner){const w=$('uclRecWho'),cur=w.value;w.innerHTML=ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');if(cur&&ms.some(m=>m.id===cur))w.value=cur}
 }
-$('uclSel').addEventListener('change',async e=>{
- if(uclBusy||!db||!myId||!myPlayer())return;
- let c=e.target.value;if(c==='__clear')c='';
- uclBusy=true;e.target.blur();renderUcl();
+document.getElementById('sec-ucl').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ucl]');if(!b||b.disabled||uclBusy||!db||!myId)return;
+ const me=myPlayer();if(!me)return;
+ const cur=(uclTally()[me]||{c:[]}).c,k=b.dataset.ucl;
+ const c=cur.includes(k)?cur.filter(x=>x!==k):cur.length<UCL_MAX?[...cur,k]:null;if(!c)return;
+ uclBusy=true;uclMsg='';renderUcl();
  try{await db.doc('chat/'+myId).update({uclVote:{c,at:Date.now()},updatedAt:Date.now()})}
- catch(x){uclBusy=false;renderUcl();$('uclMine').textContent='Couldn’t save your pick. Check your connection and try again.';return}
- uclBusy=false;renderUcl();
+ catch(x){uclMsg='Couldn’t save your pick. Check your connection and try again.'}
+ uclBusy=false;renderUcl();uclMsg='';
 });
+$('uclRecWho').addEventListener('change',()=>{const r=uclTally()[$('uclRecWho').value];const c=r?r.c:[];[1,2,3,4].forEach(i=>$('uclRec'+i).value=c[i-1]||'')});
 $('uclRecBtn').addEventListener('click',async()=>{
  if(!owner||!db||uclBusy)return;
- const who=$('uclRecWho').value,c=$('uclRecC').value;if(!who)return;
+ const who=$('uclRecWho').value;if(!who)return;
+ const c=uclList([1,2,3,4].map(i=>$('uclRec'+i).value).filter(Boolean));
  const rec={...((pool&&typeof pool.uclVotes==='object'&&pool.uclVotes)||{})};rec[who]={c,at:Date.now()};
  uclBusy=true;
  try{await db.doc('pool/main').update({uclVotes:rec})}
- catch(x){uclBusy=false;$('uclMine').textContent='Couldn’t save that pick. Try again.';return}
- uclBusy=false;renderUcl();
+ catch(x){uclMsg='Couldn’t save those picks. Try again.'}
+ uclBusy=false;renderUcl();uclMsg='';
 });
 
 /* ---------- connect ---------- */
