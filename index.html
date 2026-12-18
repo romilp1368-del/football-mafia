@@ -90,6 +90,50 @@ body[data-layout=phone] .seg .lbl{display:none}
 </div></div>
 </div>
 
+<section class="band tab" data-tab="board" id="sec-ucl">
+<style>
+#sec-ucl{padding-bottom:0}
+.ucl{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:14px;padding:16px 18px;display:grid;gap:12px}
+.ucl h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ucl .tag{font:700 12px Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:var(--yel);color:#1c1700;border-radius:999px;padding:3px 10px}
+.ucl p,.ucl ol{margin:0}.ucl ol{padding-left:22px;display:grid;gap:4px}
+.ucl table td.num,.ucl table th.num{text-align:right;white-space:nowrap}
+.ucl .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ucl .opt{display:grid;gap:4px;text-align:left;padding:12px 14px;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.ucl .opt b{font:700 20px "Barlow Condensed",Barlow,sans-serif}.ucl .opt .sm{font-size:13px}
+.ucl .opt .who{font-size:14px;color:var(--ink)}.ucl .opt .n{font:700 15px Barlow,sans-serif;color:var(--mut)}
+.ucl .opt[aria-pressed=true]{border-color:var(--yel);box-shadow:inset 0 0 0 2px var(--yel)}
+.ucl .opt:disabled{cursor:default;opacity:.8}
+.ucl .rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ucl .rec select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.ucl details summary{cursor:pointer;font-weight:600}
+@media(max-width:900px){.ucl .opts{grid-template-columns:1fr 1fr}}
+body[data-layout=phone] .ucl .opts{grid-template-columns:1fr 1fr}
+body[data-layout=phone] #sec-ucl{padding-bottom:0}
+</style>
+<div class="wrap"><div class="ucl">
+ <div class="hd" style="margin:0"><h2><span class="tag">Going ahead</span>Champions League basket</h2><span class="cnt" id="uclCount">Loading picks…</span></div>
+ <p><b>The plan:</b> we’re putting $100 of the pool on Champions League winner contracts for Barcelona, Real Madrid, PSG and Arsenal, then holding them. Each contract pays $1 if that team wins the whole competition.</p>
+ <ol>
+  <li>Buy $25 of each team now.</li>
+  <li>Hold through the knockouts. Every time another team goes out, the four still in get more likely to win, so their prices go up.</li>
+  <li>At the semi-finals, either hold all of them to the final, or sell one or two and keep the rest.</li>
+ </ol>
+ <table class="stack"><thead><tr><th>Team</th><th class="num">Price</th><th class="num">$25 buys</th><th class="num">Pays if they win</th><th class="num">Up on the $100</th></tr></thead><tbody>
+  <tr><td>Barcelona</td><td class="num">24¢</td><td class="num">104</td><td class="num">about $104</td><td class="num up">+$4</td></tr>
+  <tr><td>Real Madrid</td><td class="num">22¢</td><td class="num">113</td><td class="num">about $113</td><td class="num up">+$13</td></tr>
+  <tr><td>PSG</td><td class="num">14¢</td><td class="num">178</td><td class="num">about $178</td><td class="num up">+$78</td></tr>
+  <tr><td>Arsenal</td><td class="num">12¢</td><td class="num">208</td><td class="num">about $208</td><td class="num up">+$108</td></tr>
+ </tbody></table>
+ <p>Together that's about a 72% chance one of the four wins. If any other team wins, the whole $100 is lost. If all four make the semi-finals, the basket should be worth about $139 by then, so selling there can't lose (before fees).</p>
+ <p><b>Pick the team you’re backing.</b> Everyone picks one of the four, and you can change it any time.</p>
+ <div class="opts" id="uclOpts" role="group" aria-label="Your team"></div>
+ <p class="sm" id="uclMine"></p>
+ <p class="sm" id="uclLeft"></p>
+ <div class="rec" id="uclRec" hidden><span class="sm">Add a pick someone sent you:</span><select id="uclRecWho" aria-label="Who"></select><select id="uclRecC" aria-label="Their team"><option value="bar">Barcelona</option><option value="rma">Real Madrid</option><option value="psg">PSG</option><option value="ars">Arsenal</option><option value="">Clear their pick</option></select><button class="btn" type="button" id="uclRecBtn">Save</button></div>
+ <p class="sm">Prices from Squawka’s Champions League winner page on Dec 18, 2026. They change every day. Payouts are before Robinhood fees (about 1.5¢ a contract, roughly $9 on the whole basket).</p>
+</div></div>
+</section>
+
 <header class="band top tab" data-tab="board" id="sec-board">
 <style>
 .top{background:var(--pitch);color:#f3f8f2;position:relative;overflow:hidden;padding-top:22px}
@@ -2044,6 +2088,7 @@ function pendGroupHTML(g){
  return `<div class="msg pw"><div class="slip${over?' over':''}"><div class="sh"><span><b>${esc(f.match||'')}</b>${f.kickoff?` · ${esc(k.d)}, ${esc(k.t)}`:''}</span><span class="sst">${over?'Game over':`${g.length} picks pending`}</span></div>${boughtLine(f)}${g.map(b=>`<div class="gside">${pendBody(b,true)}</div>`).join('')}</div></div>`;
 }
 function renderChat(){
+ renderUcl();
  if(!chatReady)return;
  syncRoom();
  const box=$('msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<90;
@@ -2538,6 +2583,55 @@ $('pfList').addEventListener('click',async e=>{
  try{await db.doc('bets/'+b.id).update({proofs:next});b.proofs=next;try{await assetsNS.delete(gone.id)}catch(x){}pfMsg('Removed.');renderProof();renderList()}
  catch(x){pfMsg('Couldn’t remove that.')}
  finally{proofBusy=false}
+});
+
+/* ---------- Champions League basket: each person picks the team they back. The pick sits on their own
+      chat doc (uclVote); the owner can add picks people texted him in pool/main (uclVotes); the newer one counts ---------- */
+const UCL={bar:['Barcelona','24¢ · 104 contracts'],rma:['Real Madrid','22¢ · 113 contracts'],psg:['PSG','14¢ · 178 contracts'],ars:['Arsenal','12¢ · 208 contracts']};
+function uclTally(){
+ const ms=members(),res={},rec=(pool&&typeof pool.uclVotes==='object'&&pool.uclVotes)||{};
+ for(const m of ms){const r=rec[m.id];if(r&&typeof r==='object')res[m.id]={c:String(r.c||''),at:Number(r.at)||0}}
+ for(const d of chatDocs){
+  const p=d.player,v=d.uclVote;if(!p||!ms.some(m=>m.id===p)||!v||typeof v!=='object')continue;
+  const at=Number(v.at)||0;if(!res[p]||at>=res[p].at)res[p]={c:String(v.c||''),at};
+ }
+ for(const k in res)if(!UCL[res[k].c])delete res[k];
+ return res;
+}
+let uclBusy=false;
+function renderUcl(){
+ const box=$('uclOpts');if(!box)return;
+ const ms=members(),tally=uclTally(),me=myPlayer(),mine=me&&tally[me]?tally[me].c:'';
+ const can=!!db&&!!myId&&canChat&&!!me;
+ const n=Object.keys(tally).length;
+ $('uclCount').textContent=ms.length?`${n} of ${ms.length} picked`:'';
+ box.innerHTML=Object.entries(UCL).map(([k,[lab,sub]])=>{
+  const who=ms.filter(m=>tally[m.id]&&tally[m.id].c===k).map(m=>m.name);
+  return `<button type="button" class="opt" data-ucl="${k}" aria-pressed="${mine===k}"${can&&!uclBusy?'':' disabled'}><span class="n">${who.length} backing</span><b>${esc(lab)}</b><span class="sm">${esc(sub)}</span><span class="who">${who.length?esc(who.join(', ')):'Nobody yet'}</span></button>`;
+ }).join('');
+ $('uclMine').textContent=!chatReady?'':!myId?'Sign in to pick a team.':!me?'Pick your name first to pick a team.':!canChat?'Your login can’t save a pick right now. Text Romil your team.':mine?`You’re backing ${UCL[mine][0]}. Tap another team to switch, or tap ${UCL[mine][0]} again to clear it.`:'Tap the team you want to back.';
+ const left=ms.filter(m=>!tally[m.id]).map(m=>m.name);
+ $('uclLeft').textContent=ms.length?(left.length?`Still to pick: ${left.join(', ')}.`:'Everyone has picked a team.'):'';
+ $('uclRec').hidden=!owner||!db;
+ if(owner){const sel=$('uclRecWho'),cur=sel.value;sel.innerHTML=ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');if(cur&&ms.some(m=>m.id===cur))sel.value=cur}
+}
+$('uclOpts').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ucl]');if(!b||b.disabled||uclBusy||!db||!myId)return;
+ const me=myPlayer();if(!me)return;
+ const cur=uclTally()[me],c=cur&&cur.c===b.dataset.ucl?'':b.dataset.ucl;
+ uclBusy=true;renderUcl();
+ try{await db.doc('chat/'+myId).update({uclVote:{c,at:Date.now()},updatedAt:Date.now()})}
+ catch(x){uclBusy=false;renderUcl();$('uclMine').textContent='Couldn’t save your pick. Check your connection and try again.';return}
+ uclBusy=false;renderUcl();
+});
+$('uclRecBtn').addEventListener('click',async()=>{
+ if(!owner||!db||uclBusy)return;
+ const who=$('uclRecWho').value,c=$('uclRecC').value;if(!who)return;
+ const rec={...((pool&&typeof pool.uclVotes==='object'&&pool.uclVotes)||{})};rec[who]={c,at:Date.now()};
+ uclBusy=true;
+ try{await db.doc('pool/main').update({uclVotes:rec})}
+ catch(x){uclBusy=false;$('uclMine').textContent='Couldn’t save that pick. Try again.';return}
+ uclBusy=false;renderUcl();
 });
 
 /* ---------- connect ---------- */
