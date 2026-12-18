@@ -1,0 +1,627 @@
+/* Football Mafia — connects the board to its Supabase database, with name + PIN sign-in.
+   The board was first built inside Claude, so this file gives it the same small interface it had there
+   (window.claude.use('user' | 'db' | 'assets')), backed by the database's fm_* functions. */
+(function () {
+  'use strict';
+
+  var CFG = window.FM_CONFIG || {};
+  var REST = String(CFG.url || '').replace(/\/+$/, '') + '/rest/v1';
+  var KEY = String(CFG.key || '');
+  var TK = 'fm-token', MEK = 'fm-me';
+  var LS = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var clone = function (o) { return o == null ? o : JSON.parse(JSON.stringify(o)); };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /* ---------- talking to the database ---------- */
+  async function rpc(fn, args, tries) {
+    var headers = { 'Content-Type': 'application/json', 'apikey': KEY };
+    if (KEY && KEY.indexOf('sb_') !== 0) headers.Authorization = 'Bearer ' + KEY;
+    var n = tries == null ? 2 : tries, last = null;
+    for (var i = 0; i <= n; i++) {
+      try {
+        var res = await fetch(REST + '/rpc/' + fn, { method: 'POST', headers: headers, body: JSON.stringify(args || {}), cache: 'no-store' });
+        var txt = await res.text(), j = null;
+        try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = null; }
+        if (!res.ok) { var he = new Error((j && j.message) || ('HTTP ' + res.status)); he.status = res.status; throw he; }
+        return j;
+      } catch (e) {
+        last = e;
+        if (e.status && e.status < 500) break;
+        if (i < n) await sleep(500 * (i + 1));
+      }
+    }
+    throw last;
+  }
+
+  /* ---------- session ---------- */
+  var S = null;               // {token, uid, member, role, name}
+  var loginDone;
+  var loginP = new Promise(function (r) { loginDone = r; });
+
+  function saveSession(tok, me) {
+    S = { token: tok, uid: me.u, member: me.m, role: me.r, name: me.n };
+    LS.set(TK, tok);
+    LS.set(MEK, JSON.stringify(me));
+  }
+  function lost() {
+    LS.del(TK); LS.del(MEK); S = null;
+    clearTimeout(timer);
+    location.reload();
+  }
+  async function logout() {
+    var t = S && S.token;
+    try { if (t) await rpc('fm_logout', { p_token: t }, 0); } catch (e) {}
+    lost();
+  }
+  function checkMe(me) {
+    if (!S || !me || !me.m) return;
+    var roleChanged = me.r !== S.role || me.m !== S.member;
+    if (me.n !== S.name || roleChanged) {
+      LS.set(MEK, JSON.stringify(me));
+      S.name = me.n;
+      paintAccount();
+    }
+    if (roleChanged) location.reload();
+  }
+
+  /* ---------- the document store the board reads and writes ---------- */
+  var cache = new Map();      // path -> {d: data, v: version}
+  var seq = 0, synced = false, timer = null, pulling = false, fails = 0;
+  var docSubs = new Map(), colSubs = new Map();
+  var syncDone;
+  var syncP = new Promise(function (r) { syncDone = r; });
+
+  var idOf = function (p) { return p.slice(p.indexOf('/') + 1); };
+  var collOf = function (p) { return p.slice(0, p.indexOf('/')); };
+
+  function docSnap(path) {
+    var e = cache.get(path);
+    return {
+      id: idOf(path), ref: { id: idOf(path), path: path }, exists: !!e,
+      data: function () { return e ? clone(e.d) : undefined; },
+      get: function (f) { return e && e.d ? clone(e.d[f]) : undefined; },
+      metadata: { fromCache: false, hasPendingWrites: false }
+    };
+  }
+  function colSnap(coll) {
+    var keys = [];
+    cache.forEach(function (_, p) { if (collOf(p) === coll) keys.push(p); });
+    keys.sort();
+    var docs = keys.map(docSnap);
+    return { docs: docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false, hasPendingWrites: false },
+             forEach: function (f) { docs.forEach(f); } };
+  }
+  function call(cb, snap) { try { cb(snap); } catch (e) { setTimeout(function () { throw e; }); } }
+  function notify(paths) {
+    var colls = new Set();
+    paths.forEach(function (p) {
+      colls.add(collOf(p));
+      var subs = docSubs.get(p);
+      if (subs) subs.forEach(function (s) { call(s.cb, docSnap(p)); });
+    });
+    colls.forEach(function (c) {
+      var subs = colSubs.get(c);
+      if (subs) subs.forEach(function (s) { call(s.cb, colSnap(c)); });
+    });
+  }
+  function notifyAll() {
+    docSubs.forEach(function (subs, p) { subs.forEach(function (s) { call(s.cb, docSnap(p)); }); });
+    colSubs.forEach(function (subs, c) { subs.forEach(function (s) { call(s.cb, colSnap(c)); }); });
+  }
+  function apply(list, full) {
+    if (full) {
+      var seen = new Set();
+      list.forEach(function (d) { seen.add(d.p); cache.set(d.p, { d: d.d, v: d.v }); });
+      Array.from(cache.keys()).forEach(function (p) { if (!seen.has(p)) cache.delete(p); });
+      notifyAll();
+      return;
+    }
+    var changed = new Set();
+    list.forEach(function (d) {
+      var e = cache.get(d.p);
+      if (d.x) { if (e && d.v >= e.v) { cache.delete(d.p); changed.add(d.p); } }
+      else if (!e || d.v > e.v) { cache.set(d.p, { d: d.d, v: d.v }); changed.add(d.p); }
+    });
+    if (changed.size) notify(changed);
+  }
+
+  function schedule(ms) {
+    clearTimeout(timer);
+    if (!S) return;
+    var wait = ms != null ? ms : (document.visibilityState === 'visible' ? 3000 : 30000);
+    timer = setTimeout(pull, wait);
+  }
+  async function pull() {
+    if (pulling || !S) return;
+    pulling = true;
+    try {
+      var r = await rpc('fm_pull', { p_token: S.token, p_since: seq }, 0);
+      if (r && r.error === 'session') { lost(); return; }
+      if (!r || r.error) throw new Error((r && r.error) || 'pull');
+      if (r.me) checkMe(r.me);
+      apply(r.docs || [], !!r.full);
+      seq = Number(r.seq) || 0;
+      fails = 0; setOnline(true);
+      if (!synced) { synced = true; syncDone(); }
+    } catch (e) {
+      fails++;
+      if (fails >= 2) setOnline(false);
+    } finally {
+      pulling = false;
+      schedule(fails ? Math.min(30000, 1500 * fails) : null);
+    }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S && !pulling) schedule(0); });
+  window.addEventListener('online', function () { if (S) schedule(0); });
+  window.addEventListener('focus', function () { if (S && !pulling) schedule(0); });
+
+  async function write(ops) {
+    await loginP;
+    if (!S) throw Object.assign(new Error('Signed out'), { code: 'unauthenticated' });
+    var r;
+    try { r = await rpc('fm_write', { p_token: S.token, p_ops: clone(ops) }, 1); }
+    catch (e) { throw Object.assign(new Error('Couldn’t reach the pool. Check your connection and try again.'), { code: 'unavailable' }); }
+    if (r && r.error) {
+      if (r.error === 'session') lost();
+      var code = r.error === 'denied' ? 'permission-denied' : r.error === 'not_found' ? 'not-found' : r.error;
+      throw Object.assign(new Error(code), { code: code });
+    }
+    apply((r && r.docs) || [], false);
+    schedule(900);
+  }
+
+  function subscribe(map, key, cb, err) {
+    var s = { cb: cb, err: err };
+    if (!map.has(key)) map.set(key, new Set());
+    map.get(key).add(s);
+    if (synced) setTimeout(function () { if (map.get(key) && map.get(key).has(s)) call(cb, map === docSubs ? docSnap(key) : colSnap(key)); }, 0);
+    return function () { var m = map.get(key); if (m) m.delete(s); };
+  }
+  var autoId = function () { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); };
+  function docRef(path) {
+    if (!/^[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+$/.test(path)) throw new Error('Bad document path: ' + path);
+    return {
+      id: idOf(path), path: path,
+      get: async function () { await syncP; return docSnap(path); },
+      onSnapshot: function (cb, err) { return subscribe(docSubs, path, cb, err); },
+      set: function (data, opts) {
+        if (opts && opts.merge) {
+          var cur = cache.get(path);
+          return write([{ op: cur ? 'update' : 'set', path: path, data: data }]);
+        }
+        return write([{ op: 'set', path: path, data: data }]);
+      },
+      update: function (data) { return write([{ op: 'update', path: path, data: data }]); },
+      delete: function () { return write([{ op: 'delete', path: path }]); }
+    };
+  }
+  function colRef(coll) {
+    return {
+      id: coll, path: coll,
+      doc: function (id) { return docRef(coll + '/' + (id || autoId())); },
+      get: async function () { await syncP; return colSnap(coll); },
+      onSnapshot: function (cb, err) { return subscribe(colSubs, coll, cb, err); }
+    };
+  }
+  var dbNS = Object.freeze({
+    doc: docRef,
+    collection: colRef,
+    batch: function () {
+      var ops = [];
+      return {
+        set: function (ref, data) { ops.push({ op: 'set', path: ref.path, data: data }); return this; },
+        update: function (ref, data) { ops.push({ op: 'update', path: ref.path, data: data }); return this; },
+        delete: function (ref) { ops.push({ op: 'delete', path: ref.path }); return this; },
+        commit: function () { return ops.length ? write(ops) : Promise.resolve(); }
+      };
+    }
+  });
+
+  var userNS = Object.freeze({
+    id: async function () { return S ? S.uid : ''; },
+    canEdit: async function () { return !!S && (S.role === 'owner' || S.role === 'editor'); },
+    isOwner: async function () { return !!S && S.role === 'owner'; },
+    can: async function () { return !!S; },
+    profiles: async function () { return {}; }
+  });
+
+  /* ---------- proof screenshots ---------- */
+  function blobToB64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { var s = String(fr.result || ''); res(s.slice(s.indexOf(',') + 1)); };
+      fr.onerror = function () { rej(fr.error); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  async function shrink(file) {
+    var ok = /^image\/(png|jpeg|webp|gif)$/.test(file.type || '');
+    if (ok && file.size <= 700 * 1024) return { blob: file, mime: file.type };
+    try {
+      var bmp = await createImageBitmap(file);
+      var k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      var out = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', 0.86); });
+      if (out) return { blob: out, mime: 'image/jpeg' };
+    } catch (e) {}
+    if (ok) return { blob: file, mime: file.type };
+    throw Object.assign(new Error('Use a PNG or JPEG screenshot.'), { code: 'unsupported_type' });
+  }
+  var assetsNS = Object.freeze({
+    upload: async function (file) {
+      var sh = await shrink(file);
+      var b64 = await blobToB64(sh.blob);
+      var r = await rpc('fm_asset_put', { p_token: S.token, p_mime: sh.mime, p_b64: b64 }, 0);
+      if (!r || r.error) {
+        if (r && r.error === 'session') lost();
+        throw Object.assign(new Error((r && r.message) || 'Upload failed'), { code: (r && r.error) || 'failed' });
+      }
+      return { id: r.id };
+    },
+    delete: async function (id) { await rpc('fm_asset_del', { p_token: S.token, p_id: id }, 0); }
+  });
+  var assetUrls = new Map();
+  function assetUrl(id) {
+    if (assetUrls.has(id)) return assetUrls.get(id);
+    var p = (async function () {
+      await loginP;
+      var r = await rpc('fm_asset_get', { p_token: S.token, p_id: id });
+      if (!r || r.error) throw new Error('missing');
+      var bin = atob(r.b64), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([u8], { type: r.mime }));
+    })();
+    assetUrls.set(id, p);
+    p.catch(function () { assetUrls.delete(id); });
+    return p;
+  }
+  function hydrate(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-fmasset]').forEach(function (el) {
+      var id = el.getAttribute('data-fmasset');
+      assetUrl(id).then(function (u) {
+        if (el.tagName === 'IMG') el.src = u; else el.href = u;
+      }).catch(function () {
+        if (el.tagName === 'IMG') { el.alt = 'Couldn’t load this picture'; el.classList.add('fm-noimg'); }
+      });
+    });
+  }
+
+  /* ---------- what the board's code asks for ---------- */
+  var ready = {};
+  window.claude = Object.freeze({
+    use: function (name) {
+      if (!ready[name]) {
+        ready[name] = (async function () {
+          if (name === 'user') { await loginP; return userNS; }
+          if (name === 'db') { await loginP; return dbNS; }
+          if (name === 'assets') { await loginP; return S && (S.role === 'owner' || S.role === 'editor') ? assetsNS : null; }
+          return null;
+        })();
+      }
+      return ready[name];
+    }
+  });
+
+  /* ---------- sign-in screen ---------- */
+  var roster = null, pick = null, mode = 'enter', digits = '', first = '', busyGate = false;
+
+  function gateHtml() {
+    return '<div class="fmg-bg" aria-hidden="true"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-width="2"><line x1="200" y1="0" x2="200" y2="260"/><circle cx="200" cy="130" r="58"/><circle cx="200" cy="130" r="4" fill="#fff"/><rect x="-2" y="70" width="58" height="120"/><rect x="344" y="70" width="58" height="120"/></g></svg></div>' +
+      '<div class="fmg-card">' +
+      '<div class="fmg-tag"><span class="fmg-dot"></span><span id="fmgPool">Football Mafia</span></div>' +
+      '<h1 id="fmgT">Who’s this?</h1>' +
+      '<p class="fmg-sub" id="fmgSub">Tap your name.</p>' +
+      '<div class="fmg-names" id="fmgNames"><p class="fmg-load">Loading…</p></div>' +
+      '<div class="fmg-pin" id="fmgPin" hidden>' +
+      '<div class="fmg-dots" id="fmgDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="fmg-keys" id="fmgKeys">' +
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button type="button" data-k="' + n + '">' + n + '</button>'; }).join('') +
+      '<button type="button" class="fmg-alt" data-k="back">Not you?</button><button type="button" data-k="0">0</button>' +
+      '<button type="button" class="fmg-alt" data-k="del" aria-label="Delete last digit">⌫</button>' +
+      '</div></div>' +
+      '<p class="fmg-msg" id="fmgMsg" role="alert"></p>' +
+      '<p class="fmg-foot" id="fmgFoot"></p>' +
+      '</div>';
+  }
+  function gateCss() {
+    return 'html.fm-locked,html.fm-locked body{overflow:hidden}' +
+      '.fmgate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:var(--pitch,#0e6a39);color:#f3f8f2;overflow:auto;transition:opacity .25s}' +
+      '.fmgate.out{opacity:0;pointer-events:none}' +
+      '.fmgate::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.045) 8% 16%);pointer-events:none}' +
+      '.fmg-bg{position:absolute;inset:0;opacity:.09;pointer-events:none}.fmg-bg svg{width:100%;height:100%}' +
+      '.fmg-card{position:relative;width:min(420px,100%);background:#082c18;border-radius:20px;padding:26px 22px 20px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.07),0 30px 60px -30px rgba(0,0,0,.8);text-align:center}' +
+      '.fmg-tag{display:inline-flex;align-items:center;gap:8px;background:var(--yel,#ffd21f);color:#1c1700;border-radius:999px;padding:5px 14px;font:700 14px/1.2 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase}' +
+      '.fmg-dot{width:8px;height:8px;border-radius:50%;background:#0e6a39}' +
+      '.fmgate h1{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:40px;line-height:1.05;margin:16px 0 4px;color:#fff}' +
+      '.fmg-sub{margin:0 0 18px;color:#cfe3d4;font-size:16px}' +
+      '.fmg-names{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+      '.fmg-names button{min-height:54px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:600 18px/1.1 Barlow,system-ui,sans-serif;cursor:pointer;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}' +
+      '.fmg-names button:hover{border-color:var(--yel,#ffd21f)}.fmg-names button small{font-size:12px;font-weight:500;color:#a9c4b1}' +
+      '.fmg-load{grid-column:1/-1;color:#a9c4b1;margin:8px 0}' +
+      '.fmg-dots{display:flex;justify-content:center;gap:16px;margin:4px 0 20px}.fmg-dots i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.55)}.fmg-dots i.on{background:var(--yel,#ffd21f);border-color:var(--yel,#ffd21f)}' +
+      '.fmg-dots.shake{animation:fmgshake .35s}@keyframes fmgshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}' +
+      '.fmg-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}' +
+      '.fmg-keys button{min-height:58px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font:700 26px/1 "Barlow Condensed",Barlow,sans-serif;cursor:pointer}' +
+      '.fmg-keys button:active{background:rgba(255,255,255,.22)}.fmg-keys button.fmg-alt{background:transparent;font:600 15px/1.1 Barlow,sans-serif;color:#cfe3d4}' +
+      '.fmg-keys button:disabled{opacity:.5}' +
+      '.fmg-msg{min-height:22px;margin:14px 0 0;color:#ffb3ab;font-weight:600}.fmg-msg.ok{color:#7cf0a8}' +
+      '.fmg-foot{margin:10px 0 0;color:#a9c4b1;font-size:14px}.fmg-foot button{background:none;border:0;color:var(--yel,#ffd21f);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}' +
+      '.fm-off{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:900;background:#3a1512;color:#ffd9d4;border:1px solid #7a2a22;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}' +
+      '.fm-noimg{min-height:60px;border:1px dashed var(--line);border-radius:10px;padding:10px}' +
+      '#proofDlg{padding:20px}' +
+      '#fmLoginsDlg table{margin:0}#fmLoginsDlg td{vertical-align:middle}#fmLoginsDlg .btn{min-height:36px;padding:0 10px;font-size:14px;margin:2px 0}#fmLoginsDlg select{min-height:36px;width:auto;border-radius:8px;padding:0 6px}';
+  }
+  function setMsg(t, ok) { var m = $('fmgMsg'); if (m) { m.textContent = t || ''; m.className = 'fmg-msg' + (ok ? ' ok' : ''); } }
+  function ownerName() {
+    var o = roster && roster.members.find(function (m) { return m.owner; });
+    return o ? o.name : 'the pool admin';
+  }
+  async function loadRoster() {
+    setMsg('');
+    try {
+      roster = await rpc('fm_roster', {});
+      if (!roster || !Array.isArray(roster.members)) throw new Error('bad roster');
+    } catch (e) {
+      $('fmgNames').innerHTML = '<p class="fmg-load">Can’t reach the pool right now.</p>';
+      $('fmgFoot').innerHTML = '<button type="button" id="fmgRetry">Try again</button>';
+      $('fmgRetry').onclick = function () { $('fmgNames').innerHTML = '<p class="fmg-load">Loading…</p>'; loadRoster(); };
+      return;
+    }
+    $('fmgPool').textContent = roster.name || 'Football Mafia';
+    showNames();
+  }
+  function showNames() {
+    pick = null; digits = ''; first = '';
+    $('fmgT').textContent = 'Who’s this?';
+    $('fmgSub').textContent = 'Tap your name.';
+    $('fmgPin').hidden = true;
+    var names = $('fmgNames');
+    names.hidden = false;
+    names.innerHTML = roster.members.length ? roster.members.map(function (m) {
+      return '<button type="button" data-mid="' + esc(m.id) + '">' + esc(m.name) + (m.hasPin ? '' : '<small>New here</small>') + '</button>';
+    }).join('') : '<p class="fmg-load">No players yet.</p>';
+    $('fmgFoot').textContent = 'Forgot your PIN? Ask ' + ownerName() + ' to reset it.';
+    setMsg('');
+  }
+  function showPin(m) {
+    pick = m; digits = ''; first = '';
+    mode = m.hasPin ? 'enter' : 'set1';
+    $('fmgNames').hidden = true;
+    $('fmgPin').hidden = false;
+    paintPin();
+    setMsg('');
+  }
+  function paintPin() {
+    var hi = 'Hi, ' + pick.name;
+    $('fmgT').textContent = hi;
+    $('fmgSub').textContent = mode === 'enter' ? 'Enter your 4-digit PIN.' : mode === 'set1' ? 'Pick a 4-digit PIN. You’ll use it to sign in.' : 'Type the same PIN again.';
+    var dots = $('fmgDots').children;
+    for (var i = 0; i < 4; i++) dots[i].classList.toggle('on', i < digits.length);
+  }
+  function shake() {
+    var d = $('fmgDots');
+    d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+  }
+  async function press(k) {
+    if (busyGate || !pick) return;
+    if (k === 'back') { showNames(); return; }
+    if (k === 'del') { digits = digits.slice(0, -1); paintPin(); return; }
+    if (!/^[0-9]$/.test(k) || digits.length >= 4) return;
+    digits += k; paintPin();
+    if (digits.length < 4) return;
+    if (mode === 'set1') { first = digits; digits = ''; mode = 'set2'; setTimeout(paintPin, 120); return; }
+    if (mode === 'set2' && digits !== first) {
+      shake(); setMsg('Those didn’t match. Pick your PIN again.');
+      first = ''; digits = ''; mode = 'set1'; setTimeout(paintPin, 300); return;
+    }
+    await submit(mode === 'set2');
+  }
+  async function submit(isNew) {
+    busyGate = true;
+    $('fmgKeys').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    setMsg(isNew ? 'Saving your PIN…' : 'Checking…', true);
+    var r = null;
+    try {
+      r = await rpc('fm_login', { p_member: pick.id, p_pin: digits, p_new: !!isNew, p_device: (navigator.userAgent || '').slice(0, 150) }, 1);
+    } catch (e) { r = { error: 'network' }; }
+    busyGate = false;
+    $('fmgKeys').querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+    if (r && r.token) {
+      saveSession(r.token, { m: r.member, u: r.uid, r: r.role, n: r.name });
+      setMsg('You’re in.', true);
+      var g = $('fmGate');
+      g.classList.add('out');
+      setTimeout(function () { g.remove(); }, 300);
+      document.documentElement.classList.remove('fm-locked');
+      start();
+      return;
+    }
+    var er = (r && r.error) || 'network';
+    digits = '';
+    if (er === 'wrong_pin') { shake(); setMsg('Wrong PIN. ' + r.left + (r.left === 1 ? ' try' : ' tries') + ' left before a 15-minute lock.'); }
+    else if (er === 'locked') { shake(); setMsg('Too many wrong tries. Try again in ' + r.minutes + ' min, or ask ' + ownerName() + ' to reset your PIN.'); }
+    else if (er === 'pin_exists') { mode = 'enter'; pick.hasPin = true; setMsg('This name already has a PIN. Enter it, or ask ' + ownerName() + ' to reset it.'); }
+    else if (er === 'no_pin') { mode = 'set1'; pick.hasPin = false; setMsg('No PIN yet for this name. Pick one.'); }
+    else if (er === 'no_member') { setMsg('That name isn’t in the pool anymore.'); setTimeout(loadRoster, 1200); return; }
+    else if (er === 'network') { setMsg('Can’t reach the pool right now. Check your connection and try again.'); }
+    else setMsg('Something went wrong. Try again.');
+    if (mode === 'set2') { mode = 'set1'; first = ''; }
+    paintPin();
+  }
+  function showGate() {
+    document.documentElement.classList.add('fm-locked');
+    var g = document.createElement('div');
+    g.id = 'fmGate'; g.className = 'fmgate';
+    g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'fmgT');
+    g.innerHTML = gateHtml();
+    document.body.appendChild(g);
+    g.addEventListener('click', function (e) {
+      var nb = e.target.closest('[data-mid]');
+      if (nb) { var m = roster.members.find(function (x) { return x.id === nb.dataset.mid; }); if (m) showPin(m); return; }
+      var kb = e.target.closest('[data-k]');
+      if (kb) press(kb.dataset.k);
+    });
+    document.addEventListener('keydown', gateKeys);
+    loadRoster();
+  }
+  function gateKeys(e) {
+    if (!$('fmGate') || !pick) return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
+    else if (e.key === 'Backspace') { e.preventDefault(); press('del'); }
+    else if (e.key === 'Escape') { e.preventDefault(); press('back'); }
+  }
+
+  /* ---------- account card, install tip and the owner's login controls ---------- */
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; paintAccount(); });
+  var standalone = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
+  function paintAccount() {
+    var who = $('acctWho');
+    if (!who || !S) return;
+    var roleTxt = S.role === 'owner' ? 'You run the pool.' : S.role === 'editor' ? 'You can vote, add and join picks, chat, update prices and change balances.' : 'You can follow the pool and chat.';
+    who.textContent = 'Signed in as ' + S.name + ' on this device. ' + roleTxt;
+    var inst = $('acctInstall'); if (inst) inst.hidden = !installEvt || standalone();
+    var lg = $('acctLogins'); if (lg) lg.hidden = S.role !== 'owner';
+    var tip = $('acctTip');
+    if (tip) {
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var phone = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || '') || ios;
+      var t = '';
+      if (!standalone() && phone) t = ios ? 'Put it on your home screen: tap the Share button, then “Add to Home Screen”.' : installEvt ? 'Tap “Install app” to put it on your home screen.' : 'Put it on your home screen: open your browser menu (⋮), then “Add to Home screen”.';
+      tip.textContent = t; tip.hidden = !t;
+    }
+  }
+  function wireAccount() {
+    var out = $('acctOut');
+    if (out) out.addEventListener('click', function () {
+      if (out.dataset.arm) { logout(); return; }
+      out.dataset.arm = '1'; out.textContent = 'Tap again to log out';
+      setTimeout(function () { delete out.dataset.arm; out.textContent = 'Log out'; }, 3000);
+    });
+    var inst = $('acctInstall');
+    if (inst) inst.addEventListener('click', async function () {
+      if (!installEvt) return;
+      installEvt.prompt();
+      try { await installEvt.userChoice; } catch (e) {}
+      installEvt = null; paintAccount();
+    });
+    var lg = $('acctLogins');
+    if (lg) lg.addEventListener('click', openLogins);
+    paintAccount();
+  }
+  function loginsDlg() {
+    var d = $('fmLoginsDlg');
+    if (d) return d;
+    d = document.createElement('dialog');
+    d.id = 'fmLoginsDlg';
+    d.innerHTML = '<div class="dlg"><h3>Logins</h3>' +
+      '<p class="sm" style="margin:0">Everyone signs in with their name and a 4-digit PIN. If someone forgets theirs, reset it and they pick a new one the next time they open the app. “View + chat” players can read everything and chat but can’t change picks or balances.</p>' +
+      '<div id="fmLoginsList"><p class="sm">Loading…</p></div><p class="err" id="fmLoginsErr" role="alert"></p>' +
+      '<div style="text-align:right"><button class="btn" type="button" id="fmLoginsClose">Close</button></div></div>';
+    document.body.appendChild(d);
+    $('fmLoginsClose').addEventListener('click', function () { d.close(); });
+    d.addEventListener('click', async function (e) {
+      var b = e.target.closest('[data-la]');
+      if (!b) return;
+      var act = b.dataset.la, mid = b.dataset.mid;
+      if (!b.dataset.arm) {
+        b.dataset.arm = '1'; var old = b.textContent; b.textContent = 'Sure?';
+        setTimeout(function () { if (b.isConnected) { delete b.dataset.arm; b.textContent = old; } }, 3000);
+        return;
+      }
+      await adminDo(act, mid);
+    });
+    d.addEventListener('change', async function (e) {
+      var s = e.target.closest('select[data-mid]');
+      if (s) await adminDo('set_role', s.dataset.mid, s.value);
+    });
+    return d;
+  }
+  async function adminDo(act, mid, val) {
+    $('fmLoginsErr').textContent = '';
+    try {
+      var r = await rpc('fm_admin', { p_token: S.token, p_action: act, p_member: mid, p_value: val || null }, 0);
+      if (!r || r.error) throw new Error((r && r.error) || 'failed');
+    } catch (e) { $('fmLoginsErr').textContent = 'Couldn’t save that. Try again.'; }
+    renderLogins();
+  }
+  async function renderLogins() {
+    var list = $('fmLoginsList');
+    var rows;
+    try {
+      rows = await rpc('fm_admin', { p_token: S.token, p_action: 'list', p_member: null, p_value: null });
+      if (!Array.isArray(rows)) throw new Error('bad');
+    } catch (e) { list.innerHTML = '<p class="sm">Couldn’t load the logins.</p>'; return; }
+    var ago = function (ms) {
+      if (!ms) return 'never';
+      var m = Math.round((Date.now() - ms) / 60000);
+      return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
+    };
+    list.innerHTML = '<table class="stack"><thead><tr><th>Player</th><th>PIN</th><th>Last seen</th><th>Access</th><th></th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var me = r.id === S.member;
+        return '<tr><td><b>' + esc(r.name) + '</b>' + (me ? ' (you)' : '') + '</td>' +
+          '<td>' + (r.locked ? 'Locked' : r.hasPin ? 'Set' : 'Not yet') + '</td>' +
+          '<td>' + esc(ago(r.lastSeen)) + (r.devices ? ' · ' + r.devices + (r.devices === 1 ? ' device' : ' devices') : '') + '</td>' +
+          '<td>' + (me || r.role === 'owner' ? 'Owner' : '<select data-mid="' + esc(r.id) + '" aria-label="Access for ' + esc(r.name) + '"><option value="editor"' + (r.role === 'editor' ? ' selected' : '') + '>Can edit</option><option value="player"' + (r.role === 'player' ? ' selected' : '') + '>View + chat</option></select>') + '</td>' +
+          '<td class="r">' + (me ? '' : (r.hasPin || r.locked ? '<button class="btn" type="button" data-la="reset_pin" data-mid="' + esc(r.id) + '">Reset PIN</button> ' : '') + (r.devices ? '<button class="btn" type="button" data-la="sign_out" data-mid="' + esc(r.id) + '">Sign out</button>' : '')) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  function openLogins() {
+    var d = loginsDlg();
+    $('fmLoginsErr').textContent = '';
+    d.showModal();
+    renderLogins();
+  }
+
+  /* ---------- offline pill ---------- */
+  var offEl = null;
+  function setOnline(on) {
+    if (on) { if (offEl) { offEl.remove(); offEl = null; } return; }
+    if (offEl || !document.body) return;
+    offEl = document.createElement('div');
+    offEl.className = 'fm-off'; offEl.setAttribute('role', 'status');
+    offEl.textContent = 'Offline. Trying to reconnect…';
+    document.body.appendChild(offEl);
+  }
+
+  /* ---------- start ---------- */
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    loginDone();
+    wireAccount();
+    pull();
+  }
+  function boot() {
+    var st = document.createElement('style');
+    st.textContent = gateCss();
+    document.head.appendChild(st);
+    var tok = LS.get(TK), me = null;
+    try { me = JSON.parse(LS.get(MEK) || 'null'); } catch (e) { me = null; }
+    if (tok && me && me.m && me.u) { saveSession(tok, me); start(); }
+    else showGate();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  window.FM = Object.freeze({ hydrate: hydrate, logout: logout, session: function () { return S ? clone(S) : null; } });
+})();
