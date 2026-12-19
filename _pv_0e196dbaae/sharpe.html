@@ -246,6 +246,10 @@ h3{margin:18px 0 8px;font-size:18px}
 .full{display:grid;gap:16px;margin-top:16px}
 @media (min-width:1100px){
   .wrap{max-width:1280px;padding:0 28px}
+  .hero{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+  .hero .stats{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr)) auto;align-content:stretch;gap:12px}
+  .hero .st{display:flex;flex-direction:column;justify-content:center;padding:16px 20px}
+  .hero .st .v{font-size:32px}
   .full #trades .tflt{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);align-items:center;column-gap:16px}
   .full #trades .tflt .srch{grid-column:1}.full #trades .tflt .chips{grid-column:2}
   .full #trades .tflt .sels{grid-column:1/-1}
