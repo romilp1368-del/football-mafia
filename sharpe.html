@@ -75,6 +75,9 @@ button{font:inherit;color:inherit}
 .rng button{min-height:32px;min-width:46px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#c7d1df;font-weight:600;font-size:13px;cursor:pointer}
 .rng button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--onbrass)}
 .rnote{font-size:13px;color:#9fb0c6;margin-top:8px;min-height:20px}
+.hchart{position:relative;height:clamp(130px,22vw,170px);margin:12px -4px 0;touch-action:pan-y}.hchart svg{display:block;width:100%;height:100%;overflow:visible}.hnone{color:#9fb0c6;font-size:13px;padding-top:52px;text-align:center;margin:0}
+.rng button{flex:1 1 0;min-width:0}
+.rets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:14px;background:rgba(255,255,255,.08);border-radius:10px;overflow:hidden}.rets>div{background:var(--navy2);padding:9px 10px;min-width:0}.rets span{display:block;font-size:11.5px;color:#9fb0c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rets b{display:block;font-size:15px;font-weight:650;color:#eef2f7;font-variant-numeric:tabular-nums;margin-top:2px}.rets b.up{color:#7fe0aa}.rets b.down{color:#ff9a92}.rets i{display:block;font-style:normal;font-size:11px;color:#7f91a8}
 .goal{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
 .goal .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:#c7d1df;flex-wrap:wrap}
 .goal .gh b{color:#fff;font-weight:600}
@@ -186,20 +189,36 @@ h3{margin:18px 0 8px;font-size:18px}
 .flt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
 .flt .tog{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer}
 .flt .tog input{width:17px;height:17px;margin:0;accent-color:var(--navy)}
-.day{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 4px}
-.day:first-child{margin-top:0}
-.tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
-.day + .tr{border-top:0}
-.chip{font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-radius:6px;margin-top:2px;min-width:54px;text-align:center}
-.chip.buy{background:var(--upbg);color:var(--up)}
-.chip.sell{background:var(--downbg);color:var(--red)}
-.chip.credit{background:light-dark(#f4ecd6,#2b2414);color:var(--gold)}
-.chip.debit{background:light-dark(#e3e9f4,#1b2538);color:light-dark(#2d4d8a,#9fbaf0)}
-.chip.drip,.chip.auto{background:var(--soft);color:var(--mut)}
-.tt{font-weight:600;min-width:0;overflow-wrap:anywhere}
-.tm{font-size:13px;color:var(--mut)}
-.amt{text-align:right;font-weight:600;white-space:nowrap}
-.amt small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.tflt{display:grid;gap:10px;margin:0 0 6px}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--mut);min-height:42px}
+.srch:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.srch input{border:0;outline:0;background:transparent;font:inherit;color:var(--ink);flex:1;min-width:0;font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin:0 -2px}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--sans);cursor:pointer;white-space:nowrap}
+.chips button[aria-pressed=true]{background:light-dark(var(--navy),var(--brass));border-color:light-dark(var(--navy),var(--brass));color:light-dark(#f3ead2,var(--onbrass))}
+.sels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.sels{grid-template-columns:1fr 1fr}}
+.sels select{min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:500 13.5px var(--sans);padding:0 8px;min-width:0}
+.tfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:var(--mut)}.tfoot b{color:var(--ink)}.tfoot b.up{color:var(--up)}.tfoot b.down{color:var(--red)}
+.tfoot .tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-left:auto}.tfoot .tog input{width:17px;height:17px;margin:0;accent-color:var(--navy)}
+.day{display:flex;justify-content:space-between;font-size:12px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 6px;padding:0 2px}
+.day span:last-child{letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.tr{--k:var(--mut);display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding:11px 12px;border:1px solid var(--line);border-left:3px solid var(--k);border-radius:10px;background:var(--card);margin-top:6px}
+.tic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--sans);color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent)}
+.tb{min-width:0}
+.tt{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.tk{font:700 10.5px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--k);background:color-mix(in srgb,var(--k) 13%,transparent);padding:4px 7px;border-radius:5px}
+.sym{font-size:16px;letter-spacing:.01em}
+.tw{font-weight:550;margin-top:3px;overflow-wrap:anywhere}
+.tm{font-size:12.5px;color:var(--mut);margin-top:1px}
+.amt{text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.amt b{font-size:15px;font-variant-numeric:tabular-nums}.amt b.up{color:var(--up)}
+.amt small{font-size:11.5px;color:var(--mut)}
+.res{font:700 11px/1 var(--sans);padding:4px 7px;border-radius:5px}.res.w{background:var(--upbg);color:var(--up)}.res.l{background:var(--downbg);color:var(--red)}
+.otag{font:700 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);padding:3px 6px;border-radius:5px}
+.tr .note,.tr .addwhy,.tr .oacts,.tr .ned{grid-column:2 / -1}
+.k-buy{--k:var(--up)}.k-sell{--k:var(--red)}.k-sellput,.k-sellcall{--k:var(--c-opt)}.k-buyopt{--k:var(--c-stock)}.k-close{--k:light-dark(#5a6b85,#9aabc4)}.k-roll{--k:#7d6fd0}
+.k-assigned{--k:light-dark(#b8661a,#f0a35c)}.k-expired{--k:var(--c-cash)}.k-div{--k:var(--c-ev)}.k-auto{--k:var(--c-cash)}.k-crypto{--k:var(--c-crypto)}
 .new{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
 .note{grid-column:2/-1;margin-top:6px;background:var(--soft);border-left:3px solid var(--brass);border-radius:0 8px 8px 0;padding:7px 10px;font-size:14px}
 .note b{font-weight:600}
@@ -291,9 +310,11 @@ th.r,td.r{text-align:right}
     <div class="lab">Account value</div>
     <div class="big" id="vTotal"><span class="sk" style="height:52px;width:260px;max-width:100%;margin:4px 0"></span></div>
     <div><span class="chg" id="vDay"><span class="sk" style="height:14px;width:120px"></span></span></div>
+    <div class="hchart" id="hChart"></div>
     <div class="rng" id="rng" role="group" aria-label="Return over">
-     <button type="button" data-r="1D" aria-pressed="true">1D</button><button type="button" data-r="1W" aria-pressed="false">1W</button><button type="button" data-r="1M" aria-pressed="false">1M</button><button type="button" data-r="YTD" aria-pressed="false">YTD</button><button type="button" data-r="ALL" aria-pressed="false">All</button>
+     <button type="button" data-r="1D" aria-pressed="false">1D</button><button type="button" data-r="1W" aria-pressed="false">1W</button><button type="button" data-r="1M" aria-pressed="false">1M</button><button type="button" data-r="YTD" aria-pressed="false">YTD</button><button type="button" data-r="1Y" aria-pressed="false">1Y</button><button type="button" data-r="ALL" aria-pressed="true">All</button>
     </div>
+    <div class="rets" id="rets"></div>
     <div class="rnote" id="rNote"></div>
     <div class="goal" id="goal"></div>
    </div>
@@ -332,7 +353,7 @@ th.r,td.r{text-align:right}
    <section class="card" id="perf">
     <div class="hd"><h2>Performance</h2>
      <div class="seg" id="perfTabs" role="group" aria-label="Chart">
-      <button type="button" data-v="grow" aria-pressed="true">Money made</button><button type="button" data-v="race" aria-pressed="false">vs S&amp;P 500</button><button type="button" data-v="month" aria-pressed="false">By month</button>
+      <button type="button" data-v="race" aria-pressed="true">vs S&amp;P 500</button><button type="button" data-v="grow" aria-pressed="false">Money made</button><button type="button" data-v="month" aria-pressed="false">By month</button>
      </div>
     </div>
     <div class="pgrid">
@@ -372,11 +393,18 @@ th.r,td.r{text-align:right}
      <section class="card" id="trades">
       <div class="hd"><h2>Trades</h2><span class="sm" id="trCount"></span></div>
       <div id="totw"></div>
-      <div class="flt">
-       <div class="seg" id="trFilt" role="group" aria-label="Show trades">
-        <button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="stock" aria-pressed="false">Stocks</button><button type="button" data-k="option" aria-pressed="false">Options</button><button type="button" data-k="crypto" aria-pressed="false">Crypto</button>
+      <div class="tflt">
+       <label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="tfQ" placeholder="Search ticker, trade or note" aria-label="Search trades" autocomplete="off"></label>
+       <div class="chips" id="trFilt" role="group" aria-label="Trade type">
+        <button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="stocks" aria-pressed="false">Stocks</button><button type="button" data-k="options" aria-pressed="false">Options</button><button type="button" data-k="income" aria-pressed="false">Income</button><button type="button" data-k="sellput" aria-pressed="false">Sell puts</button><button type="button" data-k="sellcall" aria-pressed="false">Sell calls</button><button type="button" data-k="buyopt" aria-pressed="false">Buy options</button><button type="button" data-k="close" aria-pressed="false">Closes</button><button type="button" data-k="roll" aria-pressed="false">Rolls</button><button type="button" data-k="ended" aria-pressed="false">Expired &amp; assigned</button><button type="button" data-k="crypto" aria-pressed="false">Crypto</button>
        </div>
-       <label class="tog"><input type="checkbox" id="trAuto" checked> Auto-buys &amp; dividends</label>
+       <div class="sels">
+        <select id="tfSym" aria-label="Ticker"></select>
+        <select id="tfWhen" aria-label="Dates"></select>
+        <select id="tfState" aria-label="Open or closed"><option value="any">Open &amp; closed</option><option value="open">Still open</option><option value="closed">Closed</option></select>
+        <select id="tfRes" aria-label="Wins or losses"><option value="any">Wins &amp; losses</option><option value="win">Wins only</option><option value="loss">Losses only</option></select>
+       </div>
+       <div class="tfoot"><span id="tfSum"></span><label class="tog"><input type="checkbox" id="trAuto" checked> Auto-buys &amp; dividends</label><button class="lnk" type="button" id="tfClear" hidden>Clear filters</button></div>
       </div>
       <div id="trList"></div>
       <button class="btn more" type="button" id="trMore" hidden>Show more</button>
@@ -421,7 +449,7 @@ th.r,td.r{text-align:right}
   var monthLong = function (m) { return monthDate(m).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }); };
   var strikeTxt = function (k) { return k % 1 ? Number(k).toFixed(2) : String(k); };
   var setApp = function (a) { try { localStorage.setItem('fm-app', a); } catch (e) {} };
-  var kindF = 'all', showAuto = true, PAGE_N = 50, range = '1D', perfView = 'grow', goalEdit = false;
+  var kindF = 'all', showAuto = true, PAGE_N = 50, range = 'ALL', perfView = 'race', goalEdit = false;
   shown = PAGE_N;
 
   // the Football Mafia | Sharpe Money switch at the top
@@ -442,6 +470,12 @@ th.r,td.r{text-align:right}
 
   /* ---------- glossary ---------- */
   var GLOSS = {
+    'Profit and loss': 'Dollars gained or lost over the range, after taking out deposits and withdrawals.',
+    'Time-weighted return': 'How well the investments did, ignoring when money was added or taken out. Best for comparing with the S&P 500 or a fund.',
+    'Money-weighted return': 'Your return counting when you added or took out money, so bigger bets at good or bad times count more. Also called IRR.',
+    'Simple return': 'Profit divided by the money that was in the account at the start plus anything added.',
+    'Annualized return': 'The time-weighted return turned into a yearly rate. Shown only for ranges of a year or more.',
+    'S&P 500 same period': 'How much the S&P 500 fund (SPY) moved over the same dates, for comparison.',
     'covered call': 'Selling a call on 100 shares you already own. You collect cash now; if the stock ends above the strike, your shares get sold at the strike.',
     'cash-secured put': 'Selling a put while holding enough cash to buy 100 shares at the strike. You collect cash now; if the stock ends below the strike, you buy the shares.',
     'the wheel': 'A loop: sell cash-secured puts until shares get assigned, then sell covered calls on those shares until they get called away, then start over.',
@@ -578,7 +612,7 @@ th.r,td.r{text-align:right}
       if (gap < 99) return;
       contracts.filter(function (c) { return c.sym === sym && c.short && c.type === 'put' && c.status === 'ended'; })
         .sort(function (a, b) { return a.exp < b.exp ? 1 : -1; })
-        .forEach(function (c) { if (gap >= 99) { (ev[sym] = ev[sym] || []).push({ day: c.exp, at: dUTC(c.exp).getTime() + 3.6e7, d: 100 * c.q, assigned: true }); gap -= 100 * c.q; } });
+        .forEach(function (c) { if (gap >= 99) { (ev[sym] = ev[sym] || []).push({ day: c.exp, at: dUTC(c.exp).getTime() + 3.6e7, d: 100 * c.q, assigned: true }); c.assigned = true; gap -= 100 * c.q; } });
     });
     var since = {};
     Object.keys(ev).forEach(function (sym) {
@@ -632,35 +666,167 @@ th.r,td.r{text-align:right}
     renderPerf(); renderHoldings(); renderOptions(); renderDates(); renderWheel(); renderTotw(); renderTrades();
   }
 
-  /* ---------- return over a time range ---------- */
+  /* ---------- balance over a time range, and the returns for that range ---------- */
+  var prevM = function (m) { var p = m.split('-'), y = +p[0], n = +p[1] - 1; if (n < 1) { n = 12; y--; } return y + '-' + (n < 10 ? '0' : '') + n; };
+  var nextM = function (m) { var p = m.split('-'), y = +p[0], n = +p[1] + 1; if (n > 12) { n = 1; y++; } return y + '-' + (n < 10 ? '0' : '') + n; };
+  var monEnd = function (m) { return addDays(nextM(m) + '-01', -1); };
+  var monShort = function (m) { return monthDate(m).toLocaleDateString('en-US', { month: 'short', year: m.slice(0, 4) === TODAY.slice(0, 4) ? undefined : '2-digit', timeZone: 'UTC' }); };
+  var daysBetween = function (a, b) { return Math.round((dUTC(b) - dUTC(a)) / 864e5); };
+  function openPL() {
+    var h = get('holdings') || {}, o = (get('options') || {}).items || [];
+    return (h.stocks || []).concat(h.crypto || [], o).reduce(function (a, s) { return a + (Number(s.pl) || 0); }, 0);
+  }
+  // profit since the first trade: sold trades month by month, plus what's open today
+  function startInfo() {
+    var p = get('pnl'), sm = get('summary') || {};
+    if (!p || !p.months || !p.months.length) return null;
+    var start = p.since || p.months[0].m, cur = TODAY.slice(0, 7), by = {}, cum = {}, run = 0;
+    p.months.forEach(function (x) { by[x.m] = (by[x.m] || 0) + (Number(x.g) || 0); });
+    for (var m = start; m <= cur; m = nextM(m)) { run += by[m] || 0; cum[m] = run; }
+    var gain = run + openPL(), base = (sm.total || 0) - gain;
+    return { start: start, cur: cur, cum: cum, run: run, gain: gain, moneyIn: base > 1 ? base : null };
+  }
+  var cumAt = function (si, m) { if (m < si.start) return 0; return si.cum[m > si.cur ? si.cur : m] || 0; };
+  function spyOn(d) {
+    var pts = (get('history') || {}).points || [], b = get('bench'), ms = (b && b.months) || [];
+    for (var i = pts.length - 1; i >= 0; i--) if (pts[i].d <= d && pts[i].spy && (d >= TODAY || pts[i].d === d)) return pts[i].spy;
+    var m = d.slice(0, 7); if (d !== monEnd(m)) m = prevM(m);
+    for (var j = ms.length - 1; j >= 0; j--) if (ms[j].m === m) return ms[j].close;
+    return ms.length && d >= TODAY.slice(0, 7) ? ms[ms.length - 1].close : null;
+  }
+  // month-end balances from Robinhood statements (sharpe/balances), then daily points from the sync
+  function balanceSeries() {
+    var hist = (get('history') || {}).points || [], B = ((get('balances') || {}).months || []).slice().sort(function (a, b) { return a.m < b.m ? -1 : 1; });
+    var first = hist.length ? hist[0].d : '9999', out = [];
+    if (B.length) out.push({ d: monEnd(prevM(B[0].m)), t: 'Opened', v: Number(B[0].start) || 0, flow: 0, src: 'm' });
+    B.forEach(function (x) { var d = monEnd(x.m); if (d < first) out.push({ d: d, t: 'End of ' + monShort(x.m), v: Number(x.end) || 0, flow: (Number(x.dep) || 0) - (Number(x.wd) || 0), src: 'm' }); });
+    hist.forEach(function (h) { out.push({ d: h.d, t: shortDate(h.d), v: Number(h.v) || 0, flow: Number(h.flow) || 0, pl: Number(h.dayPL) || 0, idx: h.idx, src: 'd' }); });
+    return { pts: out, hasMonths: B.length > 0, opened: B.length ? B[0].m : null };
+  }
+  function irr(cfs) { // cfs: [{t: years from start, a: amount (+ into account)}], last is -ending value
+    var f = function (r) { return cfs.reduce(function (s, c) { return s + c.a * Math.pow(1 + r, -c.t); }, 0); };
+    var lo = -0.99, hi = 10, flo = f(lo), fhi = f(hi);
+    if (!(flo * fhi < 0)) return null;
+    for (var i = 0; i < 100; i++) { var mid = (lo + hi) / 2, fm = f(mid); if (flo * fm <= 0) { hi = mid; } else { lo = mid; flo = fm; } }
+    return (lo + hi) / 2;
+  }
+  function windowStart(r) {
+    var z = TODAY;
+    if (r === '1W') return addDays(z, -7);
+    if (r === '1M' || r === '1Y') { var x = dUTC(z); if (r === '1M') x.setUTCMonth(x.getUTCMonth() - 1); else x.setUTCFullYear(x.getUTCFullYear() - 1); return x.toISOString().slice(0, 10); }
+    if (r === 'YTD') return (+z.slice(0, 4) - 1) + '-12-31';
+    return '0000';
+  }
   function rangeStats(r) {
-    var sm = get('summary') || {}, pts = (get('history') || {}).points || [];
-    if (r === '1D') return { pl: sm.dayPL, pct: sm.dayPct, label: 'today' };
-    if (pts.length < 2) return { none: true, since: pts.length ? pts[0].d : null };
-    var z = pts[pts.length - 1], start;
-    if (r === '1W') start = addDays(z.d, -7);
-    else if (r === '1M') { var x = dUTC(z.d); x.setUTCMonth(x.getUTCMonth() - 1); start = x.toISOString().slice(0, 10); }
-    else if (r === 'YTD') start = z.d.slice(0, 4) + '-01-01';
-    else start = null;
-    var base = null;
-    if (start) for (var i = pts.length - 1; i >= 0; i--) if (pts[i].d < start) { base = pts[i]; break; }
-    var partial = !base && r !== 'ALL';
-    if (!base) base = pts[0];
-    var pl = 0; pts.forEach(function (p) { if (p.d > base.d) pl += Number(p.dayPL) || 0; });
-    var pc = base.idx && z.idx ? (z.idx / base.idx - 1) * 100 : null;
-    var lab = { '1W': 'past week', '1M': 'past month', 'YTD': 'this year', 'ALL': 'since tracking began on ' + shortDate(pts[0].d) }[r];
-    return { pl: pl, pct: pc, label: partial ? 'since ' + shortDate(base.d) + ', when tracking began' : lab };
+    var sm = get('summary') || {}, si = startInfo(), bs = balanceSeries(), all = bs.pts;
+    var res = { r: r, label: '', pts: [], m: {} };
+    if (r === '1D') {
+      var dp = Number(sm.dayPL) || 0, prev = (sm.total || 0) - dp;
+      res.label = 'Today'; res.pts = [{ t: 'Last close', v: prev }, { t: 'Now', v: sm.total || 0 }];
+      res.m = { pl: dp, simple: sm.dayPct != null ? sm.dayPct : (prev > 1 ? dp / prev * 100 : null), twr: sm.dayPct != null ? sm.dayPct : null, days: 1 };
+      res.m.mwr = res.m.simple; res.g = dp; res.pct = res.m.simple;
+      return res;
+    }
+    var ws = windowStart(r), bi = -1;
+    for (var i = all.length - 1; i >= 0; i--) if (all[i].d <= ws) { bi = i; break; }
+    var clipped = bi < 0; if (clipped) bi = 0;
+    var win = all.slice(bi), last = { t: 'Now', v: sm.total || 0, d: TODAY };
+    if (win.length && win[win.length - 1].d !== TODAY) win.push(last); else if (win.length) win[win.length - 1].v = sm.total || win[win.length - 1].v;
+    var fullBalance = win.length >= 2 && (r === '1W' || r === '1M' || !clipped || bs.hasMonths);
+    var startD = win.length ? win[0].d : TODAY;
+    var openedTxt = bs.opened ? monthLong(bs.opened) : si ? monthLong(si.start) : null;
+    res.label = { '1W': 'Past week', '1M': 'Past month', 'YTD': 'This year', '1Y': 'Past 12 months', 'ALL': 'Since the account opened' + (openedTxt ? ' in ' + openedTxt : '') }[r];
+    if (fullBalance && clipped && r !== 'ALL') res.label = bs.hasMonths ? 'Since the account opened' + (openedTxt ? ' in ' + openedTxt : '') : 'Since ' + shortDate(startD) + ', when the daily balance began';
+    if (fullBalance) {
+      res.pts = win.map(function (p) { return { t: p.t, v: p.v }; });
+      var v0 = win[0].v, v1 = win[win.length - 1].v, flows = 0, twr = 1, mw = [{ t: 0, a: v0 }], okT = true, inFlow = 0;
+      for (var k = 1; k < win.length; k++) {
+        var p = win[k], prevV = win[k - 1].v, fl = p.flow || 0;
+        flows += fl; if (fl > 0) inFlow += fl;
+        if (p.src === 'd' && p.idx && win[k - 1].idx) twr *= p.idx / win[k - 1].idx;
+        else if (p.src === 'd') { var den = prevV + fl; if (den > 1) twr *= (p.v - fl) / prevV; else okT = false; }
+        else if (p.src === 'm') { var dz = prevV + 0.5 * fl; if (dz > 1) twr *= 1 + (p.v - prevV - fl) / dz; else okT = false; }
+        else { if (prevV > 1) twr *= p.v / prevV; }
+        if (fl) mw.push({ t: daysBetween(startD, p.d) / 365, a: fl });
+      }
+      var days = Math.max(1, daysBetween(startD, TODAY)), pl = v1 - v0 - flows;
+      mw.push({ t: days / 365, a: -v1 });
+      var ir = irr(mw);
+      res.m = { pl: pl, simple: (v0 + inFlow) > 1 ? pl / (v0 + inFlow) * 100 : null, twr: okT ? (twr - 1) * 100 : null, mwr: ir == null ? null : (Math.pow(1 + ir, days / 365) - 1) * 100, days: days };
+    } else if (si && (r === 'YTD' || r === '1Y' || r === 'ALL')) {
+      // before statements are loaded: profit taken each month, as a stand-in line
+      var cur = si.cur, base = r === 'ALL' ? prevM(si.start) : r === 'YTD' ? (+cur.slice(0, 4) - 1) + '-12' : prevM(ws.slice(0, 7));
+      if (base < prevM(si.start)) base = prevM(si.start);
+      var b0 = cumAt(si, base); res.pts = [{ t: base === prevM(si.start) ? 'Start' : 'End of ' + monShort(base), v: 0 }];
+      for (var m = nextM(base); m < cur; m = nextM(m)) res.pts.push({ t: 'End of ' + monShort(m), v: cumAt(si, m) - b0 });
+      var g = si.gain - b0; res.pts.push({ t: 'Now', v: g }); res.profitLine = true;
+      var bsum = (sm.total || 0) - g; startD = base === prevM(si.start) ? si.start + '-01' : monEnd(base);
+      res.m = { pl: g, simple: r === 'ALL' ? (si.moneyIn ? g / si.moneyIn * 100 : null) : (bsum > 1 ? g / bsum * 100 : null), twr: null, mwr: null, days: daysBetween(startD, TODAY), needs: true };
+    } else {
+      res.none = true; res.since = all.length ? all[0].d : null; return res;
+    }
+    var s0 = spyOn(startD), s1 = spyOn(TODAY); res.spy = s0 && s1 ? (s1 / s0 - 1) * 100 : null;
+    var basis = res.m.twr != null ? res.m.twr : res.m.simple;
+    res.m.ann = basis != null && res.m.days >= 365 ? (Math.pow(1 + basis / 100, 365 / res.m.days) - 1) * 100 : null;
+    res.g = res.m.pl; res.pct = res.m.twr != null ? res.m.twr : res.m.simple;
+    return res;
+  }
+  function drawHero(s) {
+    var box = $('hChart'); if (!box) return;
+    if (s.none || !s.pts || s.pts.length < 2) {
+      box.innerHTML = '<p class="hnone">' + esc(s.since ? 'Daily balance starts ' + shortDate(s.since) + '. This range fills in after each trading day.' : 'Fills in after the first sync.') + '</p>';
+      return;
+    }
+    var pts = s.pts, n = pts.length, W = box.clientWidth || 360, H = box.clientHeight || 150, padT = 10, padB = 10;
+    var vals = pts.map(function (p) { return p.v; }), v0 = vals[0];
+    var lo = Math.min.apply(null, vals.concat([v0])), hi = Math.max.apply(null, vals.concat([v0]));
+    if (hi - lo < 1) { hi += .5; lo -= .5; }
+    var pad = (hi - lo) * .08; hi += pad; lo -= pad;
+    var X = function (i) { return n === 1 ? W / 2 : i / (n - 1) * (W - 8) + 4; };
+    var Y = function (v) { return padT + (hi - v) / (hi - lo) * (H - padT - padB); };
+    var col = s.g < 0 ? '#ff8178' : '#5fd69a';
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join('');
+    var area = d + 'L' + X(n - 1).toFixed(1) + ',' + H + 'L' + X(0).toFixed(1) + ',' + H + 'Z';
+    var fmt = function (v) { return s.profitLine ? sgn(v, 0) : usd(v, 0); };
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc((s.profitLine ? 'Profit ' : 'Balance ') + s.label) + '">' +
+      '<defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".22"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<line x1="0" x2="' + W + '" y1="' + Y(v0).toFixed(1) + '" y2="' + Y(v0).toFixed(1) + '" stroke="rgba(255,255,255,.28)" stroke-width="1" stroke-dasharray="2 4"/>' +
+      '<path d="' + area + '" fill="url(#hg)"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle class="hdot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(pts[n - 1].v).toFixed(1) + '" r="4.5" fill="' + col + '"/></svg><div class="tip" hidden></div>';
+    var tip = box.querySelector('.tip'), dot = box.querySelector('.hdot');
+    box.onpointermove = box.onpointerdown = function (e) {
+      var r = box.getBoundingClientRect(), i = n === 1 ? 0 : Math.round((e.clientX - r.left - 4) / (W - 8) * (n - 1)); i = Math.max(0, Math.min(n - 1, i));
+      dot.setAttribute('cx', X(i).toFixed(1)); dot.setAttribute('cy', Y(pts[i].v).toFixed(1));
+      tip.hidden = false; tip.style.left = Math.max(64, Math.min(W - 64, X(i))) + 'px'; tip.style.top = Y(pts[i].v) + 'px';
+      tip.innerHTML = '<b>' + esc(pts[i].t) + '</b> · ' + esc(fmt(pts[i].v));
+    };
+    box.onpointerleave = function () { tip.hidden = true; dot.setAttribute('cx', X(n - 1).toFixed(1)); dot.setAttribute('cy', Y(pts[n - 1].v).toFixed(1)); };
+  }
+  function renderReturns(s) {
+    var box = $('rets'); if (!box) return;
+    if (s.none) { box.innerHTML = ''; return; }
+    var m = s.m, cell = function (term, lab, v, isPct, sub) {
+      var txt = v == null ? '—' : isPct ? pct(v) : sgn(v, 0);
+      return '<div><span>' + gl(term, lab) + '</span><b class="' + (v == null ? '' : cls(v)) + '">' + esc(txt) + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>';
+    };
+    var need = m.needs ? 'needs statements' : '';
+    box.innerHTML = cell('Profit and loss', 'P&L', m.pl, false) +
+      cell('Time-weighted return', 'Time-weighted', m.twr, true, m.twr == null ? need : '') +
+      cell('Money-weighted return', 'Money-weighted', m.mwr, true, m.mwr == null ? need : '') +
+      cell('Simple return', 'Simple', m.simple, true) +
+      cell('Annualized return', 'Annualized', m.ann, true, m.ann == null && m.days < 365 ? 'under a year' : '') +
+      cell('S&P 500 same period', 'S&P 500', s.spy, true);
   }
   function renderRange() {
     var s = rangeStats(range), el = $('vDay');
+    drawHero(s); renderReturns(s);
     if (s.none) {
       el.className = 'chg'; el.textContent = 'Not enough days yet';
-      $('rNote').textContent = 'Daily value is tracked from ' + (s.since ? shortDate(s.since) : 'the first sync') + ', so longer ranges fill in day by day.';
-      return;
+      $('rNote').textContent = ''; return;
     }
-    el.className = 'chg ' + cls(s.pl);
-    el.innerHTML = '<span>' + esc(sgn(s.pl)) + '</span><span>(' + esc(pct(s.pct)) + ')</span>';
-    $('rNote').textContent = cap(s.label) + (range === '1D' ? '' : ', counting gains and losses only, not deposits');
+    el.className = 'chg ' + cls(s.g);
+    el.innerHTML = '<span>' + esc(sgn(s.g)) + '</span><span>(' + esc(pct(s.pct)) + ')</span>';
+    $('rNote').textContent = s.label + (s.profitLine ? '. The line shows profit until the month-end balances from your statements are loaded.' : '. Deposits and withdrawals don’t count as gains.');
   }
   $('rng').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-r]'); if (!b) return;
@@ -799,38 +965,42 @@ th.r,td.r{text-align:right}
     box.onpointerleave = function () { tip.hidden = true; };
   }
   function drawRace() {
-    var box = $('ch'), pts = (get('history') || {}).points || [];
+    var box = $('ch'), si = startInfo(), b = get('bench'), ms = (b && b.months) || [];
     $('cKey').innerHTML = '<span><i></i>Sharpe Money</span><span class="s"><i></i>S&amp;P 500 (SPY)</span>';
-    $('cNote').textContent = 'Return counts only gains and losses on what the account holds, so deposits and withdrawals don’t move the line.';
-    if (pts.length < 2) {
-      $('cSum').textContent = '';
-      box.innerHTML = '<p class="empty" style="padding-top:80px;text-align:center">The race starts on ' + esc(pts.length ? shortDate(pts[0].d) : 'the first sync') + ', day one of daily tracking.<br>A new point lands after every trading day’s close.</p>';
-      return;
+    if (!si) { $('cSum').textContent = ''; $('cNote').textContent = ''; box.innerHTML = '<p class="empty" style="padding-top:90px;text-align:center">Fills in after the first sync.</p>'; return; }
+    var B = {}; ((get('balances') || {}).months || []).forEach(function (x) { B[x.m] = x; });
+    var hasB = Object.keys(B).length > 0, base = prevM(si.start), cur = si.cur, pts = [{ t: 'Start', m: base, mine: 0, spy: 0 }];
+    var s0 = spyOn(monEnd(base)), tw = 1;
+    for (var m = si.start; m <= cur; m = nextM(m)) {
+      var isNow = m === cur, mine;
+      if (hasB && B[m] && !isNow) { var x = B[m], fl = (Number(x.dep) || 0) - (Number(x.wd) || 0), dz = (Number(x.start) || 0) + 0.5 * fl; if (dz > 1) tw *= 1 + ((Number(x.end) || 0) - (Number(x.start) || 0) - fl) / dz; mine = (tw - 1) * 100; }
+      else if (hasB) { var rs = rangeStats('ALL'); mine = rs.m && rs.m.twr != null ? rs.m.twr : null; }
+      else mine = si.moneyIn ? (isNow ? si.gain : cumAt(si, m)) / si.moneyIn * 100 : null;
+      var sp = s0 ? spyOn(isNow ? TODAY : monEnd(m)) : null;
+      pts.push({ t: isNow ? 'Now' : 'End of ' + monShort(m), m: m, mine: mine, spy: sp && s0 ? (sp / s0 - 1) * 100 : null });
     }
-    var a = pts[0];
-    var mine = pts.map(function (q) { return (q.idx / a.idx - 1) * 100; });
-    var spy = pts.map(function (q) { return a.spy && q.spy ? (q.spy / a.spy - 1) * 100 : null; });
-    var all = mine.concat(spy.filter(function (v) { return v != null; }), [0]);
-    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
-    if (hi - lo < 1) { hi += .5; lo -= .5; }
+    var n = pts.length, mineA = pts.map(function (p) { return p.mine; }), spyA = pts.map(function (p) { return p.spy; });
+    var vals = mineA.concat(spyA).filter(function (v) { return v != null; }).concat([0]);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi - lo < 1) { hi += .5; lo -= .5; }
     var W = box.clientWidth || 600, H = box.clientHeight || 240, padT = 12, padB = 22, R = 50;
-    var X = function (i) { return i / (pts.length - 1) * (W - R) + 4; };
+    var X = function (i) { return i / (n - 1) * (W - R) + 4; };
     var Y = function (v) { return padT + (hi - v) / (hi - lo) * (H - padT - padB); };
     var path = function (arr) { var d = ''; arr.forEach(function (v, i) { if (v == null) return; d += (d ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); }); return d; };
-    var last = mine[mine.length - 1], ls = spy[spy.length - 1];
-    $('cSum').innerHTML = 'Since ' + esc(shortDate(a.d)) + ': Sharpe Money <b class="' + cls(last) + '">' + esc(pct(last)) + '</b> vs S&amp;P 500 <b class="' + cls(ls) + '">' + esc(pct(ls)) + '</b>' + (ls != null ? ', ' + (last >= ls ? 'ahead by ' : 'behind by ') + esc(Math.abs(last - ls).toFixed(2)) + ' points' : '');
-    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Return since tracking began, compared with the S&amp;P 500">' +
+    var last = mineA[n - 1], ls = spyA[n - 1];
+    $('cSum').innerHTML = 'Since ' + esc(monthLong(si.start)) + ': Sharpe Money <b class="' + cls(last) + '">' + esc(pct(last)) + '</b> vs S&amp;P 500 <b class="' + cls(ls) + '">' + esc(pct(ls)) + '</b>' + (last != null && ls != null ? ', ' + (last >= ls ? 'ahead by ' : 'behind by ') + esc(Math.abs(last - ls).toFixed(1)) + ' points' : '');
+    $('cNote').textContent = hasB ? 'Time-weighted return from your statements, so deposits and withdrawals don’t move the line.' : 'Sharpe Money is profit as a share of the money in the account; past months count sold trades. The time-weighted line arrives once statement balances are loaded.' + (ms.length ? '' : ' The S&P line fills in after the next update.');
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Return since ' + esc(monthLong(si.start)) + ', compared with the S&amp;P 500">' +
       grid(lo, hi, Y, function (v) { return v.toFixed(hi - lo < 4 ? 1 : 0) + '%'; }, W) +
-      '<path d="' + path(spy) + '" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 5"/>' +
-      '<path d="' + path(mine) + '" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round"/>' +
-      '<circle cx="' + X(mine.length - 1).toFixed(1) + '" cy="' + Y(last).toFixed(1) + '" r="4.5" fill="var(--gold)"/>' +
-      '<text x="4" y="' + (H - 4) + '" font-size="11" fill="var(--mut)">' + esc(shortDate(a.d)) + '</text><text x="' + (W - R + 4) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="var(--mut)">' + esc(shortDate(pts[pts.length - 1].d)) + '</text></svg><div class="tip" hidden></div>';
+      '<path d="' + path(spyA) + '" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 5"/>' +
+      '<path d="' + path(mineA) + '" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round"/>' +
+      (last != null ? '<circle cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(last).toFixed(1) + '" r="4.5" fill="var(--gold)"/>' : '') +
+      '<text x="4" y="' + (H - 4) + '" font-size="11" fill="var(--mut)">' + esc(monShort(si.start)) + '</text><text x="' + (W - R + 4) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="var(--mut)">Now</text></svg><div class="tip" hidden></div>';
     var tip = box.querySelector('.tip');
     box.onpointermove = box.onpointerdown = function (e) {
-      var r = box.getBoundingClientRect(), i = Math.round((e.clientX - r.left - 4) / (W - R) * (pts.length - 1));
-      i = Math.max(0, Math.min(pts.length - 1, i));
-      tip.hidden = false; tip.style.left = Math.max(70, Math.min(W - 70, X(i))) + 'px'; tip.style.top = Y(mine[i]) + 'px';
-      tip.innerHTML = '<b>' + esc(shortDate(pts[i].d)) + '</b> · ' + esc(usd(pts[i].v, 0)) + '<br><span class="' + cls(mine[i]) + '">' + esc(pct(mine[i])) + '</span> · S&amp;P ' + esc(spy[i] == null ? '—' : pct(spy[i]));
+      var r = box.getBoundingClientRect(), i = Math.round((e.clientX - r.left - 4) / (W - R) * (n - 1)); i = Math.max(0, Math.min(n - 1, i));
+      var yv = mineA[i] != null ? mineA[i] : 0;
+      tip.hidden = false; tip.style.left = Math.max(70, Math.min(W - 70, X(i))) + 'px'; tip.style.top = Y(yv) + 'px';
+      tip.innerHTML = '<b>' + esc(pts[i].t) + '</b><br><span class="' + cls(mineA[i]) + '">' + esc(pct(mineA[i])) + '</span> · S&amp;P ' + esc(pct(spyA[i]));
     };
     box.onpointerleave = function () { tip.hidden = true; };
   }
@@ -1041,89 +1211,161 @@ th.r,td.r{text-align:right}
 
   /* ---------- trade of the week ---------- */
   function renderTotw() {
-    var box = $('totw'), all = (get('activity') || {}).items || [], notes = notesById();
-    var pinId = (notes._pin || {}).text, t = null, why = '';
-    if (pinId) { t = all.find(function (x) { return x.id === pinId; }); if (t) why = 'Picked by the owner'; }
-    if (!t && A) {
+    var box = $('totw'), all = (get('activity') || {}).items || [], notes = notesById(), t = null, why = '';
+    if (A) {
       var cut = addDays(TODAY, -7);
-      var best = A.contracts.filter(function (c) { return c.closeDay && c.closeDay >= cut && c.kept > 0; }).sort(function (a, b) { return b.kept - a.kept; })[0];
-      if (best) { t = all.find(function (x) { return x.id === best.closeId; }); why = 'Best finished trade this week: ' + sgn(best.kept) + ' from open to close'; }
-      if (!t) { t = all.filter(function (x) { return x.day >= cut && !x.auto && !x.drip; }).sort(function (a, b) { return (b.amount || 0) - (a.amount || 0); })[0]; if (t) why = 'Biggest trade this week'; }
+      var best = A.contracts.filter(function (c) { var d = c.closeDay || (c.status === 'ended' ? c.exp : null); return d && d >= cut && d <= TODAY && c.kept > 0; }).sort(function (a, b) { return b.kept - a.kept; })[0];
+      if (best) { t = all.find(function (x) { return x.id === best.openId; }) || all.find(function (x) { return x.id === best.closeId; }); var endD = best.closeDay || best.exp; why = (best.short ? 'Sold ' : 'Bought ') + shortDate(best.openDay) + ', ' + (best.closeDay ? 'closed ' : 'ran to expiry ') + shortDate(endD) + ' · kept ' + sgn(best.kept) + ', the best trade closed this week'; var head = best.sym + ' $' + strikeTxt(best.strike) + ' ' + best.type + ' · ' + shortDate(best.exp); }
     }
     if (!t) { box.innerHTML = ''; return; }
     var n = notes[t.id];
-    box.innerHTML = '<div class="totw"><div class="k"><span>Trade of the week</span>' + (isOwner() && pinId ? '<button class="lnk" type="button" data-unpin>Unpin</button>' : '') + '</div>' +
-      '<div class="t">' + esc(t.title) + '</div><div class="m">' + esc(dayName(t.day)) + ' · ' + esc(why) + '</div>' + (n ? '<div class="note" style="margin-top:8px"><b>Why:</b> ' + esc(n.text) + '</div>' : '') + '</div>';
-    var u = box.querySelector('[data-unpin]');
-    if (u) u.onclick = async function () { this.disabled = true; if (await saveNote('_pin', '')) { renderTotw(); renderTrades(); } else this.disabled = false; };
+    box.innerHTML = '<div class="totw"><div class="k"><span>Trade of the week</span></div>' +
+      '<div class="t">' + esc(head || t.title) + '</div><div class="m">' + esc(why) + '</div>' + (n ? '<div class="note" style="margin-top:8px"><b>Why:</b> ' + esc(n.text) + '</div>' : '') + '</div>';
   }
 
   /* ---------- trades ---------- */
-  function chipFor(t) {
-    if (t.drip) return ['drip', 'Drip'];
-    if (t.auto) return ['auto', 'Auto'];
-    if (t.kind === 'option') return t.side === 'credit' ? ['credit', 'Credit'] : ['debit', 'Debit'];
-    return t.side === 'buy' ? ['buy', 'Buy'] : ['sell', 'Sell'];
+  var TYPES = {
+    buy: ['Buy', 'B'], sell: ['Sell', 'S'], sellput: ['Sell put', 'P'], sellcall: ['Sell call', 'C'], buyopt: ['Buy option', 'O'],
+    close: ['Close', 'X'], roll: ['Roll', 'R'], assigned: ['Assigned', 'A'], expired: ['Expired', 'E'], div: ['Dividend', 'D'], auto: ['Auto-buy', 'A'], crypto: ['Crypto', '₿']
+  };
+  var tf = { q: '', type: 'all', sym: '', when: 'all', state: 'any', res: 'any' };
+  function classify(t) {
+    if (t.drip) return 'div';
+    if (t.auto) return 'auto';
+    if (t.kind === 'crypto') return 'crypto';
+    if (t.kind === 'stock') return t.side === 'buy' ? 'buy' : 'sell';
+    var legs = t.legs || [], L = optLeg(t);
+    if (legs.length > 1 && legs.some(function (l) { return l.effect === 'close'; }) && legs.some(function (l) { return l.effect === 'open'; })) return 'roll';
+    if (!L) return t.side === 'credit' ? 'sellput' : 'buyopt';
+    if (L.effect === 'close') return 'close';
+    if (L.side === 'sell') return L.type === 'put' ? 'sellput' : 'sellcall';
+    return 'buyopt';
+  }
+  // every trade, plus option contracts that ran to expiry (they never show up as orders)
+  function tradeRows() {
+    var items = ((get('activity') || {}).items || []).slice(), byOpen = {}, byClose = {};
+    if (A) A.contracts.forEach(function (c) { byOpen[c.openId] = c; if (c.closeId) byClose[c.closeId] = c; });
+    var rows = items.map(function (t) {
+      var k = classify(t), c = byOpen[t.id] || byClose[t.id] || null, L = t.kind === 'option' ? optLeg(t) : null;
+      var r = { t: t, id: t.id, k: k, sym: t.sym || (L && L.sym) || '', day: t.day, at: t.at || 0, c: c, L: L };
+      r.cash = t.cash != null ? +t.cash : (t.kind === 'option' ? (t.side === 'credit' ? +t.amount : -t.amount) : (t.side === 'buy' ? -t.amount : +t.amount));
+      if (k === 'close' && byClose[t.id]) r.result = byClose[t.id].kept;
+      if (c && byOpen[t.id]) r.open = c.status === 'open';
+      else if (t.kind === 'stock' || t.kind === 'crypto') r.open = t.side === 'buy' && heldSyms()[r.sym] ? true : (t.side === 'buy' ? false : null);
+      else r.open = false;
+      return r;
+    });
+    if (A) A.contracts.forEach(function (c) {
+      if (c.status !== 'ended') return;
+      var k = c.assigned ? 'assigned' : 'expired';
+      rows.push({ id: 'end_' + c.openId, synth: true, k: k, sym: c.sym, day: c.exp, at: dUTC(c.exp).getTime() + 7.2e7, c: c, cash: 0, result: c.kept, open: false,
+        L: { sym: c.sym, type: c.type, strike: c.strike, exp: c.exp, q: c.q, side: c.short ? 'sell' : 'buy' } });
+    });
+    return rows.sort(function (a, b) { return b.at - a.at; });
+  }
+  var heldCache = null;
+  function heldSyms() { if (heldCache) return heldCache; heldCache = {}; var h = get('holdings') || {}; (h.stocks || []).concat(h.crypto || []).forEach(function (s) { heldCache[s.sym] = true; }); return heldCache; }
+  function whenStart(w) {
+    if (w === '1W') return addDays(TODAY, -7);
+    if (w === '1M') return addDays(TODAY, -31);
+    if (w === '3M') return addDays(TODAY, -92);
+    if (w === 'YTD') return TODAY.slice(0, 4) + '-01-01';
+    if (/^\d{4}$/.test(w)) return w + '-01-01';
+    return '';
+  }
+  function passes(r) {
+    if (tf.type !== 'all') {
+      if (tf.type === 'income') { if (!(r.k === 'sellput' || r.k === 'sellcall' || r.k === 'div')) return false; }
+      else if (tf.type === 'ended') { if (!(r.k === 'assigned' || r.k === 'expired')) return false; }
+      else if (tf.type === 'options') { if (!(r.L || r.k === 'roll')) return false; }
+      else if (tf.type === 'stocks') { if (!(r.k === 'buy' || r.k === 'sell' || r.k === 'auto' || r.k === 'div')) return false; }
+      else if (r.k !== tf.type) return false;
+    }
+    if (tf.sym && r.sym !== tf.sym) return false;
+    if (tf.when !== 'all') { var s = whenStart(tf.when); if (r.day < s) return false; if (/^\d{4}$/.test(tf.when) && r.day.slice(0, 4) !== tf.when) return false; }
+    if (tf.state === 'open' && r.open !== true) return false;
+    if (tf.state === 'closed' && r.open !== false) return false;
+    if (tf.res === 'win' && !(r.result > 0)) return false;
+    if (tf.res === 'loss' && !(r.result < 0)) return false;
+    if (tf.q) {
+      var hay = ((r.t ? r.t.title : '') + ' ' + r.sym + ' ' + TYPES[r.k][0] + ' ' + ((notesById()[r.id] || {}).text || '')).toLowerCase();
+      if (hay.indexOf(tf.q.toLowerCase()) < 0) return false;
+    }
+    return true;
+  }
+  function rowMain(r) {
+    var t = r.t, L = r.L;
+    if (r.k === 'roll') {
+      var ls = (t.legs || []), o = ls.filter(function (l) { return l.effect === 'open'; })[0], c = ls.filter(function (l) { return l.effect === 'close'; })[0];
+      return { what: c && o ? '$' + strikeTxt(c.strike) + ' → $' + strikeTxt(o.strike) + ' ' + o.type + ' · ' + shortDate(o.exp) : t.title, sub: (t.qty || 1) + ' contract' + ((t.qty || 1) === 1 ? '' : 's') };
+    }
+    if (L) return { what: '$' + strikeTxt(L.strike) + ' ' + L.type + ' · ' + shortDate(L.exp), sub: (r.synth ? (r.k === 'assigned' ? 'Shares bought at the strike' : 'Ran to expiry. The data doesn’t say if it was assigned') : (L.q + ' contract' + (L.q === 1 ? '' : 's') + (r.k === 'close' ? (L.side === 'buy' ? ' · bought back' : ' · sold back') : ''))) };
+    if (t.kind === 'crypto') return { what: (t.side === 'buy' ? 'Bought ' : 'Sold ') + usd(t.amount) + ' of ' + t.sym, sub: t.price ? '@ ' + usd(t.price) : 'Crypto' };
+    var q = +t.qty || 0, qt = q === Math.floor(q) ? String(q) : q.toFixed(4).replace(/0+$/, ''), px = t.price || (q ? t.amount / q : null);
+    return { what: qt + ' share' + (q === 1 ? '' : 's') + (px ? ' @ ' + usd(px) : ''), sub: usd(t.amount) + (r.k === 'div' ? ' dividend reinvested' : r.k === 'auto' ? ' recurring buy' : '') };
   }
   function renderTrades() {
-    var all = ((get('activity') || {}).items || []).slice();
-    var notes = notesById(), owner = isOwner(), pinId = (notes._pin || {}).text;
-    var fresh = all.filter(function (t) { return seenBefore && t.at > seenBefore; }).length;
+    heldCache = null;
+    var rows = tradeRows(), notes = notesById();
+    var fresh = rows.filter(function (r) { return !r.synth && seenBefore && r.at > seenBefore; }).length;
     $('newN').hidden = !fresh; $('newN').textContent = fresh;
-    var first = all.reduce(function (m, t) { return t.day && (!m || t.day < m) ? t.day : m; }, '');
-    $('trCount').textContent = all.length ? all.length + ' trades' + (first ? ' since ' + sinceTxt(first.slice(0, 7)) : '') + (fresh ? ' · ' + fresh + ' new since your last visit' : '') : '';
-    var items = all.filter(function (t) { return (kindF === 'all' || t.kind === kindF) && (showAuto || !(t.auto || t.drip)); });
-    if (!items.length) { $('trList').innerHTML = '<p class="empty">' + (all.length ? 'Nothing matches these filters.' : 'No trades yet.') + '</p>'; $('trMore').hidden = true; return; }
+    var real = rows.filter(function (r) { return !r.synth; }), first = real.reduce(function (m, r) { return r.day && (!m || r.day < m) ? r.day : m; }, '');
+    $('trCount').textContent = real.length ? real.length + ' trades' + (first ? ' since ' + sinceTxt(first.slice(0, 7)) : '') + (fresh ? ' · ' + fresh + ' new since your last visit' : '') : '';
+    // ticker and year lists for the filters
+    var syms = {}, years = {}; rows.forEach(function (r) { if (r.sym) syms[r.sym] = (syms[r.sym] || 0) + 1; if (r.day) years[r.day.slice(0, 4)] = 1; });
+    var sSel = $('tfSym'), cur = tf.sym;
+    sSel.innerHTML = '<option value="">All tickers</option>' + Object.keys(syms).sort().map(function (s) { return '<option value="' + esc(s) + '"' + (s === cur ? ' selected' : '') + '>' + esc(s) + ' (' + syms[s] + ')</option>'; }).join('');
+    var wSel = $('tfWhen'), wc = tf.when, ys = Object.keys(years).sort().reverse();
+    wSel.innerHTML = [['all', 'All time'], ['1W', 'Past week'], ['1M', 'Past month'], ['3M', 'Past 3 months'], ['YTD', 'This year']].concat(ys.filter(function (y) { return y !== TODAY.slice(0, 4); }).map(function (y) { return [y, y]; }))
+      .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === wc ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+    var items = rows.filter(function (r) { return (showAuto || !(r.k === 'auto' || r.k === 'div')) && passes(r); });
+    var active = tf.q || tf.type !== 'all' || tf.sym || tf.when !== 'all' || tf.state !== 'any' || tf.res !== 'any';
+    $('tfClear').hidden = !active;
+    var net = items.reduce(function (a, r) { return a + (r.cash || 0); }, 0), won = items.filter(function (r) { return r.result > 0; }).length, lost = items.filter(function (r) { return r.result < 0; }).length;
+    $('tfSum').innerHTML = items.length ? '<b>' + items.length + '</b> shown · net cash <b class="' + cls(net) + '">' + esc(sgn(net, 0)) + '</b>' + (won + lost ? ' · ' + won + ' won, ' + lost + ' lost' : '') : '';
+    if (!items.length) { $('trList').innerHTML = '<p class="empty">' + (rows.length ? 'Nothing matches these filters.' : 'No trades yet.') + '</p>'; $('trMore').hidden = true; return; }
     var out = [], last = '', recent = addDays(TODAY, -14);
-    items.slice(0, shown).forEach(function (t) {
-      if (t.day !== last) { out.push('<div class="day">' + esc(dayName(t.day)) + '</div>'); last = t.day; }
-      var c = chipFor(t), n = notes[t.id];
-      var money = t.kind === 'option' ? (t.side === 'credit' ? '+' : '−') + usd(t.amount).replace('−', '') : usd(t.amount);
-      var isNew = seenBefore && t.at > seenBefore, prompt = owner && !n && !t.auto && !t.drip && (isNew || t.day >= recent);
-      var acts = '';
-      if (owner && editing !== t.id) {
-        if (prompt) acts += '<button class="addwhy" type="button" data-act="edit">+ Add why you made this trade</button>';
-        acts += '<div class="oacts">' + (prompt ? '' : '<button class="lnk" type="button" data-act="edit">' + (n ? 'Edit why' : 'Add why') + '</button>') +
-          '<button class="lnk" type="button" data-act="pin">' + (pinId === t.id ? 'Unpin' : 'Pin as trade of the week') + '</button></div>';
+    items.slice(0, shown).forEach(function (r) {
+      if (r.day !== last) {
+        var dayNet = items.filter(function (x) { return x.day === r.day; }).reduce(function (a, x) { return a + (x.cash || 0); }, 0);
+        out.push('<div class="day"><span>' + esc(dayName(r.day)) + '</span>' + (dayNet ? '<span class="' + cls(dayNet) + '">' + esc(sgn(dayNet, 0)) + '</span>' : '') + '</div>'); last = r.day;
       }
-      out.push('<div class="tr" data-id="' + esc(t.id) + '"><span class="chip ' + c[0] + '">' + c[1] + '</span>' +
-        '<div><div class="tt">' + esc(t.title) + (isNew ? '<span class="new">NEW</span>' : '') + '</div>' +
-        '<div class="tm">' + esc(timeTxt(t.at)) + (t.strategy ? ' · ' + stratTxt(t.strategy) : '') + (t.drip ? ' · ' + gl('drip', 'dividend reinvested') : '') + '</div></div>' +
-        '<div class="amt">' + esc(money) + (t.kind === 'option' ? '<small>' + esc(t.side === 'credit' ? 'collected' : 'paid') + '</small>' : '') + '</div>' +
-        (editing === t.id ? '<div class="ned"><textarea maxlength="600" aria-label="Why this trade" placeholder="A line or two on why you made this trade">' + esc(n ? n.text : '') + '</textarea><div><button class="btn" type="button" data-act="cancel">Cancel</button><button class="btn pri" type="button" data-act="save">Save</button></div></div>'
-          : (n ? '<div class="note"><b>Why:</b> ' + esc(n.text) + '</div>' : '') + acts) +
+      var t = r.t, ty = TYPES[r.k], mn = rowMain(r), n = notes[r.id];
+      var isNew = !r.synth && seenBefore && r.at > seenBefore;
+      var amt = r.synth ? '' : '<b class="' + (r.cash > 0 ? 'up' : '') + '">' + esc((r.cash > 0 ? '+' : r.cash < 0 ? '−' : '') + usd(Math.abs(r.cash)).replace('−', '')) + '</b><small>' + esc(r.cash > 0 ? (t.kind === 'option' ? 'collected' : 'received') : (t.kind === 'option' ? 'paid' : 'spent')) + '</small>';
+      var res = r.result != null && (r.k === 'close' || r.synth) ? '<span class="res ' + (r.result >= 0 ? 'w' : 'l') + '">' + (r.result >= 0 ? 'Won ' : 'Lost ') + esc(sgn(r.result, 0).replace(/^[+−]/, '')) + '</span>' : '';
+      var openTag = r.open === true && r.L ? '<span class="otag">Open</span>' : '';
+      out.push('<div class="tr k-' + r.k + '" data-id="' + esc(r.id) + '">' +
+        '<span class="tic" aria-hidden="true">' + esc(ty[1]) + '</span>' +
+        '<div class="tb"><div class="tt"><span class="tk">' + esc(ty[0]) + '</span><b class="sym">' + esc(r.sym) + '</b>' + (isNew ? '<span class="new">NEW</span>' : '') + openTag + '</div>' +
+        '<div class="tw">' + esc(mn.what) + '</div>' +
+        '<div class="tm">' + esc(mn.sub) + (r.synth ? '' : ' · ' + esc(timeTxt(t.at))) + '</div></div>' +
+        '<div class="amt">' + amt + res + '</div>' +
+        (n ? '<div class="note"><b>Why:</b> ' + esc(n.text) + '</div>' : '') +
         '</div>');
     });
     $('trList').innerHTML = out.join('');
     $('trMore').hidden = items.length <= shown;
-    if (editing) { var ta = $('trList').querySelector('textarea'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
   }
   $('trMore').addEventListener('click', function () { shown += PAGE_N; renderTrades(); });
   $('trFilt').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-k]'); if (!b) return;
-    kindF = b.dataset.k; shown = PAGE_N;
+    tf.type = b.dataset.k; shown = PAGE_N;
     Array.prototype.forEach.call(this.querySelectorAll('button[data-k]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     renderTrades();
   });
-  $('trAuto').addEventListener('change', function () { showAuto = this.checked; shown = PAGE_N; renderTrades(); });
-  $('trList').addEventListener('click', async function (e) {
-    var b = e.target.closest('[data-act]'); if (!b) return;
-    var row = b.closest('.tr'), id = row && row.dataset.id;
-    if (b.dataset.act === 'edit') { editing = id; renderTrades(); return; }
-    if (b.dataset.act === 'cancel') { editing = null; renderTrades(); return; }
-    if (b.dataset.act === 'pin') {
-      var cur = (notesById()._pin || {}).text;
-      b.disabled = true;
-      if (await saveNote('_pin', cur === id ? '' : id)) { renderTotw(); renderTrades(); } else { b.disabled = false; b.textContent = 'Try again'; }
-      return;
-    }
-    if (b.dataset.act === 'save') {
-      var text = row.querySelector('textarea').value;
-      b.disabled = true; b.textContent = 'Saving…';
-      if (await saveNote(id, text)) { editing = null; renderTrades(); renderTotw(); } else { b.disabled = false; b.textContent = 'Try again'; }
-    }
+  var qT; $('tfQ').addEventListener('input', function () { var v = this.value; clearTimeout(qT); qT = setTimeout(function () { tf.q = v.trim(); shown = PAGE_N; renderTrades(); }, 150); });
+  $('tfSym').addEventListener('change', function () { tf.sym = this.value; shown = PAGE_N; renderTrades(); });
+  $('tfWhen').addEventListener('change', function () { tf.when = this.value; shown = PAGE_N; renderTrades(); });
+  $('tfState').addEventListener('change', function () { tf.state = this.value; shown = PAGE_N; renderTrades(); });
+  $('tfRes').addEventListener('change', function () { tf.res = this.value; shown = PAGE_N; renderTrades(); });
+  $('tfClear').addEventListener('click', function () {
+    tf = { q: '', type: 'all', sym: '', when: 'all', state: 'any', res: 'any' }; shown = PAGE_N;
+    $('tfQ').value = ''; $('tfState').value = 'any'; $('tfRes').value = 'any';
+    Array.prototype.forEach.call($('trFilt').querySelectorAll('button[data-k]'), function (x) { x.setAttribute('aria-pressed', String(x.dataset.k === 'all')); });
+    renderTrades();
   });
-
+  $('trAuto').addEventListener('change', function () { showAuto = this.checked; shown = PAGE_N; renderTrades(); });
   /* ---------- section bar highlight ---------- */
   var links = Array.prototype.slice.call(document.querySelectorAll('.jump a'));
   function spy() {
@@ -1133,7 +1375,7 @@ th.r,td.r{text-align:right}
   }
   var spyRaf; window.addEventListener('scroll', function () { cancelAnimationFrame(spyRaf); spyRaf = requestAnimationFrame(spy); }, { passive: true });
 
-  function redrawCharts() { if (!get('summary')) return; drawPerf(); drawTreemap(); }
+  function redrawCharts() { if (!get('summary')) return; renderRange(); drawPerf(); drawTreemap(); }
   var rz, lastW = window.innerWidth; window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(redrawCharts, 150); });
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { paintTheme(); redrawCharts(); }); } catch (e) {} }
 
