@@ -157,7 +157,7 @@ body[data-layout=phone] .ucl .trow{grid-template-columns:96px 1fr 24px}
   </div>
   <div>
    <h3>Pick your 4 favorites to win it</h3>
-   <div class="bar"><span class="dots" id="uclDots" aria-hidden="true"></span><span class="sm" id="uclMine"></span></div>
+   <div class="bar"><span class="dots" id="uclDots" aria-hidden="true"></span><span class="sm" id="uclMine"></span><button class="btn pri" type="button" id="uclSave" hidden disabled>Save my 4</button></div>
    <div class="favs" id="uclFavs" role="group" aria-label="Recommended teams" style="margin-top:10px"></div>
    <details id="uclAll" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">All other teams</summary><div class="more" id="uclMore" role="group" aria-label="Other teams"></div></details>
   </div>
@@ -2623,7 +2623,7 @@ $('pfList').addEventListener('click',async e=>{
  finally{proofBusy=false}
 });
 
-/* ---------- Champions League winner vote: each member picks up to 4 teams. Picks sit on their own chat doc
+/* ---------- Champions League winner vote: each member picks exactly 4 teams (chips build a draft; Save is off until there are 4). Picks sit on their own chat doc
       (uclVote {c:[ids], at}); the owner can add picks people texted him in pool/main (uclVotes); the newer one counts ---------- */
 const UCL_T=[["bar", "Barcelona"], ["rma", "Real Madrid"], ["ars", "Arsenal"], ["psg", "PSG"], ["aek-athens", "AEK Athens"], ["aston-villa", "Aston Villa"], ["atletico-madrid", "Atlético Madrid"], ["bayern-munich", "Bayern Munich"], ["bod-glimt", "Bodø/Glimt"], ["borussia-dortmund", "Borussia Dortmund"], ["club-brugge", "Club Brugge"], ["como", "Como"], ["feyenoord", "Feyenoord"], ["fenerbahce", "Fenerbahçe"], ["galatasaray", "Galatasaray"], ["inter-milan", "Inter Milan"], ["lask", "LASK"], ["lens", "Lens"], ["lille", "Lille"], ["liverpool", "Liverpool"], ["manchester-city", "Manchester City"], ["manchester-united", "Manchester United"], ["napoli", "Napoli"], ["porto", "Porto"], ["psv-eindhoven", "PSV Eindhoven"], ["rb-leipzig", "RB Leipzig"], ["real-betis", "Real Betis"], ["roma", "Roma"], ["sabah", "Sabah"], ["shakhtar-donetsk", "Shakhtar Donetsk"], ["slavia-prague", "Slavia Prague"], ["slovan-bratislava", "Slovan Bratislava"], ["sporting-cp", "Sporting CP"], ["vfb-stuttgart", "VfB Stuttgart"], ["viking", "Viking"], ["villarreal", "Villarreal"]],UCL_FAV=4,UCL_MAX=4,UCLN=Object.fromEntries(UCL_T),UCLP={bar:'24¢',rma:'22¢',ars:'12¢',psg:'14¢'};
 const uclList=c=>[...new Set((Array.isArray(c)?c:(c?[c]:[])).map(String).filter(k=>UCLN[k]))].slice(0,UCL_MAX);
@@ -2637,18 +2637,20 @@ function uclTally(){
  for(const k in res)if(!res[k].c.length)delete res[k];
  return res;
 }
-let uclBusy=false,uclMsg='';
+let uclBusy=false,uclMsg='',uclDraft=null;
 function renderUcl(){
  const fv=$('uclFavs');if(!fv)return;
  const ms=members(),tally=uclTally(),me=myPlayer(),mine=me&&tally[me]?tally[me].c:[];
- const can=!!db&&!!myId&&canChat&&!!me,full=mine.length>=UCL_MAX;
+ const can=!!db&&!!myId&&canChat&&!!me,sel=uclDraft||mine,full=sel.length>=UCL_MAX;
+ const changed=sel.length!==mine.length||sel.some(k=>!mine.includes(k));
  $('uclCount').textContent=ms.length?`${Object.keys(tally).length} of ${ms.length} have picked`:'';
- const chip=([k,n],big)=>{const on=mine.includes(k);return `<button type="button" class="chip" data-ucl="${k}" aria-pressed="${on}"${can&&!uclBusy&&(on||!full)?'':' disabled'}><b>${esc(n)}</b>${big?`<span class="sm">Recommended · ${UCLP[k]}</span>`:''}</button>`};
+ const chip=([k,n],big)=>{const on=sel.includes(k);return `<button type="button" class="chip" data-ucl="${k}" aria-pressed="${on}"${can&&!uclBusy&&(on||!full)?'':' disabled'}><b>${esc(n)}</b>${big?`<span class="sm">Recommended · ${UCLP[k]}</span>`:''}</button>`};
  fv.innerHTML=UCL_T.slice(0,UCL_FAV).map(t=>chip(t,true)).join('');
  $('uclMore').innerHTML=UCL_T.slice(UCL_FAV).map(t=>chip(t,false)).join('');
- if(mine.some(k=>!UCL_T.slice(0,UCL_FAV).some(t=>t[0]===k)))$('uclAll').open=true;
- $('uclDots').innerHTML=Array.from({length:UCL_MAX},(_,i)=>`<i class="${i<mine.length?'on':''}"></i>`).join('');
- $('uclMine').textContent=uclMsg||(!chatReady?'':!myId?'Sign in to vote.':!me?'Pick your name first to vote.':!canChat?'Your login can’t save picks right now. Text Romil your 4 teams.':full?`Your 4: ${mine.map(k=>UCLN[k]).join(', ')}. Tap one to remove it, then add another.`:`${mine.length} of 4 picked. Tap a team to add it.`);
+ if(sel.some(k=>!UCL_T.slice(0,UCL_FAV).some(t=>t[0]===k)))$('uclAll').open=true;
+ $('uclDots').innerHTML=Array.from({length:UCL_MAX},(_,i)=>`<i class="${i<sel.length?'on':''}"></i>`).join('');
+ $('uclMine').textContent=uclMsg||(!chatReady?'':!myId?'Sign in to vote.':!me?'Pick your name first to vote.':!canChat?'Your login can’t save picks right now. Text Romil your 4 teams.':!changed&&full?`Your 4: ${mine.map(k=>UCLN[k]).join(', ')}. Tap one to swap it, then save.`:full?'4 picked. Tap Save to lock them in.':`${sel.length} of 4 picked. Pick ${UCL_MAX-sel.length} more${mine.length?' to change your vote':''}, then save. You need exactly 4.`);
+ const sv=$('uclSave');sv.hidden=!can;sv.disabled=!can||uclBusy||sel.length!==UCL_MAX||!changed;
  const counts=UCL_T.map(([k,n],i)=>({k,n,i,who:ms.filter(m=>tally[m.id]&&tally[m.id].c.includes(k)).map(m=>m.name)})).filter(t=>t.who.length).sort((a,b)=>b.who.length-a.who.length||a.i-b.i);
  const max=Math.max(1,ms.length);
  $('uclTally').innerHTML=counts.length?counts.map(t=>`<div class="trow"><span class="tn">${esc(t.n)}</span><span class="tb"><i style="width:${Math.round(t.who.length/max*100)}%"></i></span><span class="tc num">${t.who.length}</span><span class="tw">${esc(t.who.join(', '))}</span></div>`).join(''):'<p class="sm">No picks yet.</p>';
@@ -2660,11 +2662,16 @@ function renderUcl(){
 document.getElementById('sec-ucl').addEventListener('click',async e=>{
  const b=e.target.closest('[data-ucl]');if(!b||b.disabled||uclBusy||!db||!myId)return;
  const me=myPlayer();if(!me)return;
- const cur=(uclTally()[me]||{c:[]}).c,k=b.dataset.ucl;
+ const cur=uclDraft||(uclTally()[me]||{c:[]}).c,k=b.dataset.ucl;
  const c=cur.includes(k)?cur.filter(x=>x!==k):cur.length<UCL_MAX?[...cur,k]:null;if(!c)return;
+ uclDraft=c;uclMsg='';renderUcl();
+});
+$('uclSave').addEventListener('click',async()=>{
+ if(uclBusy||!db||!myId||!myPlayer())return;
+ const c=uclList(uclDraft||[]);if(c.length!==UCL_MAX)return;
  uclBusy=true;uclMsg='';renderUcl();
- try{await db.doc('chat/'+myId).update({uclVote:{c,at:Date.now()},updatedAt:Date.now()})}
- catch(x){uclMsg='Couldn’t save your pick. Check your connection and try again.'}
+ try{await db.doc('chat/'+myId).update({uclVote:{c,at:Date.now()},updatedAt:Date.now()});uclDraft=null}
+ catch(x){uclMsg='Couldn’t save your picks. Check your connection and try again.'}
  uclBusy=false;renderUcl();uclMsg='';
 });
 $('uclRecWho').addEventListener('change',()=>{const r=uclTally()[$('uclRecWho').value];const c=r?r.c:[];[1,2,3,4].forEach(i=>$('uclRec'+i).value=c[i-1]||'')});
@@ -2672,6 +2679,7 @@ $('uclRecBtn').addEventListener('click',async()=>{
  if(!owner||!db||uclBusy)return;
  const who=$('uclRecWho').value;if(!who)return;
  const c=uclList([1,2,3,4].map(i=>$('uclRec'+i).value).filter(Boolean));
+ if(c.length!==UCL_MAX){uclMsg='Pick 4 different teams before saving.';renderUcl();uclMsg='';return}
  const rec={...((pool&&typeof pool.uclVotes==='object'&&pool.uclVotes)||{})};rec[who]={c,at:Date.now()};
  uclBusy=true;
  try{await db.doc('pool/main').update({uclVotes:rec})}
