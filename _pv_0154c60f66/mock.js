@@ -86,7 +86,7 @@
   window.fetch = function (url, opts) {
     var m = /\/rest\/v1\/rpc\/([a-z_]+)/.exec(String(url));
     if (!m) return real.apply(this, arguments);
-    var fn = m[1], out = { ok: true };
+    var fn = m[1], out = { ok: true }, a = {}; try { a = JSON.parse((opts && opts.body) || '{}'); } catch (e) {}
     if (fn === 'fm_roster') out = roster;
     else if (fn === 'fm_login') out = { error: 'wrong_pin', left: 4 };
     else if (fn === 'fm_pull') out = { full: true, seq: 1, me: { m: 'm1', u: 'u_m1', r: 'owner', n: 'Alex', s: true }, docs: docs };
