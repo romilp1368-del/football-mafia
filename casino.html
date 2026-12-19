@@ -211,6 +211,7 @@ div.pks{cursor:default}
 .tpriv svg{width:28px;height:28px}
 .tpriv b{font:600 14px/1.2 var(--sans);color:#fff}
 .tpriv span{font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.7)}
+.tseats.priv .tseat{min-height:52px;justify-content:center}
 .tseat .act{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:rgba(243,220,154,.7);min-height:11px}
 .tseat .act.play{color:var(--goldhi)}.tseat .act.fold{color:rgba(255,255,255,.45)}
 /* ---------- replays of other players' games ---------- */
@@ -1201,7 +1202,8 @@ div.pks{cursor:default}
       t.phase === 'playing' ? (turnName ? turnName + ' turn · ' + t.secs + 's' : 'Dealing') : 'Next round in ' + (t.secs || 0) + 's';
     // dealer / baccarat hands
     $('tDealerZone').hidden = !bj; $('tBacZone').hidden = bj || pk; $('tSpots').hidden = bj || pk;
-    $('tPkZone').hidden = !pk || t.private; $('tPkSpots').hidden = !pk || !t.mySeat; $('tPriv').hidden = !(pk && t.private);
+    $('tPkZone').hidden = !pk || t.private; $('tSeats').classList.toggle('priv', !!(pk && t.private));
+    $('tJoinUI').querySelector('.hint').textContent = pk ? 'Sit down to play with whoever’s here.' : 'Watch for free, or sit down to play with whoever’s here.'; $('tPkSpots').hidden = !pk || !t.mySeat; $('tPriv').hidden = !(pk && t.private);
     if (pk) {
       if (t.phase === 'betting' || t.private) { clearCards($('tPkD')); rankPill($('tPkDR'), ''); $('tPkD').classList.remove('win', 'dim'); }
       else {
