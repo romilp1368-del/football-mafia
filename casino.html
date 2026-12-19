@@ -572,7 +572,7 @@ div.pks{cursor:default}
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var DENOMS = [1, 5, 10, 25];
 
-  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = (FM.brand ? FM.brand() : '') + FM.appSwitch('casino'); } catch (e) {}
+  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = (FM.brand ? FM.brand() : '') + FM.appSwitch('casino') + (FM.getAppBtn ? FM.getAppBtn() : ''); } catch (e) {}
 
   /* ---------- cards ---------- */
   var SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];

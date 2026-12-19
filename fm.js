@@ -4,6 +4,11 @@
 (function () {
   'use strict';
 
+  // Always use the secure address: the app can only be installed from https, and it keeps the PIN screen safe.
+  if (location.protocol === 'http:' && /(^|\.)sharpesyn\.com$/i.test(location.hostname)) {
+    try { location.replace('https://' + location.host + location.pathname + location.search + location.hash); } catch (e) {}
+  }
+
   var CFG = window.FM_CONFIG || {};
   var REST = String(CFG.url || '').replace(/\/+$/, '') + '/rest/v1';
   var KEY = String(CFG.key || '');
@@ -376,6 +381,7 @@
       '<p class="fmg-msg" id="fmgMsg" role="alert"></p>' +
       '</div>' +
       '<p class="fmg-foot" id="fmgFoot"></p>' +
+      '<div class="fmg-get">' + getAppBtn() + '</div>' +
       '</div>';
   }
   function gateCss() {
@@ -418,10 +424,10 @@
       '.fmg-art{display:none}' +
       '@media (min-width:960px){' +
         '.fmg-wrap{width:min(1020px,100%);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;column-gap:64px}' +
-        '.fmg-head{align-items:flex-start;text-align:left;margin:0;grid-row:1/3}' +
+        '.fmg-head{align-items:flex-start;text-align:left;margin:0;grid-row:1/4}' +
         '.fmg-mark svg{width:84px}.fmg-name{font-size:44px;margin-top:22px}.fmg-kick{font-size:12px;margin-top:10px}' +
         '.fmg-art{display:block;width:100%;max-width:420px;margin-top:40px}' +
-        '.fmg-card{padding:34px 30px 28px;grid-column:2}.fmg-foot{grid-column:2}' +
+        '.fmg-card{padding:34px 30px 28px;grid-column:2}.fmg-foot,.fmg-get{grid-column:2}' +
         '.fmgate h1{font-size:19px}' +
         '.fmg-names .fmg-av{width:64px;height:64px;font-size:20px}' +
       '}' +
@@ -444,7 +450,7 @@
       'body[data-layout=phone] .fm-apps{width:100%}body[data-layout=phone] .fm-apps a{flex:1 1 0;min-height:38px;font-size:14px;padding:0 10px}' +
       '#acctSharpe:not([hidden]){display:inline-flex;align-items:center;text-decoration:none}' +
       '.fm-chk input{width:20px;height:20px;accent-color:#0f213b}' +
-      '#fmLoginsDlg table{margin:0}#fmLoginsDlg td{vertical-align:middle}#fmLoginsDlg .btn{min-height:36px;padding:0 10px;font-size:14px;margin:2px 0}#fmLoginsDlg select{min-height:36px;width:auto;border-radius:8px;padding:0 6px}';
+      '#fmLoginsDlg table{margin:0}#fmLoginsDlg td{vertical-align:middle}#fmLoginsDlg .btn{min-height:36px;padding:0 10px;font-size:14px;margin:2px 0}#fmLoginsDlg select{min-height:36px;width:auto;border-radius:8px;padding:0 6px}' + getAppCss();
   }
   function setMsg(t, ok) { var m = $('fmgMsg'); if (m) { m.textContent = t || ''; m.className = 'fmg-msg' + (ok ? ' ok' : ''); } }
   function ownerName() {
@@ -568,31 +574,210 @@
     loadRoster();
   }
   function gateKeys(e) {
-    if (!$('fmGate') || !pick) return;
+    if (!$('fmGate') || !pick || ($('fmGetDlg') && $('fmGetDlg').open)) return;
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
     else if (e.key === 'Backspace') { e.preventDefault(); press('del'); }
     else if (e.key === 'Escape') { e.preventDefault(); press('back'); }
   }
 
-  /* ---------- account card, install tip and the owner's login controls ---------- */
+  /* ---------- "Get the app": put Sharpe Syndicate on a phone's home screen or a computer's dock ---------- */
   var installEvt = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; paintAccount(); });
-  var standalone = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
+  var standalone = function () {
+    return (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches)) || navigator.standalone === true;
+  };
+  // Shown to everyone, except inside the installed app (and, on Chrome and Edge, once it's installed on this device).
+  var showGet = function () { return !standalone() && (!!installEvt || LS.get('fm-installed') !== '1'); };
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; paintInstall(); });
+  window.addEventListener('appinstalled', function () {
+    installEvt = null; LS.set('fm-installed', '1'); paintInstall();
+    var d = $('fmGetDlg'); if (d && d.open) d.close();
+    toast('Installed. Open Sharpe Syndicate from your home screen or apps.');
+  });
+  var GET_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>';
+  function getAppBtn() {
+    return '<button type="button" class="fm-get" data-fm-get' + (showGet() ? '' : ' hidden') + '>' + GET_IC + '<span>Get the app</span></button>';
+  }
+  function paintInstall() {
+    var on = showGet();
+    document.querySelectorAll('[data-fm-get]').forEach(function (b) { b.hidden = !on; });
+    paintAccount();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-fm-get]') : null;
+    if (b) { e.preventDefault(); getApp(); }
+  });
+  async function getApp() {
+    var ev = installEvt;
+    if (ev) {
+      installEvt = null; // the browser's own install prompt can only be shown once
+      try {
+        await ev.prompt();
+        var ch = await ev.userChoice;
+        if (ch && ch.outcome === 'accepted') LS.set('fm-installed', '1');
+      } catch (e) { openGetSheet(); }
+      paintInstall();
+      return;
+    }
+    openGetSheet();
+  }
+  function device() {
+    var ua = navigator.userAgent || '';
+    var ipad = /ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var ios = ipad || /iphone|ipod/i.test(ua);
+    return {
+      ios: ios, ipad: ipad,
+      android: /android/i.test(ua),
+      inApp: /Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|TikTok|\bLine\/|LinkedInApp/i.test(ua),
+      iosOther: ios && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(ua),
+      samsung: /SamsungBrowser/i.test(ua),
+      firefox: /Firefox\/|FxiOS/i.test(ua),
+      edge: /Edg(A|iOS)?\//i.test(ua),
+      safariMac: !ios && /Macintosh/i.test(ua) && /Version\/[\d.]+.*Safari\//i.test(ua) && !/Chrome|Chromium|Edg\//i.test(ua),
+      chromium: /Chrome\/|Chromium\//i.test(ua)
+    };
+  }
+  var GI = {
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 9.5H7A1.5 1.5 0 0 0 5.5 11v8.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V11A1.5 1.5 0 0 0 17 9.5h-1.5"/><path d="M12 14.5V3"/><path d="M8.5 6.5L12 3l3.5 3.5"/></svg>',
+    add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+    dotsV: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></svg>',
+    dotsH: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    inst: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/><path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  // the steps for the phone or browser this person is on
+  function getSteps() {
+    var d = device(), host = esc(location.host || 'sharpesyn.com');
+    var K = function (n) { return '<span class="ki" aria-hidden="true">' + GI[n] + '</span>'; };
+    var lead = 'It installs straight from this site, no App Store needed. You get an icon and it opens full screen like a normal app.';
+    var steps, note = '';
+    var signIn = 'Then open Sharpe Syndicate from your home screen and sign in with your PIN.';
+    var already = 'Already installed? Open Sharpe Syndicate from your apps instead.';
+    if (d.inApp) {
+      lead = 'You’re in another app’s built-in browser, and those can’t install apps.';
+      steps = d.ios
+        ? ['Tap ' + K('dotsH') + ' (or the Share button) and pick <b>Open in Safari</b>. You can also copy the link below and paste it into Safari.', 'In Safari, tap <b>Get the app</b> again.']
+        : ['Tap ' + K('dotsV') + ' and pick <b>Open in Chrome</b> or <b>Open in browser</b>. You can also copy the link below and paste it into Chrome.', 'In Chrome, tap <b>Get the app</b> again.'];
+    } else if (d.ios && d.iosOther) {
+      steps = ['Tap the Share button ' + K('share') + ' in the address bar.', 'Tap <b>Add to Home Screen</b> ' + K('add') + '. If you don’t see it, tap <b>More</b> first.', 'Tap <b>Add</b>.'];
+      note = 'Not there? Open ' + host + ' in Safari and do it from Safari.';
+    } else if (d.ios) {
+      steps = [d.ipad ? 'Tap the Share button ' + K('share') + ' at the top of the screen.'
+                      : 'Tap the Share button ' + K('share') + ' at the bottom of the screen. On newer iPhones, tap ' + K('dotsH') + ' first, then <b>Share</b>.',
+        'Scroll down and tap <b>Add to Home Screen</b> ' + K('add') + '.', 'Tap <b>Add</b>.'];
+      note = signIn;
+    } else if (d.android) {
+      if (d.samsung) steps = ['Tap the menu ' + K('menu') + ' at the bottom.', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>.'];
+      else if (d.firefox) steps = ['Tap the menu ' + K('dotsV') + '.', 'Tap <b>Add app to Home screen</b> (some versions say <b>Install</b>).', 'Tap <b>Add</b>.'];
+      else steps = ['Tap the menu ' + K('dotsV') + ' at the top right.', 'Tap <b>Add to Home screen</b> or <b>Install app</b>.', 'Tap <b>Install</b>.'];
+      note = signIn;
+    } else if (d.safariMac) {
+      steps = ['In the menu bar at the top of the screen, click <b>File</b>.', 'Click <b>Add to Dock…</b>', 'Click <b>Add</b>. It shows up in your Dock and Launchpad.'];
+      note = 'Needs macOS Sonoma or newer. On an older Mac, open ' + host + ' in Chrome or Edge.';
+    } else if (d.firefox) {
+      lead = 'Firefox on a computer can’t install web apps.';
+      steps = ['Copy the link below.', 'Open it in Chrome, Edge or Safari.', 'Click <b>Get the app</b> there.'];
+    } else if (d.edge) {
+      steps = ['Click the app icon ' + K('inst') + ' at the right end of the address bar. Or open the menu ' + K('dotsH') + ', then <b>Apps</b>, then <b>Install Sharpe Syndicate</b>.', 'Click <b>Install</b>.'];
+      note = already;
+    } else if (d.chromium) {
+      steps = ['Click the install icon ' + K('inst') + ' at the right end of the address bar. Or open the menu ' + K('dotsV') + ' and look for <b>Install Sharpe Syndicate…</b> (under <b>Cast, save and share</b>).', 'Click <b>Install</b>.'];
+      note = already;
+    } else {
+      steps = ['Open ' + host + ' in Chrome, Edge or Safari.', 'Click <b>Get the app</b> there.'];
+    }
+    return { lead: lead, steps: steps, note: note };
+  }
+  function getDlg() {
+    var d = $('fmGetDlg');
+    if (d) return d;
+    d = document.createElement('dialog');
+    d.id = 'fmGetDlg';
+    d.setAttribute('aria-labelledby', 'fmGetT');
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      if (e.target === d) { d.close(); return; } // a tap on the dimmed background
+      var b = e.target.closest ? e.target.closest('[data-ga]') : null;
+      if (!b) return;
+      if (b.dataset.ga === 'copy') copyLink(b); else d.close();
+    });
+    return d;
+  }
+  function openGetSheet() {
+    var d = getDlg(), s = getSteps();
+    var url = location.origin + location.pathname.replace(/[^\/]*$/, '');
+    d.dataset.url = url;
+    d.innerHTML = '<div class="fga">' +
+      '<div class="fga-top"><img class="fga-ic" src="icon-192.png" alt="" width="52" height="52"><div><h2 id="fmGetT">Get the app</h2><p class="fga-sub">Private · Members only</p></div>' +
+      '<button type="button" class="fga-x" data-ga="close" aria-label="Close">' + GI.x + '</button></div>' +
+      '<p class="fga-lead">' + s.lead + '</p>' +
+      '<ol>' + s.steps.map(function (t) { return '<li><span>' + t + '</span></li>'; }).join('') + '</ol>' +
+      (s.note ? '<p class="fga-note">' + s.note + '</p>' : '') +
+      '<div class="fga-link"><span>' + esc(url.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</span><button type="button" data-ga="copy">Copy link</button></div>' +
+      '<div class="fga-btns"><button type="button" data-ga="close">Done</button></div>' +
+      '</div>';
+    try { if (!d.open) d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+  }
+  async function copyLink(b) {
+    var d = $('fmGetDlg'), url = d.dataset.url, ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+      try {
+        var t = document.createElement('textarea');
+        t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        d.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove();
+      } catch (e2) {}
+    }
+    b.textContent = ok ? 'Copied' : 'Couldn’t copy';
+    setTimeout(function () { if (b.isConnected) b.textContent = 'Copy link'; }, 2000);
+  }
+  function toast(t) {
+    if (!document.body) return;
+    var el = document.createElement('div');
+    el.className = 'fm-toast'; el.setAttribute('role', 'status'); el.textContent = t;
+    document.body.appendChild(el);
+    setTimeout(function () { el.classList.add('out'); }, 3800);
+    setTimeout(function () { el.remove(); }, 4300);
+  }
+  function getAppCss() {
+    return '.fm-get:not([hidden]){display:inline-flex}' +
+      '.fm-get{align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;margin-left:auto;border-radius:999px;border:1px solid rgba(201,165,76,.6);background:rgba(201,165,76,.14);color:#f0d998;font:600 14px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}' +
+      '.fm-get svg{width:17px;height:17px;flex:none}.fm-get:hover{background:rgba(201,165,76,.26);color:#fff}.fm-get:active{transform:scale(.97)}.fm-get:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
+      '@media (max-width:560px){.fm-apps-row>.fm-get,#appsSlot>.fm-get{order:2}.fm-apps-row>.fm-apps,#appsSlot>.fm-apps{order:3}}' +
+      'body[data-layout=phone] .fm-apps-row>.fm-get,body[data-layout=phone] #appsSlot>.fm-get{order:2}body[data-layout=phone] .fm-apps-row>.fm-apps,body[data-layout=phone] #appsSlot>.fm-apps{order:3}' +
+      '@media (max-width:370px){.fm-get{padding:0 12px;font-size:13px}.fm-get svg{display:none}}' +
+      '.fmg-get{display:flex;justify-content:center;margin:16px 0 0}.fmg-get .fm-get{margin:0}.fmg-get:has(>.fm-get[hidden]){display:none}' +
+      '#fmGetDlg{border:0;padding:0;margin:auto;width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;border-radius:22px;background:linear-gradient(180deg,#12253f,#0b1829);color:#e9eef6;box-shadow:0 30px 80px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(201,165,76,.32);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;letter-spacing:0}' +
+      '#fmGetDlg::backdrop{background:rgba(3,8,16,.72)}' +
+      '#fmGetDlg .fga{padding:20px 20px 18px}' +
+      '#fmGetDlg .fga-top{display:flex;align-items:center;gap:13px;margin:0 0 14px}#fmGetDlg .fga-top>div{flex:1;min-width:0}' +
+      '#fmGetDlg .fga-ic{width:52px;height:52px;border-radius:13px;flex:none;display:block;box-shadow:0 8px 18px -8px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08)}' +
+      '#fmGetDlg h2{margin:0;font:700 20px/1.2 "Source Serif 4",Georgia,serif;color:#fff;letter-spacing:.01em;text-transform:none}' +
+      '#fmGetDlg .fga-sub{margin:3px 0 0;font:600 10.5px/1.4 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#c9a54c}' +
+      '#fmGetDlg .fga-x{flex:none;align-self:flex-start;width:38px;height:38px;margin:-6px -8px 0 0;padding:0;border:0;border-radius:50%;background:transparent;color:#9fb0c6;display:grid;place-items:center;cursor:pointer}#fmGetDlg .fga-x:hover{background:rgba(255,255,255,.08);color:#fff}#fmGetDlg .fga-x svg{width:20px;height:20px}' +
+      '#fmGetDlg .fga-lead{margin:0 0 4px;color:#c3cedd}' +
+      '#fmGetDlg ol{list-style:none;margin:0 0 12px;padding:0;counter-reset:fga}' +
+      '#fmGetDlg li{counter-increment:fga;display:flex;gap:12px;align-items:flex-start;margin:0;padding:11px 0;border-top:1px solid rgba(255,255,255,.08)}#fmGetDlg li:first-child{border-top:0}' +
+      '#fmGetDlg li::before{content:counter(fga);flex:none;width:26px;height:26px;margin-top:-1px;border-radius:50%;background:#c9a54c;color:#1a1405;font:700 13px/26px Inter,sans-serif;text-align:center}' +
+      '#fmGetDlg li span{min-width:0}#fmGetDlg b{color:#fff;font-weight:600}' +
+      '#fmGetDlg .ki{display:inline-grid;place-items:center;width:28px;height:24px;margin:0 2px;vertical-align:-6px;border-radius:7px;background:rgba(143,182,255,.14);color:#b3cdff}#fmGetDlg .ki svg{width:17px;height:17px}' +
+      '#fmGetDlg .fga-note{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);color:#aebbd0;font-size:13.5px}' +
+      '#fmGetDlg .fga-link{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}' +
+      '#fmGetDlg .fga-link span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dfe6f0;font-weight:600}' +
+      '#fmGetDlg .fga-link button{flex:none;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer}#fmGetDlg .fga-link button:hover{background:rgba(255,255,255,.18)}' +
+      '#fmGetDlg .fga-btns{display:flex;justify-content:flex-end}' +
+      '#fmGetDlg .fga-btns button{min-height:44px;padding:0 24px;border:0;border-radius:999px;background:#c9a54c;color:#1a1405;font:700 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
+      '.fm-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);background:#11301f;color:#cdf6dd;border:1px solid #2d6c47;border-radius:999px;padding:9px 16px;font:600 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 14px 30px -14px rgba(0,0,0,.7);transition:opacity .4s}.fm-toast.out{opacity:0}';
+  }
+
+  /* ---------- account card and the owner's login controls ---------- */
   function paintAccount() {
     var who = $('acctWho');
     if (!who || !S) return;
     var roleTxt = S.role === 'owner' ? 'You run the pool.' : S.role === 'editor' ? 'You can vote, add and join picks, chat, update prices and change balances.' : 'You can follow the pool and chat.';
     who.textContent = 'Signed in as ' + S.name + ' on this device. ' + roleTxt;
-    var inst = $('acctInstall'); if (inst) inst.hidden = !installEvt || standalone();
+    var inst = $('acctInstall'); if (inst) { inst.hidden = !showGet(); inst.textContent = 'Get the app'; }
     var lg = $('acctLogins'); if (lg) lg.hidden = S.role !== 'owner';
-    var tip = $('acctTip');
-    if (tip) {
-      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var phone = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || '') || ios;
-      var t = '';
-      if (!standalone() && phone) t = ios ? 'Put it on your home screen: tap the Share button, then “Add to Home Screen”.' : installEvt ? 'Tap “Install app” to put it on your home screen.' : 'Put it on your home screen: open your browser menu (⋮), then “Add to Home screen”.';
-      tip.textContent = t; tip.hidden = !t;
-    }
+    var tip = $('acctTip'); if (tip) tip.hidden = true; // the Get the app sheet explains each phone and browser
   }
   function wireAccount() {
     var out = $('acctOut');
@@ -602,12 +787,7 @@
       setTimeout(function () { delete out.dataset.arm; out.textContent = 'Log out'; }, 3000);
     });
     var inst = $('acctInstall');
-    if (inst) inst.addEventListener('click', async function () {
-      if (!installEvt) return;
-      installEvt.prompt();
-      try { await installEvt.userChoice; } catch (e) {}
-      installEvt = null; paintAccount();
-    });
+    if (inst) inst.addEventListener('click', getApp);
     var lg = $('acctLogins');
     if (lg) lg.addEventListener('click', openLogins);
     paintAccount();
@@ -743,7 +923,7 @@
     }
     if (row && row.dataset.on !== String(on)) {
       row.dataset.on = String(on);
-      row.innerHTML = brand() + (on ? appSwitch('board') : '');
+      row.innerHTML = brand() + (on ? appSwitch('board') : '') + getAppBtn();
       try { window.dispatchEvent(new Event('resize')); } catch (e) {}
     }
     if (!on && LS.get('fm-app') === 'sharpe') LS.set('fm-app', 'board');
@@ -804,5 +984,6 @@
   }
 
   window.FM = Object.freeze({ hydrate: hydrate, logout: logout, session: function () { return S ? clone(S) : null; },
-    rpc: function (fn, args) { return rpc(fn, args, 1); }, onReady: onReady, appSwitch: appSwitch, brand: brand });
+    rpc: function (fn, args) { return rpc(fn, args, 1); }, onReady: onReady, appSwitch: appSwitch, brand: brand,
+    getAppBtn: getAppBtn, getApp: getApp });
 })();
