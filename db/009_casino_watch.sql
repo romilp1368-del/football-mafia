@@ -1,3 +1,4 @@
+-- Applied Dec 19, 2026 after the owner approved it.
 -- Watch other players in the casino. Changes one function only (fm.cas_state, which builds the casino page):
 -- 1) "live": every OTHER member's blackjack hand still being played (their cards, their bet, the dealer's
 --    face-up card; the dealer's face-down card and the rest of the shoe stay hidden, exactly as the player sees it)
