@@ -231,6 +231,16 @@ h3{margin:18px 0 8px;font-size:18px}
 .shm{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:600;font-size:14px}.shm input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
 .shm:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}
 .danger{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.danger .lnk{color:var(--red)}
+.pform{display:grid;gap:12px}
+.pgrid{display:grid;gap:10px}@media (min-width:640px){.pgrid{grid-template-columns:1fr 1fr}.pgrid .pwide{grid-column:1/-1}}
+.pform label{display:grid;gap:5px;font-size:12.5px;font-weight:650;color:var(--mut);letter-spacing:.02em}
+.pform input{min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:500 16px var(--sans);padding:0 12px;min-width:0;width:100%;box-sizing:border-box}
+.pform input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.pamt{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.pamt .chips{margin:0}
+.pseg button{min-width:84px}.phint{font-weight:400;font-size:12px;letter-spacing:0}
+.psum{margin:0;font-size:14px;min-height:1.2em}.psum.bad{color:var(--red)}
+.oacts{display:flex;gap:16px;margin-top:4px}.oacts .del{color:var(--red)}
+.perr{grid-column:1/-1;margin:4px 0 0;color:var(--red);font-size:13px}
 .mrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.mrow:first-of-type{border-top:0}.mrow .r{text-align:right;font-weight:600}.mrow small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .amt b.pl{font-size:16px}.amt b.pl.up{color:var(--up)}.amt b.pl.down{color:var(--red)}
 .vw{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -1455,7 +1465,9 @@ th.r,td.r{text-align:right}
     var out = [];
     if (ACCT.hasMain) out.push({ id: 'main', label: 'Sharpe Money', sub: 'synced daily' });
     out.push({ id: S.member, label: ACCT.hasMain ? 'My uploads' : 'My account', sub: S.name });
-    ((ACCT.mine && ACCT.mine.canSee) || []).forEach(function (id) { if (id !== S.member) out.push({ id: id, label: nameOf(id), sub: 'shared with you' }); });
+    var seenA = {}; seenA[S.member] = 1;
+    ((ACCT.mine && ACCT.mine.manages) || []).forEach(function (id) { if (!seenA[id]) { seenA[id] = 1; out.push({ id: id, label: nameOf(id), sub: 'managed by you' }); } });
+    ((ACCT.mine && ACCT.mine.canSee) || []).forEach(function (id) { if (!seenA[id]) { seenA[id] = 1; out.push({ id: id, label: nameOf(id), sub: 'shared with you' }); } });
     return out;
   }
   var isWeekend = function () { var d = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }); return d === 'Sat' || d === 'Sun'; };
@@ -1463,7 +1475,7 @@ th.r,td.r{text-align:right}
   function renderAcctBar() {
     var bar = $('acct'); if (!bar) return;
     var list = acctList(), age = uploadAge();
-    var remind = isWeekend() && (age == null || age > 7);
+    var remind = isWeekend() && (age == null || age > 7) && !(ACCT.mine && ACCT.mine.paper);
     bar.hidden = false;
     bar.innerHTML = (list.length > 1 ? '<div class="asw" role="tablist" aria-label="Account">' + list.map(function (a) {
       return '<button type="button" role="tab" data-acct="' + esc(a.id) + '" aria-selected="' + (ACCT.view === a.id) + '"><span class="av">' + esc((a.label || '?').charAt(0)) + '</span><span><b>' + esc(a.label) + '</b><i>' + esc(a.sub) + '</i></span></button>';
@@ -1478,8 +1490,12 @@ th.r,td.r{text-align:right}
     $('state').hidden = true; $('foot').hidden = !main;
     var h1 = document.querySelector('.title h1'), sub = document.querySelector('.title p:not(.kick)'), kick = document.querySelector('.title .kick');
     if (main) { h1.textContent = 'Sharpe Money'; sub.textContent = 'Every trade since the account started, plus what it holds now.'; kick.textContent = 'Private · friends only'; }
-    else if (v === S.member) { h1.textContent = ACCT.hasMain ? 'My uploads' : 'My account'; sub.textContent = 'Built from the Robinhood activity files you upload. Private unless you share it.'; kick.textContent = 'Your page'; }
-    else { h1.textContent = nameOf(v) + '’s account'; sub.textContent = 'Shared with you by ' + nameOf(v) + ', from their Robinhood uploads.'; kick.textContent = 'Shared with you'; }
+    else {
+      var pp = ACCT.pages[v] && ACCT.pages[v].paper, mg = pp ? (pp.manager === S.member ? 'your account' : nameOf(pp.manager) + '’s account') : '';
+      if (v === S.member) { h1.textContent = ACCT.hasMain ? 'My uploads' : 'My account'; sub.textContent = pp ? 'Managed in ' + mg + '. Log your trades below and the page does the math. Private unless you share it.' : 'Built from the Robinhood activity files you upload. Private unless you share it.'; kick.textContent = 'Your page'; }
+      else if (pp && pp.isManager) { h1.textContent = nameOf(v) + '’s account'; sub.textContent = 'Managed in your account. ' + nameOf(v) + ' logs the trades, and you can fix them.'; kick.textContent = 'Managed by you'; }
+      else { h1.textContent = nameOf(v) + '’s account'; sub.textContent = 'Shared with you by ' + nameOf(v) + (pp ? '. Managed in ' + mg + '.' : ', from their Robinhood uploads.'); kick.textContent = 'Shared with you'; }
+    }
     renderAcctBar();
     if (!main) renderMine();
   }
@@ -1630,8 +1646,9 @@ th.r,td.r{text-align:right}
     mw.push({ t: dd / 365, a: -v1 }); var ir = irr(mw);
     var simple = (v0 + inFlow) > 1 ? pl / (v0 + inFlow) * 100 : null, tw = okT ? (twr - 1) * 100 : null;
     var basis = tw != null ? tw : simple, s0 = spyOn(startD), s1 = spyOn(TODAY);
-    var lab = { '1D': 'Today', '1W': 'Past week', '1M': 'Past month', 'YTD': 'This year', '1Y': 'Past 12 months', 'ALL': 'Since the first upload row, ' + shortDate(acc.first) }[r];
-    if (clipped && r !== 'ALL') lab = 'Since ' + shortDate(acc.first) + ', the first row uploaded';
+    var lab = { '1D': 'Today', '1W': 'Past week', '1M': 'Past month', 'YTD': 'This year', '1Y': 'Past 12 months', 'ALL': (acc.paper ? 'Since the account started, ' : 'Since the first upload row, ') + shortDate(acc.first) }[r];
+    if (clipped && r !== 'ALL') lab = 'Since ' + shortDate(acc.first) + (acc.paper ? ', when the account started' : ', the first row uploaded');
+    if (acc.paper && clipped && pts.length > 2) pts.shift();
     return { g: pl, pct: basis, label: lab, pts: pts, m: { pl: pl, twr: tw, mwr: ir == null ? null : (Math.pow(1 + ir, dd / 365) - 1) * 100, simple: simple, days: dd, ann: basis != null && dd >= 365 ? (Math.pow(1 + basis / 100, 365 / dd) - 1) * 100 : null }, spy: s0 && s1 ? (s1 / s0 - 1) * 100 : null };
   }
   var mRange = 'ALL', mf = { q: '', type: 'all', sym: '' }, mShown = 40;
@@ -1642,6 +1659,7 @@ th.r,td.r{text-align:right}
       box.innerHTML = '<section class="card"><p class="empty">' + esc(page && page.error === 'private' ? nameOf(v) + ' hasn’t shared their page with you.' : 'This page couldn’t load. Check your connection and try again.') + '</p></section>';
       return;
     }
+    if (page.paper) return renderPaper(page, own);
     var acc = buildAccount(page);
     var upCard = own ? '<section class="card" id="upCard"><div class="hd"><h2>Upload your Robinhood activity</h2><span class="sm mut">' + esc(page.lastUpload ? 'Last upload ' + shortDate(etISO(new Date(page.lastUpload))) : 'Nothing uploaded yet') + '</span></div>' +
       '<ol class="steps"><li>On a computer, open robinhood.com and go to Account, then Reports and statements.</li><li>Each weekend, under Reports, create an account activity report for the past week and download the CSV.</li><li>Upload it here. For your first upload, pick a range that starts when you opened the account so your whole history shows. Overlapping dates are fine: rows already saved are skipped.</li></ol>' +
@@ -1704,9 +1722,9 @@ th.r,td.r{text-align:right}
   function shareCard(page) {
     var viewers = page.viewers || [], others = (ACCT.roster || []).filter(function (m) { return m.id !== S.member; });
     return '<section class="card" id="shareCard"><div class="hd"><h2>Who can see your page</h2><span class="sm mut">' + esc(viewers.length ? viewers.length + ' member' + (viewers.length === 1 ? '' : 's') : 'Only you') + '</span></div>' +
-      '<p class="cnote" style="margin-top:0">Your page is private until you tick someone. You can change this any time.</p><div class="shl">' +
+      '<p class="cnote" style="margin-top:0">Your page is private until you tick someone. You can change this any time.' + (page.paper ? ' ' + esc(nameOf(page.paper.manager)) + ' can always see it as the manager.' : '') + '</p><div class="shl">' +
       others.map(function (m) { return '<label class="shm"><input type="checkbox" data-share="' + esc(m.id) + '"' + (viewers.indexOf(m.id) >= 0 ? ' checked' : '') + '><span class="av">' + esc(m.name.charAt(0)) + '</span>' + esc(m.name) + '</label>'; }).join('') + '</div>' +
-      '<div class="danger"><button class="lnk" type="button" id="mClear">Delete everything I uploaded</button><span id="mClearMsg" class="sm mut"></span></div></section>';
+      (page.paper ? '' : '<div class="danger"><button class="lnk" type="button" id="mClear">Delete everything I uploaded</button><span id="mClearMsg" class="sm mut"></span></div>') + '</section>';
   }
   function wireMine(acc) {
     var pick = $('upPick'); if (pick) pick.onclick = function () { $('upFile').click(); };
@@ -1735,6 +1753,223 @@ th.r,td.r{text-align:right}
       } catch (e) { cl.disabled = false; $('mClearMsg').textContent = 'That didn’t go through. Try again.'; }
     };
   }
+
+  /* ---------- paper accounts: $ on paper, trades logged on the page (Neel, Shrey) ---------- */
+  var PERR = { cash: 'That trade spends more cash than the account had at that time.', shares: 'That sells more shares than the account held at that time.',
+    future: 'The date can’t be in the future.', bad_ticker: 'Check the ticker: letters only, like AAPL.', bad_trade: 'Check the amount and the price.',
+    not_allowed: 'Only the account’s owner and its manager can change it.', not_found: 'That entry is gone. Reload the page.', bad_amount: 'Check the date and the amount.' };
+  var pxEdit = null, pxSide = 'buy', pxUnit = 'usd';
+  function buildPaper(page) {
+    var P = page.paper, ev = [], quotes = P.quotes || {}, closes = P.closes || {};
+    (P.flows || []).forEach(function (f) { ev.push({ d: f.d, k: 0, ms: 0, id: f.id, f: f }); });
+    (P.trades || []).forEach(function (t) { ev.push({ d: etISO(new Date(t.at)), k: 1, ms: Date.parse(t.at), id: t.id, t: t }); });
+    ev.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.k - b.k || a.ms - b.ms || a.id - b.id; });
+    var cash = 0, dep = 0, held = {}, cost = {}, last = {}, realized = 0, trades = [], flowsBy = {};
+    var ci = {}, pxOn = function (sym, d) {
+      if (d === TODAY && quotes[sym]) return Number(quotes[sym].p);
+      var arr = closes[sym] || [], best = null;
+      for (var i = 0; i < arr.length && arr[i][0] <= d; i++) best = Number(arr[i][1]);
+      return best != null ? best : last[sym];
+    };
+    var first = ev.length ? ev[0].d : null, days = [], ei = 0;
+    var apply = function (e) {
+      if (e.k === 0) { var a = Number(e.f.amt); cash += a; dep += a; flowsBy[e.d] = (flowsBy[e.d] || 0) + a; return; }
+      var t = e.t, q = Number(t.qty), p = Number(t.price), amt = Math.round(q * p * 100) / 100, real = null, h = held[t.sym] || 0;
+      if (t.side === 'buy') { cash -= amt; held[t.sym] = h + q; cost[t.sym] = (cost[t.sym] || 0) + amt; }
+      else { var avg = h ? (cost[t.sym] || 0) / h : 0, take = Math.min(q, h); real = amt - avg * take; cost[t.sym] = Math.max(0, (cost[t.sym] || 0) - avg * take); held[t.sym] = Math.max(0, h - take); cash += amt; realized += real; }
+      last[t.sym] = p;
+      trades.push({ id: t.id, t: t, d: e.d, amt: amt, real: real });
+    };
+    if (first) for (var d = first; d <= TODAY; d = addDays(d, 1)) {
+      while (ei < ev.length && ev[ei].d <= d) apply(ev[ei++]);
+      var v = cash; Object.keys(held).forEach(function (s) { if (held[s] > 1e-9) v += held[s] * (pxOn(s, d) || 0); });
+      days.push({ d: d, v: Math.round(v * 100) / 100, flow: flowsBy[d] || 0 });
+    }
+    while (ei < ev.length) apply(ev[ei++]);
+    var qAt = 0, holds = Object.keys(held).filter(function (s) { return held[s] > 1e-6; }).map(function (s) {
+      var q = quotes[s], px = q ? Number(q.p) : last[s], val = held[s] * px;
+      if (q && q.at) qAt = Math.max(qAt, Date.parse(q.at));
+      return { sym: s, qty: held[s], cost: cost[s] || 0, px: px, live: !!q, prev: q && q.prev != null ? Number(q.prev) : null, value: val, pl: val - (cost[s] || 0) };
+    }).sort(function (a, b) { return b.value - a.value; });
+    var hv = holds.reduce(function (a, h) { return a + h.value; }, 0), unreal = holds.reduce(function (a, h) { return a + h.pl; }, 0);
+    return { paper: true, days: days, first: first, holds: holds, cash: cash, dep: dep, realized: realized, unreal: unreal, bal: cash + hv, trades: trades.reverse(), held: held, qAt: qAt, P: P };
+  }
+  function keepForm(ids) { var o = {}; ids.forEach(function (id) { var el = $(id); if (el) o[id] = el.value; }); return o; }
+  function renderPaper(page, own) {
+    var v = ACCT.view, P = page.paper, acc = buildPaper(page), who = own ? 'you' : nameOf(v);
+    var kept = keepForm(['pxSym', 'pxAmt', 'pxPx', 'pxAt', 'pxNote', 'pfDate', 'pfAmt', 'pfNote']), hadPx = $('pxPx') && $('pxPx').dataset.auto;
+    if ($('pxAt') && $('pxAt').dataset.auto) delete kept.pxAt;
+    var mgr = P.manager === S.member ? 'your account' : nameOf(P.manager) + '’s account';
+    $('mHero').innerHTML = '<div class="panel"><div class="lab">Balance, at the latest prices</div><div class="big" id="mBal">' + esc(usd(acc.bal)) + '</div><div><span class="chg" id="mChg"></span></div><div class="hchart" id="mChart"></div>' +
+      '<div class="rng" id="mRng" role="group" aria-label="Return over">' + ['1D', '1W', '1M', 'YTD', '1Y', 'ALL'].map(function (r) { return '<button type="button" data-r="' + r + '" aria-pressed="' + (r === mRange) + '">' + (r === 'ALL' ? 'All' : r) + '</button>'; }).join('') + '</div>' +
+      '<div class="rets" id="mRets"></div><div class="rnote" id="mNote"></div></div>' +
+      '<div class="stats"><div class="st"><div class="lab">Money put in</div><div class="v">' + esc(usd(acc.dep, 0)) + '</div><div class="s">held in ' + esc(mgr) + '</div></div>' +
+      '<div class="st"><div class="lab">Profit taken</div><div class="v ' + cls(acc.realized) + '">' + esc(sgn(acc.realized)) + '</div><div class="s">from shares sold</div></div>' +
+      '<div class="st"><div class="lab">Open profit</div><div class="v ' + cls(acc.unreal) + '">' + esc(sgn(acc.unreal)) + '</div><div class="s">on shares still held</div></div>' +
+      '<div class="st"><div class="lab">Cash left</div><div class="v">' + esc(usd(acc.cash)) + '</div><div class="s">ready to buy with</div></div></div>';
+    var pxNote = acc.holds.length ? (acc.qAt ? 'prices as of ' + new Date(acc.qAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : 'at the price paid until prices load') : '';
+    var holds = '<section class="card"><div class="hd"><h2>Holdings</h2><span class="sm mut">' + esc(pxNote) + '</span></div>' + (acc.holds.length ? acc.holds.map(function (h) {
+      var pp = h.cost ? h.pl / h.cost * 100 : null;
+      return '<div class="mrow"><b>' + esc(h.sym) + '</b><span>' + esc(fmtQty(h.qty) + ' sh · paid ' + usd(h.cost / h.qty) + ' · now ' + usd(h.px)) + (h.live ? '' : '<small>no saved price yet, shown at the last trade price</small>') + '</span><span class="r">' + esc(usd(h.value)) + '<small class="' + cls(h.pl) + '">' + esc(sgn(h.pl) + (pp == null ? '' : ' (' + pct(pp, 1) + ')')) + '</small></span></div>';
+    }).join('') : '<p class="empty">No shares yet. ' + esc(P.canEdit ? 'Log the first buy below.' : '') + '</p>') + '</section>';
+    var form = P.canEdit ? '<section class="card" id="pxCard"><div class="hd"><h2>' + (pxEdit ? 'Change a trade' : 'Log a trade') + '</h2><span class="sm mut">Cash left ' + esc(usd(acc.cash)) + '</span></div>' +
+      '<form class="pform" id="pxForm" autocomplete="off" novalidate>' +
+      '<div class="chips pseg" role="group" aria-label="Buy or sell"><button type="button" data-side="buy" aria-pressed="' + (pxSide === 'buy') + '">Buy</button><button type="button" data-side="sell" aria-pressed="' + (pxSide === 'sell') + '">Sell</button></div>' +
+      '<div class="pgrid"><label>Ticker<input id="pxSym" maxlength="10" placeholder="AAPL" autocapitalize="characters" spellcheck="false" enterkeyhint="next"></label>' +
+      '<label>Amount<span class="pamt"><input id="pxAmt" inputmode="decimal" placeholder="' + (pxUnit === 'usd' ? '50.00' : '1.5') + '"><span class="chips" role="group" aria-label="Amount in"><button type="button" data-unit="usd" aria-pressed="' + (pxUnit === 'usd') + '">$</button><button type="button" data-unit="sh" aria-pressed="' + (pxUnit === 'sh') + '">Shares</button></span></span></label>' +
+      '<label>Price per share<input id="pxPx" inputmode="decimal" placeholder="Type the ticker first"><span class="phint" id="pxHint"></span></label>' +
+      '<label>Date and time<input id="pxAt" type="datetime-local"></label>' +
+      '<label class="pwide">Note, optional<input id="pxNote" maxlength="140" placeholder="Why you bought or sold"></label></div>' +
+      '<p class="psum" id="pxSum" aria-live="polite"></p>' +
+      '<div class="uprow"><button class="btn pri" type="submit" id="pxSave">' + (pxEdit ? 'Save changes' : 'Save trade') + '</button>' + (pxEdit ? '<button class="btn" type="button" id="pxCancel">Cancel</button>' : '') + '<span class="upmsg" id="pxMsg" role="status"></span></div></form></section>' : '';
+    var tl = '<section class="card" id="pxTrades"><div class="hd"><h2>Trades</h2><span class="sm mut">' + esc(acc.trades.length ? acc.trades.length + ' logged' : 'none yet') + '</span></div>' + paperTrades(acc, P) + '</section>';
+    var flows = P.isManager ? '<section class="card" id="pfCard"><div class="hd"><h2>Deposits</h2><span class="sm mut">only you can change these</span></div>' +
+      (P.flows || []).map(function (f) { return '<div class="mrow"><b>' + esc(shortDate(f.d)) + '</b><span>' + esc(f.note || (f.amt > 0 ? 'Deposit' : 'Withdrawal')) + '</span><span class="r ' + (f.amt < 0 ? 'down' : '') + '">' + esc(sgn(Number(f.amt))) + '<small><button class="lnk" type="button" data-pfdel="' + f.id + '">Remove</button></small></span></div>'; }).join('') +
+      '<form class="pform" id="pfForm" autocomplete="off" novalidate><div class="pgrid"><label>Date<input id="pfDate" type="date" max="' + TODAY + '"></label><label>Amount, minus for a withdrawal<input id="pfAmt" inputmode="decimal" placeholder="100"></label><label class="pwide">Note, optional<input id="pfNote" maxlength="120" placeholder="Added more money"></label></div>' +
+      '<div class="uprow"><button class="btn" type="submit" id="pfSave">Add</button><span class="upmsg" id="pfMsg" role="status"></span></div></form></section>' : '';
+    $('mine').innerHTML = holds + form + tl + reviewHtml(page.reviews, 'rvMine') + flows + (own ? shareCard(page) : '');
+    Object.keys(kept).forEach(function (id) { var el = $(id); if (el && kept[id]) el.value = kept[id]; });
+    if (hadPx && $('pxPx')) $('pxPx').dataset.auto = '1';
+    drawMineRange(acc); wireMine(acc); wirePaper(acc, page);
+    if (!acc.days.length) $('mNote').textContent = 'No money in this account yet.';
+    else $('mNote').textContent = (mineRange(acc, mRange).label || '') + ' · values shares at daily closing prices';
+  }
+  function fmtQty(q) { return String(+Number(q).toFixed(6)); }
+  function paperTrades(acc, P) {
+    if (!acc.trades.length) return '<p class="empty">' + esc(P.canEdit ? 'Trades you log above show up here.' : 'No trades logged yet.') + '</p>';
+    var out = [], lastD = '';
+    acc.trades.forEach(function (x) {
+      var t = x.t, buy = t.side === 'buy';
+      if (x.d !== lastD) { out.push('<div class="day"><span>' + esc(dayName(x.d)) + '</span></div>'); lastD = x.d; }
+      var by = t.by && t.by !== ACCT.view ? 'logged by ' + nameOf(t.by) : '';
+      out.push('<div class="tr k-' + (buy ? 'buy' : 'sell') + '"><span class="tic" aria-hidden="true">' + (buy ? 'B' : 'S') + '</span><div class="tb"><div class="tt"><span class="tk">' + (buy ? 'Buy' : 'Sell') + '</span><b class="sym">' + esc(t.sym) + '</b></div>' +
+        '<div class="tw">' + esc((buy ? 'Bought ' : 'Sold ') + fmtQty(t.qty) + ' share' + (Number(t.qty) === 1 ? '' : 's') + ' at ' + usd(Number(t.price))) + '</div>' +
+        '<div class="tm">' + esc([new Date(t.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }), t.note, by, t.edited ? 'edited' : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<div class="amt">' + (x.real != null ? '<b class="pl ' + cls(x.real) + '">' + esc(sgn(x.real)) + '</b><small>' + (x.real >= 0 ? 'profit' : 'loss') + ' · +' + esc(usd(x.amt)) + '</small>' : '<b>−' + esc(usd(x.amt)) + '</b>') + '</div>' +
+        (P.canEdit ? '<div class="oacts"><button class="lnk" type="button" data-pxedit="' + t.id + '">Change</button><button class="lnk del" type="button" data-pxdel="' + t.id + '">Remove</button></div>' : '') + '</div>');
+    });
+    return out.join('');
+  }
+  var localDT = function (ms) { var d = new Date(ms - new Date(ms).getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); };
+  var numIn = function (s) { s = String(s || '').replace(/[$,\s]/g, ''); var n = parseFloat(s); return /^\d*\.?\d+$/.test(s) && n > 0 ? n : null; };
+  async function reloadPaper(msg, id) {
+    var r = await FM.rpc('fm_my_page', { p_token: S.token, p_member: ACCT.view });
+    if (r && r.error === 'session') { FM.logout(); return; }
+    if (r && !r.error) { ACCT.pages[ACCT.view] = r; if (ACCT.view === S.member) ACCT.mine = Object.assign({}, ACCT.mine, r, { manages: ACCT.mine && ACCT.mine.manages }); }
+    renderMine();
+    var m = $(id || 'pxMsg'); if (m && msg) { m.textContent = msg; m.className = 'upmsg'; }
+  }
+  function wirePaper(acc, page) {
+    var P = page.paper, f = $('pxForm');
+    if (f) {
+      var sym = $('pxSym'), amt = $('pxAmt'), px = $('pxPx'), at = $('pxAt'), sum = $('pxSum'), hint = $('pxHint'), msg = $('pxMsg');
+      if (!at.value) { at.value = localDT(Date.now()); at.dataset.auto = '1'; }
+      at.oninput = function () { delete at.dataset.auto; };
+      at.max = localDT(Date.now() + 6e4);
+      var calc = function () {
+        var s = sym.value.trim().toUpperCase(), a = numIn(amt.value), p = numIn(px.value), bad = '', txt = '';
+        if (s && a && p) {
+          var q = pxUnit === 'usd' ? a / p : a, tot = Math.round(q * p * 100) / 100, held = acc.held[s] || 0, cashNow = acc.cash;
+          if (pxEdit) { var old = (P.trades || []).find(function (t) { return t.id === pxEdit; }); if (old) { var oa = Math.round(old.qty * old.price * 100) / 100; if (old.side === 'buy') { cashNow += oa; if (old.sym === s) held -= Number(old.qty); } else { cashNow -= oa; if (old.sym === s) held += Number(old.qty); } } }
+          if (pxSide === 'buy') { txt = 'Buying ' + fmtQty(q) + ' ' + s + ' share' + (q === 1 ? '' : 's') + ' for ' + usd(tot) + '. Cash after: ' + usd(cashNow - tot) + '.'; if (tot > cashNow + 0.005) bad = 'That’s more than the ' + usd(cashNow) + ' cash left.'; }
+          else { txt = 'Selling ' + fmtQty(q) + ' ' + s + ' share' + (q === 1 ? '' : 's') + ' for ' + usd(tot) + '.'; if (q > held + 1e-6) bad = held > 1e-6 ? 'The account holds only ' + fmtQty(held) + ' ' + s + ' shares.' : 'The account doesn’t hold any ' + s + '.'; }
+        } else if (pxSide === 'sell' && s && (acc.held[s] || 0) > 1e-6) txt = 'The account holds ' + fmtQty(acc.held[s]) + ' ' + s + ' shares.';
+        sum.textContent = bad || txt; sum.className = 'psum' + (bad ? ' bad' : '');
+        return { s: s, q: s && a && p ? Math.round((pxUnit === 'usd' ? a / p : a) * 1e6) / 1e6 : null, p: p, bad: bad };
+      };
+      var qt, look = function () {
+        var s = sym.value.trim().toUpperCase(); clearTimeout(qt);
+        if (!/^[A-Z][A-Z0-9.]{0,9}$/.test(s)) { hint.textContent = ''; return; }
+        qt = setTimeout(async function () {
+          try {
+            var q = await FM.rpc('fm_paper_quote', { p_token: S.token, p_sym: s });
+            if (sym.value.trim().toUpperCase() !== s) return;
+            if (q && q.p) { if (!px.value || px.dataset.auto) { px.value = String(+Number(q.p).toFixed(2)); px.dataset.auto = '1'; } hint.textContent = 'Latest saved price ' + usd(Number(q.p)) + ', ' + new Date(q.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) + '. Change it to the price you got.'; }
+            else hint.textContent = 'No saved price for ' + s + ' yet. Type the price you got.';
+            calc();
+          } catch (e) {}
+        }, 350);
+      };
+      sym.oninput = function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9.]/g, ''); look(); calc(); };
+      amt.oninput = calc; px.oninput = function () { delete px.dataset.auto; calc(); };
+      f.onclick = function (e) {
+        var b = e.target.closest('button[data-side],button[data-unit]'); if (!b) return;
+        if (b.dataset.side) pxSide = b.dataset.side; else pxUnit = b.dataset.unit;
+        Array.prototype.forEach.call(f.querySelectorAll(b.dataset.side ? '[data-side]' : '[data-unit]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        if (b.dataset.unit) amt.placeholder = pxUnit === 'usd' ? '50.00' : '1.5';
+        calc();
+      };
+      var cancel = $('pxCancel'); if (cancel) cancel.onclick = function () { pxEdit = null; ['pxSym', 'pxAmt', 'pxPx', 'pxNote', 'pxAt'].forEach(function (id) { $(id).value = ''; }); renderMine(); };
+      f.onsubmit = async function (e) {
+        e.preventDefault();
+        var c = calc(), t = at.value && !at.dataset.auto ? new Date(at.value) : new Date();
+        var show = function (x, isBad) { msg.textContent = x; msg.className = 'upmsg' + (isBad ? ' bad' : ''); };
+        if (!c.s) return show('Type a ticker.', true);
+        if (!c.q || !c.p) return show('Type the amount and the price per share.', true);
+        if (c.bad) return show(c.bad, true);
+        if (isNaN(t.getTime()) || t.getTime() > Date.now() + 3e5) return show(PERR.future, true);
+        if (acc.first && etISO(t) < acc.first) return show('That’s before the account started on ' + shortDate(acc.first) + '.', true);
+        var btn = $('pxSave'); btn.disabled = true; show('Saving…');
+        try {
+          var r = await FM.rpc('fm_paper_trade', { p_token: S.token, p_member: ACCT.view, p_id: pxEdit, p_sym: c.s, p_side: pxSide, p_qty: c.q, p_price: c.p, p_at: t.toISOString(), p_note: $('pxNote').value.trim() || null });
+          if (r && r.error === 'session') { FM.logout(); return; }
+          if (!r || r.error) { btn.disabled = false; return show(PERR[r && r.error] || 'That didn’t save. Try again.', true); }
+          var was = pxEdit; pxEdit = null;
+          ['pxSym', 'pxAmt', 'pxPx', 'pxNote', 'pxAt'].forEach(function (id) { $(id).value = ''; });
+          await reloadPaper(was ? 'Changes saved.' : 'Saved: ' + (pxSide === 'buy' ? 'bought ' : 'sold ') + fmtQty(c.q) + ' ' + c.s + '.');
+        } catch (er) { btn.disabled = false; show('That didn’t save. Check your connection and try again.', true); }
+      };
+      calc();
+    }
+    var tl = $('pxTrades');
+    if (tl) tl.onclick = async function (e) {
+      var ed = e.target.closest('[data-pxedit]'), dl = e.target.closest('[data-pxdel]');
+      if (ed) {
+        var t = (P.trades || []).find(function (x) { return String(x.id) === ed.dataset.pxedit; }); if (!t) return;
+        pxEdit = t.id; pxSide = t.side; pxUnit = 'sh'; renderMine();
+        $('pxSym').value = t.sym; $('pxAmt').value = fmtQty(t.qty); $('pxPx').value = String(+Number(t.price).toFixed(4)); $('pxAt').value = localDT(Date.parse(t.at)); delete $('pxAt').dataset.auto; $('pxNote').value = t.note || '';
+        $('pxSym').dispatchEvent(new Event('input')); $('pxCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (dl) {
+        if (dl.dataset.sure !== '1') { dl.dataset.sure = '1'; dl.textContent = 'Tap again to remove'; return; }
+        dl.disabled = true;
+        try {
+          var r = await FM.rpc('fm_paper_del', { p_token: S.token, p_member: ACCT.view, p_id: Number(dl.dataset.pxdel) });
+          if (!r || r.error) { dl.disabled = false; dl.dataset.sure = ''; dl.textContent = 'Remove'; alertLine(dl, PERR[r && r.error] || 'That didn’t go through.'); return; }
+          await reloadPaper('Trade removed.');
+        } catch (er) { dl.disabled = false; alertLine(dl, 'That didn’t go through. Try again.'); }
+      }
+    };
+    var pf = $('pfForm');
+    if (pf) {
+      if (!$('pfDate').value) $('pfDate').value = TODAY;
+      pf.onsubmit = async function (e) {
+        e.preventDefault();
+        var m = $('pfMsg'), raw = String($('pfAmt').value || '').replace(/[$,\s]/g, ''), a = parseFloat(raw), d = $('pfDate').value;
+        var show = function (x, isBad) { m.textContent = x; m.className = 'upmsg' + (isBad ? ' bad' : ''); };
+        if (!/^-?\d*\.?\d+$/.test(raw) || !a) return show('Type an amount, like 100 or -50.', true);
+        if (!d || d > TODAY) return show('Pick a date that isn’t in the future.', true);
+        $('pfSave').disabled = true; show('Saving…');
+        try {
+          var r = await FM.rpc('fm_paper_flow', { p_token: S.token, p_member: ACCT.view, p_date: d, p_amount: a, p_note: $('pfNote').value.trim() || null });
+          if (!r || r.error) { $('pfSave').disabled = false; return show(r && r.error === 'cash' ? 'That withdrawal leaves the account short of cash for its trades.' : PERR[r && r.error] || 'That didn’t save.', true); }
+          $('pfAmt').value = ''; $('pfNote').value = '';
+          await reloadPaper(a > 0 ? 'Deposit added.' : 'Withdrawal added.', 'pfMsg');
+        } catch (er) { $('pfSave').disabled = false; show('That didn’t save. Check your connection.', true); }
+      };
+      $('pfCard').onclick = async function (e) {
+        var b = e.target.closest('[data-pfdel]'); if (!b) return;
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again'; return; }
+        b.disabled = true;
+        try {
+          var r = await FM.rpc('fm_paper_flow_del', { p_token: S.token, p_member: ACCT.view, p_id: Number(b.dataset.pfdel) });
+          if (!r || r.error) { b.disabled = false; b.dataset.sure = ''; b.textContent = 'Remove'; return alertLine(b, r && r.error === 'cash' ? 'Removing it leaves the account short of cash for its trades.' : 'That didn’t go through.'); }
+          await reloadPaper('Deposit removed.', 'pfMsg');
+        } catch (er) { b.disabled = false; }
+      };
+    }
+  }
+  function alertLine(el, text) { var row = el.closest('.tr,.mrow'); if (!row) return; var old = row.querySelector('.perr'); if (old) old.remove(); row.insertAdjacentHTML('beforeend', '<p class="perr">' + esc(text) + '</p>'); }
 
   /* ---------- views per trade (Sharpe Money) ---------- */
   var VIEWS = {}, viewsSent = {};
