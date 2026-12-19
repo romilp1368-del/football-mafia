@@ -1720,7 +1720,7 @@ th.r,td.r{text-align:right}
     $('mMore').hidden = items.length <= mShown;
   }
   function shareCard(page) {
-    var viewers = page.viewers || [], others = (ACCT.roster || []).filter(function (m) { return m.id !== S.member; });
+    var viewers = page.viewers || [], others = (ACCT.roster || []).filter(function (m) { return m.id !== S.member && !(page.paper && m.id === page.paper.manager); });
     return '<section class="card" id="shareCard"><div class="hd"><h2>Who can see your page</h2><span class="sm mut">' + esc(viewers.length ? viewers.length + ' member' + (viewers.length === 1 ? '' : 's') : 'Only you') + '</span></div>' +
       '<p class="cnote" style="margin-top:0">Your page is private until you tick someone. You can change this any time.' + (page.paper ? ' ' + esc(nameOf(page.paper.manager)) + ' can always see it as the manager.' : '') + '</p><div class="shl">' +
       others.map(function (m) { return '<label class="shm"><input type="checkbox" data-share="' + esc(m.id) + '"' + (viewers.indexOf(m.id) >= 0 ? ' checked' : '') + '><span class="av">' + esc(m.name.charAt(0)) + '</span>' + esc(m.name) + '</label>'; }).join('') + '</div>' +
