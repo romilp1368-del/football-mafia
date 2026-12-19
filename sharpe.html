@@ -234,6 +234,15 @@ h3{margin:18px 0 8px;font-size:18px}
 .mrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.mrow:first-of-type{border-top:0}.mrow .r{text-align:right;font-weight:600}.mrow small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .amt b.pl{font-size:16px}.amt b.pl.up{color:var(--up)}.amt b.pl.down{color:var(--red)}
 .vw{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rvtabs button{min-height:32px}
+.rv{display:grid;gap:12px}
+.rvhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rvper{font-family:var(--serif);font-size:19px;font-weight:600}
+.rvv{display:inline-block;margin-top:6px;font:700 11px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:var(--soft);color:var(--mut)}.rvv.up{background:var(--upbg);color:var(--up)}.rvv.down{background:var(--downbg);color:var(--red)}
+.rvret{text-align:right}.rvret b{display:block;font-family:var(--serif);font-size:26px;font-variant-numeric:tabular-nums}.rvret b.up{color:var(--up)}.rvret b.down{color:var(--red)}.rvret span{font-size:12.5px;color:var(--mut)}
+.rvsum{margin:0;font-size:15px;line-height:1.5}
+.rvstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:var(--line);border-radius:10px;overflow:hidden}.rvstats>div{background:var(--card);padding:9px 10px}.rvstats span{display:block;font-size:11.5px;color:var(--mut)}.rvstats b{font-size:15px;font-variant-numeric:tabular-nums}.rvstats b.up{color:var(--up)}.rvstats b.down{color:var(--red)}
+.rvl h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.07em}.rvl ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}.rvl.good h4{color:var(--up)}.rvl.watch h4{color:light-dark(#b8661a,#f0a35c)}
 .k-buy{--k:var(--up)}.k-sell{--k:var(--red)}.k-sellput,.k-sellcall{--k:var(--c-opt)}.k-buyopt{--k:var(--c-stock)}.k-close{--k:light-dark(#5a6b85,#9aabc4)}.k-roll{--k:#7d6fd0}
 .k-assigned{--k:light-dark(#b8661a,#f0a35c)}.k-expired{--k:var(--c-cash)}.k-div{--k:var(--c-ev)}.k-auto{--k:var(--c-cash)}.k-crypto{--k:var(--c-crypto)}
 .new{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
@@ -428,6 +437,7 @@ th.r,td.r{text-align:right}
       <div id="trList"></div>
       <button class="btn more" type="button" id="trMore" hidden>Show more</button>
      </section>
+     <div id="mainReview"></div>
     </div>
    </div>
   </div>
@@ -491,7 +501,7 @@ th.r,td.r{text-align:right}
   var GLOSS = {
     'Profit and loss': 'Dollars gained or lost over the range, after taking out deposits and withdrawals.',
     'Time-weighted return': 'How well the investments did, ignoring when money was added or taken out. Best for comparing with the S&P 500 or a fund.',
-    'Money-weighted return': 'Your return counting when you added or took out money, so bigger bets at good or bad times count more. Also called IRR.',
+    'Money-weighted return': 'Your return counting when you added or took out money, so bigger bets at good or bad times count more. Also called IRR. Shown per year for ranges of a year or more.',
     'Simple return': 'Profit divided by the money that was in the account at the start plus anything added.',
     'Annualized return': 'The time-weighted return turned into a yearly rate. Shown only for ranges of a year or more.',
     'S&P 500 same period': 'How much the S&P 500 fund (SPY) moved over the same dates, for comparison.',
@@ -682,7 +692,7 @@ th.r,td.r{text-align:right}
       $('vRet').textContent = '—'; $('vSpy').textContent = 'Fills in after the first sync';
       $('vWin').textContent = '—'; $('vWinS').textContent = '';
     }
-    renderPerf(); renderHoldings(); renderOptions(); renderDates(); renderWheel(); renderTotw(); renderTrades();
+    renderPerf(); renderHoldings(); renderOptions(); renderDates(); renderWheel(); renderTotw(); renderTrades(); renderMainReview();
   }
 
   /* ---------- balance over a time range, and the returns for that range ---------- */
@@ -718,7 +728,7 @@ th.r,td.r{text-align:right}
     var hist = (get('history') || {}).points || [], B = ((get('balances') || {}).months || []).slice().sort(function (a, b) { return a.m < b.m ? -1 : 1; });
     var first = hist.length ? hist[0].d : '9999', out = [];
     if (B.length) out.push({ d: monEnd(prevM(B[0].m)), t: 'Opened', v: Number(B[0].start) || 0, flow: 0, src: 'm' });
-    B.forEach(function (x) { var d = monEnd(x.m); if (d < first) out.push({ d: d, t: 'End of ' + monShort(x.m), v: Number(x.end) || 0, flow: (Number(x.dep) || 0) - (Number(x.wd) || 0), src: 'm' }); });
+    B.forEach(function (x) { var d = monEnd(x.m); if (d < first) out.push({ d: d, t: 'End of ' + monShort(x.m), v: Number(x.end) || 0, flow: (Number(x.dep) || 0) - (Number(x.wd) || 0), ret: x.ret != null ? Number(x.ret) : null, src: 'm' }); });
     hist.forEach(function (h) { out.push({ d: h.d, t: shortDate(h.d), v: Number(h.v) || 0, flow: Number(h.flow) || 0, pl: Number(h.dayPL) || 0, idx: h.idx, src: 'd' }); });
     return { pts: out, hasMonths: B.length > 0, opened: B.length ? B[0].m : null };
   }
@@ -764,14 +774,14 @@ th.r,td.r{text-align:right}
         flows += fl; if (fl > 0) inFlow += fl;
         if (p.src === 'd' && p.idx && win[k - 1].idx) twr *= p.idx / win[k - 1].idx;
         else if (p.src === 'd') { var den = prevV + fl; if (den > 1) twr *= (p.v - fl) / prevV; else okT = false; }
-        else if (p.src === 'm') { var dz = prevV + 0.5 * fl; if (dz > 1) twr *= 1 + (p.v - prevV - fl) / dz; else okT = false; }
+        else if (p.src === 'm') { if (p.ret != null) twr *= 1 + p.ret / 100; else { var dz = prevV + 0.5 * fl; if (dz > 1) twr *= 1 + (p.v - prevV - fl) / dz; else okT = false; } }
         else { if (prevV > 1) twr *= p.v / prevV; }
-        if (fl) mw.push({ t: daysBetween(startD, p.d) / 365, a: fl });
+        if (fl) mw.push({ t: Math.max(0, daysBetween(startD, p.src === 'm' ? addDays(p.d, -15) : p.d)) / 365, a: fl });
       }
       var days = Math.max(1, daysBetween(startD, TODAY)), pl = v1 - v0 - flows;
       mw.push({ t: days / 365, a: -v1 });
       var ir = irr(mw);
-      res.m = { pl: pl, simple: (v0 + inFlow) > 1 ? pl / (v0 + inFlow) * 100 : null, twr: okT ? (twr - 1) * 100 : null, mwr: ir == null ? null : (Math.pow(1 + ir, days / 365) - 1) * 100, days: days };
+      res.m = { pl: pl, simple: (v0 + inFlow) > 1 ? pl / (v0 + inFlow) * 100 : null, twr: okT ? (twr - 1) * 100 : null, mwr: ir == null ? null : (days >= 365 ? ir * 100 : (Math.pow(1 + ir, days / 365) - 1) * 100), mwrYr: days >= 365, days: days };
     } else if (si && (r === 'YTD' || r === '1Y' || r === 'ALL')) {
       // before statements are loaded: profit taken each month, as a stand-in line
       var cur = si.cur, base = r === 'ALL' ? prevM(si.start) : r === 'YTD' ? (+cur.slice(0, 4) - 1) + '-12' : prevM(ws.slice(0, 7));
@@ -839,9 +849,9 @@ th.r,td.r{text-align:right}
     var need = m.needs ? 'needs statements' : '';
     box.innerHTML = cell('Profit and loss', 'P&L', m.pl, false) +
       cell('Time-weighted return', 'Time-weighted', m.twr, true, m.twr == null ? need : '') +
-      cell('Money-weighted return', 'Money-weighted', m.mwr, true, m.mwr == null ? need : '') +
+      cell('Money-weighted return', m.mwrYr ? 'Money-wtd / yr' : 'Money-weighted', m.mwr, true) +
       cell('Simple return', 'Simple', m.simple, true) +
-      cell('Annualized return', 'Annualized', m.ann, true, m.ann == null && m.days < 365 ? 'under a year' : '') +
+      cell('Annualized return', 'Time-wtd / yr', m.ann, true) +
       cell('S&P 500 same period', 'S&P 500', s.spy, true);
   }
   function renderRange() {
@@ -1000,7 +1010,7 @@ th.r,td.r{text-align:right}
     var s0 = spyOn(monEnd(base)), tw = 1;
     for (var m = si.start; m <= cur; m = nextM(m)) {
       var isNow = m === cur, mine;
-      if (hasB && B[m] && !isNow) { var x = B[m], fl = (Number(x.dep) || 0) - (Number(x.wd) || 0), dz = (Number(x.start) || 0) + 0.5 * fl; if (dz > 1) tw *= 1 + ((Number(x.end) || 0) - (Number(x.start) || 0) - fl) / dz; mine = (tw - 1) * 100; }
+      if (hasB && B[m] && !isNow) { var x = B[m], fl = (Number(x.dep) || 0) - (Number(x.wd) || 0), dz = (Number(x.start) || 0) + 0.5 * fl; if (x.ret != null) tw *= 1 + Number(x.ret) / 100; else if (dz > 1) tw *= 1 + ((Number(x.end) || 0) - (Number(x.start) || 0) - fl) / dz; mine = (tw - 1) * 100; }
       else if (hasB) { var rs = rangeStats('ALL'); mine = rs.m && rs.m.twr != null ? rs.m.twr : null; }
       else mine = si.moneyIn ? (isNow ? si.gain : cumAt(si, m)) / si.moneyIn * 100 : null;
       var sp = s0 ? spyOn(isNow ? TODAY : monEnd(m)) : null;
@@ -1614,7 +1624,7 @@ th.r,td.r{text-align:right}
     }
     var acc = buildAccount(page);
     var upCard = own ? '<section class="card" id="upCard"><div class="hd"><h2>Upload your Robinhood activity</h2><span class="sm mut">' + esc(page.lastUpload ? 'Last upload ' + shortDate(etISO(new Date(page.lastUpload))) : 'Nothing uploaded yet') + '</span></div>' +
-      '<ol class="steps"><li>On a computer, open robinhood.com and go to Account, then Reports and statements.</li><li>Under Reports, create an account activity report covering every month since you opened the account, then download the CSV.</li><li>Upload it here once a week, on the weekend. Rows you already uploaded are skipped, so overlapping dates are fine.</li></ol>' +
+      '<ol class="steps"><li>On a computer, open robinhood.com and go to Account, then Reports and statements.</li><li>Each weekend, under Reports, create an account activity report for the past week and download the CSV.</li><li>Upload it here. For your first upload, pick a range that starts when you opened the account so your whole history shows. Overlapping dates are fine: rows already saved are skipped.</li></ol>' +
       '<p class="cnote">Robinhood’s CSV leaves out crypto and futures, so those won’t show here.</p>' +
       '<div class="uprow"><input type="file" id="upFile" accept=".csv,text/csv" hidden><button class="btn pri" type="button" id="upPick">Choose CSV file</button><span class="upmsg" id="upMsg" role="status"></span></div></section>' : '';
     if (!acc.rows) {
@@ -1636,7 +1646,7 @@ th.r,td.r{text-align:right}
       '<div class="tflt"><label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="mQ" placeholder="Search ticker or trade" aria-label="Search trades" autocomplete="off" value="' + esc(mf.q) + '"></label>' +
       '<div class="sels" style="grid-template-columns:1fr 1fr"><select id="mType" aria-label="Trade type">' + [['all', 'All types'], ['buy', 'Buys'], ['sell', 'Sells'], ['sellput', 'Sell puts'], ['sellcall', 'Sell calls'], ['buyopt', 'Buy options'], ['close', 'Closes'], ['assigned', 'Assigned'], ['expired', 'Expired'], ['div', 'Dividends'], ['other', 'Other']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === mf.type ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
       '<select id="mSym" aria-label="Ticker"><option value="">All tickers</option>' + Object.keys(acc.trades.reduce(function (m, t) { if (t.r.sym) m[t.r.sym] = 1; return m; }, {})).sort().map(function (s) { return '<option' + (s === mf.sym ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div></div>' +
-      '<div id="mList"></div><button class="btn more" type="button" id="mMore" hidden>Show more</button></section>' + upCard + (own ? shareCard(page) : '');
+      '<div id="mList"></div><button class="btn more" type="button" id="mMore" hidden>Show more</button></section>' + reviewHtml(page.reviews, 'rvMine') + upCard + (own ? shareCard(page) : '');
     wireMine(acc); drawMineRange(acc); renderMineTrades(acc);
   }
   function drawMineRange(acc) {
@@ -1724,6 +1734,38 @@ th.r,td.r{text-align:right}
       var n = Array.isArray(v) ? v.length : v, who = Array.isArray(v) ? v.map(nameOf).join(', ') : '';
       amt.insertAdjacentHTML('beforeend', '<span class="vw" title="' + esc(who ? 'Seen by ' + who : n + ' members have seen this') + '"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>' + n + '<span class="sr"> views</span></span>');
     });
+  }
+
+  /* ---------- weekly review: written by a scheduled run, one per period ---------- */
+  var revPeriod = 'week';
+  function reviewHtml(list, boxId) {
+    list = (list || []).slice().sort(function (a, b) { return a.start < b.start ? 1 : -1; });
+    var pick = function (p) { return list.find(function (r) { return r.period === p; }); };
+    var r = pick(revPeriod);
+    var tabs = '<div class="seg rvtabs" role="group" aria-label="Review period">' + [['week', 'Week'], ['month', 'Month'], ['year', 'Year']].map(function (p) { return '<button type="button" data-rv="' + p[0] + '" aria-pressed="' + (revPeriod === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>';
+    var body;
+    if (!r) body = '<p class="empty">' + (list.length ? 'No review for this period yet.' : 'The first review arrives after this weekend’s close.') + '</p>';
+    else {
+      var d = r.data || {}, k = d.risk || {}, tone = { strong: 'up', solid: 'up', fine: '', weak: 'down', poor: 'down' }[String(d.verdict || '').toLowerCase()] || '';
+      var stat = function (lab, v, isPct, sgnd) { return v == null ? '' : '<div><span>' + esc(lab) + '</span><b' + (sgnd ? ' class="' + cls(v) + '"' : '') + '>' + esc(isPct ? (sgnd ? pct(v, 1) : (+v).toFixed(0) + '%') : v) + '</b></div>'; };
+      body = '<div class="rv"><div class="rvhead"><div><div class="rvper">' + esc(d.title || '') + '</div>' + (d.verdict ? '<span class="rvv ' + tone + '">' + esc(d.verdict) + '</span>' : '') + '</div>' +
+        '<div class="rvret"><b class="' + cls(d.ret_pct) + '">' + esc(pct(d.ret_pct, 1)) + '</b><span>S&amp;P 500 ' + esc(pct(d.sp_pct, 1)) + '</span></div></div>' +
+        (d.summary ? '<p class="rvsum">' + esc(d.summary) + '</p>' : '') +
+        '<div class="rvstats">' + stat('Biggest position', k.top_pos_pct, true) + stat('Cash', k.cash_pct, true) + stat('Drop from peak', k.drawdown_pct, true, true) + stat('Win rate', k.win_rate_pct, true) + stat('Ups and downs', k.vol_label) + '</div>' +
+        ((d.good || []).length ? '<div class="rvl good"><h4>What went well</h4><ul>' + d.good.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+        ((d.watch || []).length ? '<div class="rvl watch"><h4>What to watch</h4><ul>' + d.watch.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<p class="cnote">' + esc(shortDate(r.start) + (r.end ? ' to ' + shortDate(r.end) : '')) + ' · Not financial advice.</p></div>';
+    }
+    return '<section class="card" id="' + boxId + '"><div class="hd"><h2>Review</h2>' + tabs + '</div>' + body + '</section>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-rv]'); if (!b) return;
+    revPeriod = b.dataset.rv;
+    if (ACCT.view === 'main' || !ACCT.view) renderMainReview(); else renderMine();
+  });
+  function renderMainReview() {
+    var holder = $('mainReview'); if (!holder) return;
+    holder.innerHTML = reviewHtml((get('reviews') || {}).items, 'rvMain');
   }
 
   async function load() {
