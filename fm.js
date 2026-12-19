@@ -13,6 +13,25 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
+
+  /* Open the side of the app (Football Mafia or Sharpe Money) the person used last. Only on a fresh open:
+     going back, reloading, or arriving from Sharpe Money keeps them on the board. */
+  if ((window.FM_PAGE || 'board') === 'board') {
+    try {
+      var nav0 = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+      var me0 = JSON.parse(LS.get(MEK) || 'null');
+      if (LS.get('fm-app') === 'sharpe' && LS.get(TK) && me0 && me0.s && (!nav0 || nav0.type === 'navigate') &&
+          !/sharpe\.html/.test(document.referrer || '') && !/[?&]board(=|&|$)/.test(location.search)) {
+        location.replace('sharpe.html');
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-app]') : null;
+    if (!a) return;
+    LS.set('fm-app', a.getAttribute('data-app'));
+    if (a.getAttribute('aria-current') === 'page') e.preventDefault();
+  }, true);
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var clone = function (o) { return o == null ? o : JSON.parse(JSON.stringify(o)); };
   var $ = function (id) { return document.getElementById(id); };
@@ -364,12 +383,15 @@
       '.fm-off{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:900;background:#3a1512;color:#ffd9d4;border:1px solid #7a2a22;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}' +
       '.fm-noimg{min-height:60px;border:1px dashed var(--line);border-radius:10px;padding:10px}' +
       '#proofDlg{padding:20px}' +
-      'body.fm-has-sharpe .tabbar{grid-template-columns:repeat(5,1fr)}' +
-      '.tabbar a.fm-sharpe-tab:not([hidden]){display:flex}.tabbar a.fm-sharpe-tab{position:relative;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);font-weight:600;font-size:13px;text-decoration:none;border-radius:12px}' +
-      '.tabbar a.fm-sharpe-tab svg{width:24px;height:24px}' +
-      'a.fm-sharpe-link:not([hidden]){display:inline-flex}a.fm-sharpe-link{align-items:center;gap:6px;text-decoration:none;background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}' +
-      'body[data-layout=phone] a.fm-sharpe-link{display:none}' +
-      '.fm-dotnew:not([hidden]){display:inline-block}.fm-dotnew{width:8px;height:8px;border-radius:50%;background:#ff5a4e}' +
+      '.fm-apps-row{padding-bottom:12px}body[data-layout=phone] .fm-apps-row{padding-bottom:8px}' +
+      '.fm-apps{display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);width:max-content;max-width:100%}' +
+      '.fm-apps a{flex:0 0 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;color:#dcebe1;text-decoration:none;font:700 17px/1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.03em;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
+      '.fm-apps a span{overflow:hidden;text-overflow:ellipsis}.fm-apps a svg{width:18px;height:18px;flex:none}' +
+      '.fm-apps a[aria-current=page]{background:#ffd21f;color:#1c1700;box-shadow:0 2px 8px -2px rgba(0,0,0,.45)}' +
+      '.fm-apps a:not([aria-current]):hover{background:rgba(255,255,255,.1);color:#fff}.fm-apps a:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
+      '.fm-nb:not([hidden]){display:inline-block}.fm-nb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff5a4e;color:#fff;font:700 12px/20px Barlow,sans-serif;text-align:center;letter-spacing:0}' +
+      '@media (max-width:560px){.fm-apps{width:100%}.fm-apps a{flex:1 1 0;padding:0 10px;font-size:16px}}' +
+      'body[data-layout=phone] .fm-apps{width:100%}body[data-layout=phone] .fm-apps a{flex:1 1 0;min-height:38px;font-size:16px;padding:0 10px}' +
       '#acctSharpe:not([hidden]){display:inline-flex;align-items:center;text-decoration:none}' +
       '.fm-chk input{width:20px;height:20px;accent-color:#0e6a39}' +
       '#fmLoginsDlg table{margin:0}#fmLoginsDlg td{vertical-align:middle}#fmLoginsDlg .btn{min-height:36px;padding:0 10px;font-size:14px;margin:2px 0}#fmLoginsDlg select{min-height:36px;width:auto;border-radius:8px;padding:0 6px}';
@@ -633,29 +655,37 @@
   }
 
   /* ---------- links to Sharpe Money for the people who can see it ---------- */
+  // the two-tab switch at the top: Football Mafia | Sharpe Money (only for people who can see Sharpe Money)
+  function appSwitch(active) {
+    var ball = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.9 2.8-1.5 4.6H9.6l-1.5-4.6z"/><path d="M12 3v4.6M20.6 9.4l-4.7 1M17.4 19.3l-3-4.3M6.6 19.3l3-4.3M3.4 9.4l4.7 1"/></svg>';
+    var up = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
+    var tab = function (app, href, icon, label, extra) {
+      return '<a href="' + href + '" data-app="' + app + '"' + (active === app ? ' aria-current="page"' : '') + '>' + icon +
+        '<span>' + label + '</span>' + (extra || '') + '</a>';
+    };
+    return '<nav class="fm-apps" aria-label="Switch between Football Mafia and Sharpe Money">' +
+      tab('board', './', ball, 'Football Mafia') +
+      tab('sharpe', 'sharpe.html', up, 'Sharpe Money', active === 'sharpe' ? '' : '<span class="fm-nb" id="fmAppBadge" hidden></span>') +
+      '</nav>';
+  }
   function paintSharpe() {
     if (PAGE !== 'board' || !document.body) return;
     var on = !!(S && S.sharpe);
     document.body.classList.toggle('fm-has-sharpe', on);
-    var bar = document.querySelector('nav.tabbar');
-    var tab = document.getElementById('fmSharpeTab');
-    if (on && bar && !tab) {
-      tab = document.createElement('a');
-      tab.id = 'fmSharpeTab'; tab.href = 'sharpe.html'; tab.className = 'fm-sharpe-tab';
-      tab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Trades<span class="tbadge" id="fmSharpeBadge" hidden></span>';
-      bar.appendChild(tab);
+    var row = $('fmAppsRow');
+    if (on && !row) {
+      var band = document.querySelector('.topbar .tbband') || document.querySelector('.topbar');
+      if (band) {
+        row = document.createElement('div');
+        row.id = 'fmAppsRow'; row.className = 'wrap fm-apps-row';
+        row.innerHTML = appSwitch('board');
+        band.insertBefore(row, band.firstChild);
+        try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+      }
     }
-    if (tab) tab.hidden = !on;
-    var tools = document.querySelector('.topbar .tools') || document.querySelector('.topbar .tbr');
-    var link = document.getElementById('fmSharpeLink');
-    if (on && tools && !link) {
-      link = document.createElement('a');
-      link.id = 'fmSharpeLink'; link.href = 'sharpe.html'; link.className = 'btn fm-sharpe-link only-desk-fm';
-      link.innerHTML = 'Sharpe Money<span class="fm-dotnew" id="fmSharpeDot" hidden></span>';
-      tools.appendChild(link);
-    }
-    if (link) link.hidden = !on;
-    var acct = document.getElementById('acctSharpe'); if (acct) acct.hidden = !on;
+    if (row) row.hidden = !on;
+    if (!on && LS.get('fm-app') === 'sharpe') LS.set('fm-app', 'board');
+    var acct = $('acctSharpe'); if (acct) acct.hidden = !on;
   }
   async function sharpeBadge() {
     if (!S || !S.sharpe) return;
@@ -666,8 +696,7 @@
       var items = (act && act.d && act.d.items) || [];
       var seen = Number(LS.get('fm-sharpe-seen')) || 0;
       var fresh = seen ? items.filter(function (t) { return (t.at || 0) > seen; }).length : 0;
-      var b = $('fmSharpeBadge'); if (b) { b.hidden = !fresh; b.textContent = fresh > 99 ? '99+' : fresh; }
-      var d = $('fmSharpeDot'); if (d) d.hidden = !fresh;
+      var b = $('fmAppBadge'); if (b) { b.hidden = !fresh; b.textContent = fresh > 99 ? '99+' : fresh; b.title = fresh + ' new trade' + (fresh === 1 ? '' : 's'); }
     } catch (e) {}
   }
   function boot() {
@@ -687,5 +716,5 @@
   }
 
   window.FM = Object.freeze({ hydrate: hydrate, logout: logout, session: function () { return S ? clone(S) : null; },
-    rpc: function (fn, args) { return rpc(fn, args, 1); }, onReady: onReady });
+    rpc: function (fn, args) { return rpc(fn, args, 1); }, onReady: onReady, appSwitch: appSwitch });
 })();

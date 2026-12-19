@@ -12,9 +12,9 @@ The pool's app: standings, picks, the worth chart and the group chat, open to th
    - **iPhone:** Share button → **Add to Home Screen**
    - **Android:** browser menu (⋮) → **Add to Home screen** or **Install app**
 
-Five wrong PINs in a row locks that name for 15 minutes. Forgot your PIN? Ask Romil to reset it.
+Five wrong PINs in a row locks that name for 15 minutes. Forgot your PIN? Ask the owner to reset it.
 
-## For Romil (owner)
+## For the owner
 
 - **More → You → Logins:** reset someone's PIN, sign them out, or switch them between **Can edit** and **View + chat**.
 - Everything else (prices, picks, bonuses, slush fund, payouts) works the same as the old board.
@@ -42,4 +42,4 @@ Write only through these functions, so open apps pick up the change within a few
 - `select fm.put('bets/b123', '{...}'::jsonb)`: replace a document
 - `select fm.patch('bets/b123', '{"now": 68, "updatedAt": 1797000000000}'::jsonb)`: merge fields (`{"__delete__": true}` removes one)
 - `select fm.del('bets/b123')`: delete a document
-- `select fm.bot('Arnav’s Spain hit in England vs Spain: +$4.20.', 'win')`: post in the Results room as the board
+- `select fm.bot('England vs Spain is over: picks settled.', 'win')`: post in the Results room as the board

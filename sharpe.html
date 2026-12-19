@@ -137,21 +137,41 @@ h3{margin:16px 0 6px;font-size:20px}
   .hide-s{display:none}
 }
 @media (max-width:420px){ .big{font-size:40px} td.sym b{font-size:18px} table{font-size:14px} }
+.nav{flex-wrap:wrap}
+#appsSlot{display:block;min-width:0}
+@media (max-width:560px){#appsSlot{flex:1 1 100%}}
+/* trade filters */
+.flt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 12px}
+.flt button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.flt button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.flt .tog{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);cursor:pointer}
+.flt .tog input{width:18px;height:18px;margin:0;accent-color:#0e6a39}
+.chip.auto{background:var(--soft);color:var(--mut)}
+/* profit taken */
+.pstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.pstats div{background:var(--soft);border-radius:12px;padding:10px 12px;min-width:0}
+.pstats b{display:block;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:24px;line-height:1.15;white-space:nowrap}
+.pstats span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars{position:relative;height:170px;touch-action:pan-y}
+.bars svg{display:block}
+.bars rect{transition:opacity .15s}
+.bcap{min-height:22px;font-size:14px;color:var(--mut);margin:6px 0 2px}
+.sub3{font-size:20px;margin:20px 0 8px}
 </style>
 </head>
 <body>
 <header class="top">
  <div class="wrap">
   <div class="nav">
-   <a class="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Football Mafia</a>
+   <span id="appsSlot"><a class="back" href="./" data-app="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Football Mafia</a></span>
    <div class="upd" id="upd"><span class="dot"></span>Loading…</div>
   </div>
   <div class="title">
-   <div><h1>Sharpe Money</h1><p>Romil’s trading account: every trade, holding and option.</p></div>
+   <div><h1>Sharpe Money</h1><p>Every trade since the account started, plus what it holds now.</p></div>
   </div>
   <div class="board" id="board" hidden>
    <div class="cell"><div class="lab">Account value</div><div class="big num" id="vTotal">—</div><div class="subl" id="vDay">—</div></div>
-   <div class="cell"><div class="lab">Since tracking</div><div class="mid num" id="vRet">—</div><div class="subl" id="vSpy">—</div></div>
+   <div class="cell"><div class="lab" id="vRetLab">Since tracking</div><div class="mid num" id="vRet">—</div><div class="subl" id="vSpy">—</div></div>
    <div class="cell"><div class="lab">Cash</div><div class="mid num" id="vCash">—</div><div class="subl" id="vBp">—</div></div>
    <div class="mix"><div class="bar" id="mixBar"></div><div class="legend" id="mixKey"></div></div>
   </div>
@@ -175,6 +195,10 @@ h3{margin:16px 0 6px;font-size:20px}
    <div>
     <section class="card" id="trades">
      <div class="hd"><h2>Trades</h2><span class="sm" id="trCount"></span></div>
+     <div class="flt" id="trFilt" role="group" aria-label="Show trades">
+      <button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="stock" aria-pressed="false">Stocks</button><button type="button" data-k="option" aria-pressed="false">Options</button><button type="button" data-k="crypto" aria-pressed="false">Crypto</button>
+      <label class="tog"><input type="checkbox" id="trAuto" checked> Auto-buys &amp; dividends</label>
+     </div>
      <div id="trList"></div>
      <button class="btn more" type="button" id="trMore" hidden>Show more</button>
     </section>
@@ -194,13 +218,15 @@ h3{margin:16px 0 6px;font-size:20px}
     </section>
     <section class="card" id="chart">
      <div class="hd"><h2>Performance</h2><span class="sm" id="cSum"></span></div>
+     <div id="pnlBox"></div>
+     <h3 class="sub3">Daily value vs the S&amp;P 500</h3>
      <div class="ch" id="ch"></div>
      <div class="ckey"><span><i></i>Sharpe Money</span><span class="s"><i></i>S&amp;P 500 (SPY)</span></div>
      <p class="sm mut" style="margin:8px 0 0">Return counts only gains and losses on what the account holds, so deposits and withdrawals don’t move the line.</p>
     </section>
    </div>
   </div>
-  <p class="foot" id="foot" hidden>Romil’s own Robinhood account, updated automatically after each trading day’s close. Shared only with the friends he picks. Not financial advice: anything you copy is your own call.</p>
+  <p class="foot" id="foot" hidden>Updated automatically after each trading day’s close. Shared only with the friends the owner picks. Not financial advice: anything you copy is your own call.</p>
  </div>
 </main>
 
@@ -229,10 +255,19 @@ h3{margin:16px 0 6px;font-size:20px}
   var timeTxt = function (ms) { return ms ? new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : ''; };
   var shortDate = function (d) { var p = d.split('-'); var x = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)); return x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
   var get = function (k) { return docs['sharpe/' + k] || null; };
+  var monthDate = function (m) { var p = m.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, 15)); };
+  var sinceTxt = function (m) { return monthDate(m).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }) + ' ’' + m.slice(2, 4); };
+  var monthLong = function (m) { return monthDate(m).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+  var setApp = function (a) { try { localStorage.setItem('fm-app', a); } catch (e) {} };
+  var kindF = 'all', showAuto = true, PAGE_N = 50;
+  shown = PAGE_N;
+
+  // the Football Mafia | Sharpe Money switch at the top
+  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = FM.appSwitch('sharpe'); } catch (e) {}
 
   function state(title, text) {
     $('state').hidden = false; $('content').hidden = true; $('board').hidden = true; $('jump').hidden = true; $('foot').hidden = true;
-    $('state').innerHTML = '<h2>' + esc(title) + '</h2><p class="mut">' + esc(text) + '</p><p><a class="btn" href="./" style="display:inline-flex;align-items:center;text-decoration:none">Back to Football Mafia</a></p>';
+    $('state').innerHTML = '<h2>' + esc(title) + '</h2><p class="mut">' + esc(text) + '</p><p><a class="btn" href="./" data-app="board" style="display:inline-flex;align-items:center;text-decoration:none">Back to Football Mafia</a></p>';
   }
 
   function render() {
@@ -253,7 +288,13 @@ h3{margin:16px 0 6px;font-size:20px}
     $('mixKey').innerHTML = parts.map(function (p) { return '<span style="--c:' + p[2] + '">' + esc(p[0]) + ' <b>' + esc(usd(p[1], 0)) + '</b></span>'; }).join('');
 
     var hist = (get('history') || {}).points || [];
-    if (hist.length >= 2) {
+    var pn = get('pnl');
+    if (pn && pn.months && pn.months.length) {
+      var closed = (pn.wins || 0) + (pn.losses || 0);
+      $('vRetLab').textContent = 'Profit taken since ' + sinceTxt(pn.since);
+      $('vRet').innerHTML = '<span class="' + cls(pn.total) + '">' + esc(sgn(pn.total)) + '</span>';
+      $('vSpy').textContent = closed + ' closed trades · ' + (closed ? Math.round(pn.wins / closed * 100) : 0) + '% winners';
+    } else if (hist.length >= 2) {
       var a = hist[0], z = hist[hist.length - 1];
       var r = (z.idx / a.idx - 1) * 100, sp = a.spy && z.spy ? (z.spy / a.spy - 1) * 100 : null;
       $('vRet').innerHTML = '<span class="' + cls(r) + '">' + esc(pct(r)) + '</span>';
@@ -262,22 +303,25 @@ h3{margin:16px 0 6px;font-size:20px}
       $('vRet').textContent = 'Just started';
       $('vSpy').textContent = hist.length ? 'Tracking since ' + shortDate(hist[0].d) : 'Starts with the first sync';
     }
-    renderTrades(); renderHoldings(); renderOptions(); renderDates(); renderChart(hist);
+    renderTrades(); renderHoldings(); renderOptions(); renderDates(); renderPnl(); renderChart(hist);
   }
 
   function chipFor(t) {
     if (t.drip) return ['drip', 'Drip'];
+    if (t.auto) return ['auto', 'Auto'];
     if (t.kind === 'option') return t.side === 'credit' ? ['credit', 'Credit'] : ['debit', 'Debit'];
     return t.side === 'buy' ? ['buy', 'Buy'] : ['sell', 'Sell'];
   }
   function renderTrades() {
-    var items = ((get('activity') || {}).items || []).slice();
+    var all = ((get('activity') || {}).items || []).slice();
     var notes = (get('notes') || {}).byId || {};
     var owner = S && S.role === 'owner';
-    var fresh = items.filter(function (t) { return seenBefore && t.at > seenBefore; }).length;
+    var fresh = all.filter(function (t) { return seenBefore && t.at > seenBefore; }).length;
     $('newN').hidden = !fresh; $('newN').textContent = fresh;
-    $('trCount').textContent = items.length ? items.length + ' trades' + (fresh ? ' · ' + fresh + ' new' : '') : '';
-    if (!items.length) { $('trList').innerHTML = '<p class="empty">No trades yet.</p>'; $('trMore').hidden = true; return; }
+    var first = all.reduce(function (m, t) { return t.day && (!m || t.day < m) ? t.day : m; }, '');
+    $('trCount').textContent = all.length ? all.length + ' trades' + (first ? ' since ' + sinceTxt(first.slice(0, 7)) : '') + (fresh ? ' · ' + fresh + ' new' : '') : '';
+    var items = all.filter(function (t) { return (kindF === 'all' || t.kind === kindF) && (showAuto || !(t.auto || t.drip)); });
+    if (!items.length) { $('trList').innerHTML = '<p class="empty">' + (all.length ? 'Nothing matches these filters.' : 'No trades yet.') + '</p>'; $('trMore').hidden = true; return; }
     var out = [], last = '';
     items.slice(0, shown).forEach(function (t) {
       if (t.day !== last) { out.push('<div class="day">' + esc(dayName(t.day)) + '</div>'); last = t.day; }
@@ -288,7 +332,7 @@ h3{margin:16px 0 6px;font-size:20px}
         '<div class="tm">' + esc(timeTxt(t.at)) + (t.strategy ? ' · ' + esc(t.strategy) : '') + '</div></div>' +
         '<div class="amt">' + esc(money) + (t.kind === 'option' ? '<small>' + esc(t.side === 'credit' ? 'collected' : 'paid') + '</small>' : '') + '</div>' +
         (editing === t.id ? '<div class="ned"><textarea maxlength="600" aria-label="Note on this trade">' + esc(n ? n.text : '') + '</textarea><div><button class="btn" type="button" data-act="cancel">Cancel</button><button class="btn pri" type="button" data-act="save">Save note</button></div></div>'
-          : (n ? '<div class="note"><b>Romil:</b> ' + esc(n.text) + '</div>' : '') +
+          : (n ? '<div class="note"><b>Note:</b> ' + esc(n.text) + '</div>' : '') +
             (owner ? '<button class="addnote" type="button" data-act="edit">' + (n ? 'Edit note' : 'Add a note') + '</button>' : '')) +
         '</div>');
     });
@@ -296,7 +340,54 @@ h3{margin:16px 0 6px;font-size:20px}
     $('trMore').hidden = items.length <= shown;
     if (editing) { var ta = $('trList').querySelector('textarea'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
   }
-  $('trMore').addEventListener('click', function () { shown += 40; renderTrades(); });
+  $('trMore').addEventListener('click', function () { shown += PAGE_N; renderTrades(); });
+  $('trFilt').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-k]'); if (!b) return;
+    kindF = b.dataset.k; shown = PAGE_N;
+    Array.prototype.forEach.call(this.querySelectorAll('button[data-k]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    renderTrades();
+  });
+  $('trAuto').addEventListener('change', function () { showAuto = this.checked; shown = PAGE_N; renderTrades(); });
+
+  function renderPnl() {
+    var p = get('pnl'), box = $('pnlBox');
+    if (!p || !p.months || !p.months.length) { box.innerHTML = ''; return; }
+    var closed = (p.wins || 0) + (p.losses || 0);
+    var cell = function (lab, val, c, sub) { return '<div><span>' + esc(lab) + '</span><b class="' + c + '">' + esc(val) + '</b><span>' + esc(sub) + '</span></div>'; };
+    box.innerHTML = '<div class="pstats">' +
+      cell('Profit taken', sgn(p.total), cls(p.total), 'since ' + sinceTxt(p.since)) +
+      cell('Winning trades', (closed ? Math.round(p.wins / closed * 100) : 0) + '%', '', p.wins + ' of ' + closed + ' closed') +
+      cell('Best trade', sgn(p.best && p.best.g), 'up', ((p.best && p.best.sym) || 'Option') + ' · ' + (p.best ? shortDate(p.best.d) : '')) +
+      cell('Worst trade', sgn(p.worst && p.worst.g), 'down', ((p.worst && p.worst.sym) || 'Option') + ' · ' + (p.worst ? shortDate(p.worst.d) : '')) +
+      '</div><div class="bars" id="bars"></div><div class="bcap" id="bcap">Tap or hover over a month.</div>' +
+      '<p class="sm mut" style="margin:4px 0 0">Profit or loss on the stock, option and crypto trades he closed each month. Positions he still holds count once they’re sold.</p>';
+    drawBars(p.months);
+  }
+  function drawBars(ms) {
+    var box = $('bars'); if (!box || !ms || !ms.length) return;
+    var W = box.clientWidth || 600, H = box.clientHeight || 170, padB = 20, padT = 6, n = ms.length;
+    var vals = ms.map(function (m) { return m.g; });
+    var hi = Math.max.apply(null, vals.concat([0])), lo = Math.min.apply(null, vals.concat([0])), rng = (hi - lo) || 1;
+    var Y = function (v) { return padT + (hi - v) / rng * (H - padB - padT); };
+    var slot = W / n, bw = Math.max(2, Math.min(26, slot * 0.7)), y0 = Y(0);
+    var out = ['<line x1="0" x2="' + W + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="var(--line)"/>'];
+    ms.forEach(function (m, i) {
+      var x = i * slot + (slot - bw) / 2, yv = Y(m.g), y = Math.min(yv, y0), h = Math.max(m.g ? 1.5 : 1, Math.abs(yv - y0));
+      out.push('<rect data-i="' + i + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (m.g < 0 ? 'var(--red)' : m.g > 0 ? 'var(--up)' : 'var(--line)') + '"/>');
+      var mo = +m.m.slice(5), cx = (i * slot + slot / 2).toFixed(1);
+      if (mo === 1 || i === 0) out.push('<text x="' + (i === 0 ? '0' : cx) + '" y="' + (H - 4) + '" text-anchor="' + (i === 0 ? 'start' : 'middle') + '" font-size="12" font-weight="600" fill="var(--mut)">' + m.m.slice(0, 4) + '</text>');
+      else if (mo % 3 === 1 && slot * 3 > 40) out.push('<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12" fill="var(--mut)">' + esc(monthDate(m.m).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })) + '</text>');
+    });
+    box.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Profit taken each month since ' + esc(monthLong(ms[0].m)) + '">' + out.join('') + '</svg>';
+    var rects = box.querySelectorAll('rect'), cap = $('bcap');
+    var pick = function (e) {
+      var r = box.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / (r.width / n)))), m = ms[i];
+      cap.innerHTML = '<b>' + esc(monthLong(m.m)) + '</b>: <span class="' + cls(m.g) + '">' + esc(m.n ? sgn(m.g) : 'no closed trades') + '</span>' + (m.n ? ' from ' + m.n + ' closed trade' + (m.n === 1 ? '' : 's') : '');
+      Array.prototype.forEach.call(rects, function (el) { el.style.opacity = +el.dataset.i === i ? 1 : 0.4; });
+    };
+    box.onpointermove = pick; box.onpointerdown = pick;
+    box.onpointerleave = function () { Array.prototype.forEach.call(rects, function (el) { el.style.opacity = 1; }); };
+  }
   $('trList').addEventListener('click', async function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var row = b.closest('.tr'), id = row && row.dataset.id;
@@ -395,15 +486,16 @@ h3{margin:16px 0 6px;font-size:20px}
     };
     box.onpointerleave = function () { tip.hidden = true; };
   }
-  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderChart((get('history') || {}).points || []); }, 150); });
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { renderChart((get('history') || {}).points || []); drawBars((get('pnl') || {}).months); }, 150); });
 
   async function load() {
     clearTimeout(timer);
     try {
       var r = await FM.rpc('fm_sharpe', { p_token: S.token, p_since: seq });
       if (r && r.error === 'session') { FM.logout(); return; }
-      if (r && r.error === 'no_access') { state('Not shared with you', 'Romil hasn’t given you access to Sharpe Money. Ask him to turn it on for you.'); $('upd').textContent = ''; return; }
+      if (r && r.error === 'no_access') { setApp('board'); state('Not shared with you', 'You don’t have access to Sharpe Money yet. Ask the owner to turn it on for you.'); $('upd').textContent = ''; return; }
       if (!r || r.error) throw new Error((r && r.error) || 'failed');
+      setApp('sharpe');
       if (r.full) docs = {};
       (r.docs || []).forEach(function (d) { if (d.x) delete docs[d.p]; else docs[d.p] = d.d; });
       seq = Number(r.seq) || 0;

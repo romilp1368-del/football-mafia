@@ -1,4 +1,4 @@
--- Sharpe Money: Romil's trading account, shared only with the players he picks.
+-- Sharpe Money: the owner's trading account, shared only with the players the owner picks.
 -- Its documents live in fm.docs under sharpe/... but the normal sync (fm_pull) never returns them;
 -- only fm_sharpe does, and only for the owner and players whose logins have sharpe = true.
 

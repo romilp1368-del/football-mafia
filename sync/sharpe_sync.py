@@ -15,6 +15,7 @@ The input dir holds the raw JSON results of the Robinhood connector, one file ea
   orders_opt.json     get_option_orders  (recent)   (optional)
   orders_crypto.json  get_crypto_orders  (recent)   (optional)
   earnings_*.json     get_earnings_calendar windows (optional)
+  pnl_*.json          get_pnl_trade_history pages: span=all, asset_classes equity/option/crypto (optional)
 
 Prints one SQL statement for the Supabase project: it replaces sharpe/summary, sharpe/holdings, sharpe/options and
 sharpe/dates, merges new trades into sharpe/activity and adds today's point to sharpe/history.
@@ -215,10 +216,11 @@ for o in (load('orders_eq.json') or {}).get('orders', []):
     drip = o.get('placed_agent') == 'drip'
     side = o.get('side')
     verb = 'Reinvested dividend in' if drip else ('Bought' if side == 'buy' else 'Sold')
-    q = f"{qty:g}" if qty == int(qty) else f"{qty:.4f}".rstrip('0')
+    q = f"{qty:g}" if qty == int(qty) else f"{qty:.{4 if qty >= 0.0001 else 6}f}".rstrip('0').rstrip('.')
     activity.append({'id': 'eq_' + o['id'], 'at': t, 'day': et_day(t), 'kind': 'stock', 'sym': o.get('symbol'),
                      'side': side, 'qty': qty, 'price': round(price, 4), 'amount': r2(amount),
                      'fees': r2(num(o.get('fees'))), 'drip': drip,
+                     **({'auto': True} if o.get('placed_agent') == 'recurring' else {}),
                      'title': f"{verb} {q} {o.get('symbol')} @ {money(price)}",
                      'cash': r2(-amount if side == 'buy' else amount)})
 
@@ -265,6 +267,50 @@ for o in (load('orders_crypto.json') or {}).get('results', []):
 
 activity.sort(key=lambda a: a['at'] or 0, reverse=True)
 
+# realized profit on closed trades since the account started (stocks, options, crypto; never event contracts)
+pnl_doc = None
+pnl_rows, pnl_seen = [], set()
+for p in sorted(glob.glob(os.path.join(SRC, 'pnl_*.json'))):
+    try:
+        j = json.load(open(p, encoding='utf-8'))
+    except Exception:
+        continue
+    d = j.get('data', j) if isinstance(j, dict) else {}
+    for t in d.get('trades') or []:
+        k = (t.get('timestamp'), t.get('symbol'), t.get('quantity'), t.get('price'), t.get('realized_gain'))
+        g = num(t.get('realized_gain'), None)
+        tm = ms(t.get('timestamp'))
+        if k in pnl_seen or g is None or not tm:
+            continue
+        pnl_seen.add(k)
+        pnl_rows.append((tm, (t.get('symbol') or '').strip(), g))
+if pnl_rows:
+    pnl_rows.sort()
+    by_month = {}
+    for tm, sym, g in pnl_rows:
+        b = by_month.setdefault(dt.datetime.fromtimestamp(tm / 1000, ET).strftime('%Y-%m'), [0.0, 0])
+        b[0] += g
+        b[1] += 1
+    y, mo = map(int, dt.datetime.fromtimestamp(pnl_rows[0][0] / 1000, ET).strftime('%Y-%m').split('-'))
+    end_m, months = now.strftime('%Y-%m'), []
+    while True:
+        key = f"{y:04d}-{mo:02d}"
+        b = by_month.get(key, [0.0, 0])
+        months.append({'m': key, 'g': r2(b[0]), 'n': b[1]})
+        if key >= end_m:
+            break
+        y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+    wins = [g for _, _, g in pnl_rows if g > 0]
+    losses = [g for _, _, g in pnl_rows if g < 0]
+    best = max(pnl_rows, key=lambda r: r[2])
+    worst = min(pnl_rows, key=lambda r: r[2])
+    pnl_doc = {'at': now_ms, 'since': months[0]['m'], 'total': r2(sum(r[2] for r in pnl_rows)), 'n': len(pnl_rows),
+               'wins': len(wins), 'losses': len(losses),
+               'avgWin': r2(sum(wins) / len(wins)) if wins else 0, 'avgLoss': r2(sum(losses) / len(losses)) if losses else 0,
+               'best': {'sym': best[1], 'd': et_day(best[0]), 'g': r2(best[2])},
+               'worst': {'sym': worst[1], 'd': et_day(worst[0]), 'g': r2(worst[2])},
+               'months': months}
+
 point = {'d': today, 'v': r2(total), 'dayPL': r2(day_pl), 'spy': quotes.get('SPY', (None, None))[0]}
 
 
@@ -280,6 +326,7 @@ print('select '
       f"fm.put('sharpe/options', {lit({'at': now_ms, 'items': options})}) as options_v, "
       f"fm.put('sharpe/dates', {lit({'at': now_ms, 'items': dates})}) as dates_v, "
       f"fm.sharpe_activity_add({lit(activity)}) as new_trades, "
-      f"fm.sharpe_history_add({lit(point)}) as history_point;")
+      f"fm.sharpe_history_add({lit(point)}) as history_point"
+      + (f", fm.put('sharpe/pnl', {lit(pnl_doc)}) as pnl_v" if pnl_doc else '') + ';')
 print(f"-- total {money(total)}, day {money(day_pl)}, {len(stocks)} stocks, {len(options)} options, "
       f"{len(crypto)} crypto, {len(activity)} trades in window", file=sys.stderr)
