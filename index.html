@@ -854,6 +854,7 @@ const deps=m=>Array.isArray(m?.deposits)?m.deposits:(Number(m?.amount)>0?[{amoun
 const sumC=a=>Math.round(a.reduce((s,d)=>s+(Number(d.amount)||0),0)*100);
 const putIn=m=>sumC(deps(m));
 const bonusIn=m=>sumC(deps(m).filter(d=>d.kind==='bonus'));
+const addIn=m=>sumC(deps(m).filter(d=>d.kind==='profit')); /* money the owner puts in for a player counts as their profit */
 const paidOut=m=>-sumC(deps(m).filter(d=>d.kind==='payout'));
 const slushLog=()=>Array.isArray(pool?.slush)?pool.slush:[];
 const slushBal=()=>sumC(slushLog());
@@ -908,10 +909,10 @@ function stats(m){
    if(!best||p>best.p)best={p,b};if(!worst||p<worst.p)worst={p,b};
   }
  }
- const inC=putIn(m),bonus=bonusIn(m),out=paidOut(m),cash=inC-spent+back,now=cash+openV;
+ const inC=putIn(m),bonus=bonusIn(m),add=addIn(m),out=paidOut(m),cash=inC-spent+back,now=cash+openV;
  const form=mine.filter(b=>b.status!=='open').sort((a,b)=>when(a)-when(b)).slice(-5).map(b=>b.status==='won'?'W':b.status==='lost'?'L':'S');
- /* bonuses from the slush fund count as winnings: P/L and Return are measured against the money a player put in themselves */
- return{all,mine,inC,bonus,out,own:inC-bonus+out,cash,openV,openPay,real,unreal,w,l,s,best,worst,now,pl:now-(inC-bonus),form};
+ /* bonuses from the slush fund and money the owner puts in count as winnings: P/L and Return are measured against the money a player put in themselves */
+ return{all,mine,inC,bonus,add,out,own:inC-bonus-add+out,cash,openV,openPay,real,unreal,w,l,s,best,worst,now,pl:now-(inC-bonus-add),form};
 }
 function totals(){
  const ms=members();
@@ -1226,7 +1227,7 @@ function renderPoolChart(t){
 }
 function playerPts(m,s){
  const pts=hist.filter(h=>h.players&&fin(h.players[m.id])).map(h=>({t:h.at,v:h.players[m.id],b:h.ins&&fin(h.ins[m.id])?h.ins[m.id]:h.players[m.id]}));
- pts.push({t:Date.now(),v:s.now,b:s.inC-s.bonus});
+ pts.push({t:Date.now(),v:s.now,b:s.inC-s.bonus-s.add});
  return pts;
 }
 
@@ -1240,18 +1241,19 @@ function personHTML({m,s},i,rv){
  const tiles=[
   tile('Put in',money(s.own)),
   ...(s.bonus?[tile('Bonuses',money(s.bonus),'up','from the slush fund')]:[]),
+  ...(s.add?[tile('Added',money(s.add),'up','counts as profit')]:[]),
   ...(s.out?[tile('Paid out',money(s.out),'','already sent to them')]:[]),
   tile('Cash left',money(s.cash),s.cash<0?'down':''),
   tile('In play',money(s.openV),'',s.openPay?'pays '+money(s.openPay)+' if all hit':''),
   tile('Realized P/L',signed(s.real),cls(s.real)),
   tile('Open P/L',signed(s.unreal),cls(s.unreal)),
-  tile('Return',s.inC-s.bonus?pct(100*s.pl/(s.inC-s.bonus)):'—',cls(s.pl),s.bonus?'bonuses included':''),
+  tile('Return',s.inC-s.bonus-s.add?pct(100*s.pl/(s.inC-s.bonus-s.add)):'—',cls(s.pl),s.bonus||s.add?'bonuses included':''),
   tile('Win rate',dec?Math.round(100*s.w/dec)+'%':'—','',dec?`${s.w} of ${dec} decided`:''),
   tile('Best win',s.best&&s.best.p>0?signed(s.best.p):'—','up',s.best&&s.best.p>0?s.best.b.match:''),
   tile('Worst loss',s.worst&&s.worst.p<0?signed(s.worst.p):'—','down',s.worst&&s.worst.p<0?s.worst.b.match:'')
  ].join('');
  const chart=bp?`<div class="pchart ${cls(s.pl)}"><p class="sub2" style="color:var(--ink)">Worth over time <span class="sm">· dashed line is money in</span></p><svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${bp.area}"/><path class="b" d="${bp.base}"/><path class="l" d="${bp.line}"/></svg><div class="axis2"><span>Start ${money(pp[0].v)}${pp.length>1?' · '+esc(short(pp[0].t)):''}</span><span>Now ${money(s.now)}</span></div></div>`:'';
- const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
+ const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
  const h2h=rv.filter(r=>r.x===m.id||r.y===m.id).map(r=>{const me=r.x===m.id,mw=me?r.xw:r.yw,ow=me?r.yw:r.xw,o=me?r.y:r.x;return `<span class="${mw>ow?'up':mw<ow?'down':''}">vs ${esc(nameOf(o))} ${mw}–${ow}</span>`}).join('');
  const rows=s.all.map(b=>{
   const k=fmtKo(b.kickoff);
@@ -1688,13 +1690,13 @@ $('stand').addEventListener('click',async e=>{
  if(!owner){er.textContent='Only the pool owner can move money.';return}
  if(act==='out'&&amtC>stats(m).cash){er.textContent=`${m.name} only has ${money(stats(m).cash)} in cash.`;return}
  if(act==='bonus'&&amtC>slushBal()){er.textContent=`The slush fund only has ${money(slushBal())}.`;return}
- const dep=act==='bonus'?{amount:amt,at:t,kind:'bonus'}:{amount:act==='out'?-amt:amt,at:t};
+ const dep=act==='bonus'?{amount:amt,at:t,kind:'bonus'}:act==='out'?{amount:-amt,at:t}:{amount:amt,at:t,kind:'profit'};
  const patch={members:ms.map(x=>x.id===mid?{...x,deposits:[...deps(x),dep]}:{...x,deposits:deps(x)}),updatedAt:t};
  if(act==='bonus')patch.slush=[...slushLog(),{amount:-amt,at:t,to:mid,note:'bonus'}];
  busy=true;bt.disabled=true;
  try{
   await db.doc('pool/main').update(patch);
-  postBot([{text:act==='bonus'?`${m.name} got a ${usd(amtC)} bonus from the slush fund.`:`${m.name} ${act==='out'?'took out':'put in'} ${usd(amtC)}.`,t:act==='bonus'?'bonus':'money'}]);queuePoint();
+  postBot([{text:act==='bonus'?`${m.name} got a ${usd(amtC)} bonus from the slush fund.`:act==='out'?`${m.name} took out ${usd(amtC)}.`:`${m.name} got ${usd(amtC)} put in (counts as profit).`,t:act==='bonus'?'bonus':'money'}]);queuePoint();
  }catch(x){er.textContent='Couldn’t save that. Only the pool owner can move money.';bt.disabled=false}
  finally{busy=false}
 });
