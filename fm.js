@@ -693,7 +693,7 @@
   }
   function paintSharpe() {
     if (PAGE !== 'board' || !document.body) return;
-    var on = !!(S && S.sharpe);
+    var on = !!S; // every member has a Sharpe Money page of their own; the owner's account stays limited to those with access
     document.body.classList.toggle('fm-has-sharpe', on);
     var row = $('fmAppsRow');
     if (!row) {
@@ -735,7 +735,7 @@
       return false;
     };
     document.addEventListener('touchstart', function (e) {
-      ok = e.touches.length === 1 && !!S && !!S.sharpe && !$('fmGate') && !scrollsX(e.target);
+      ok = e.touches.length === 1 && !!S && !$('fmGate') && !scrollsX(e.target);
       if (!ok) return;
       x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
     }, { passive: true });

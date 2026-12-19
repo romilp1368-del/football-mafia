@@ -217,6 +217,23 @@ h3{margin:18px 0 8px;font-size:18px}
 .res{font:700 11px/1 var(--sans);padding:4px 7px;border-radius:5px}.res.w{background:var(--upbg);color:var(--up)}.res.l{background:var(--downbg);color:var(--red)}
 .otag{font:700 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);padding:3px 6px;border-radius:5px}
 .tr .note,.tr .addwhy,.tr .oacts,.tr .ned{grid-column:2 / -1}
+.acct{margin:4px 0 14px;display:grid;gap:10px}
+.asw{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.asw::-webkit-scrollbar{display:none}
+.asw button{flex:none;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#dfe6f0;cursor:pointer;text-align:left;font:inherit}
+.asw button b{display:block;font-size:14px;font-weight:650;color:#fff}.asw button i{display:block;font-style:normal;font-size:11.5px;color:#9fb0c6}
+.asw button[aria-selected=true]{background:var(--brass);border-color:var(--brass)}.asw button[aria-selected=true] b,.asw button[aria-selected=true] i{color:var(--onbrass)}
+.asw .av,.shm .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0f213b;border:1.5px solid var(--brass);color:var(--brass);font-weight:700;font-size:13px;flex:none}
+.remind{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(201,165,76,.12);border:1px solid rgba(201,165,76,.45);border-radius:12px;padding:10px 12px;color:#f3ead2;font-size:14px}
+.mine{display:grid;gap:16px}
+.steps{margin:0 0 8px;padding-left:20px;display:grid;gap:6px;font-size:14px}
+.uprow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}.upmsg{font-size:13.5px;color:var(--mut)}.upmsg.bad{color:var(--red)}
+.shl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.shm{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:600;font-size:14px}.shm input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
+.shm:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.danger{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.danger .lnk{color:var(--red)}
+.mrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.mrow:first-of-type{border-top:0}.mrow .r{text-align:right;font-weight:600}.mrow small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.amt b.pl{font-size:16px}.amt b.pl.up{color:var(--up)}.amt b.pl.down{color:var(--red)}
+.vw{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .k-buy{--k:var(--up)}.k-sell{--k:var(--red)}.k-sellput,.k-sellcall{--k:var(--c-opt)}.k-buyopt{--k:var(--c-stock)}.k-close{--k:light-dark(#5a6b85,#9aabc4)}.k-roll{--k:#7d6fd0}
 .k-assigned{--k:light-dark(#b8661a,#f0a35c)}.k-expired{--k:var(--c-cash)}.k-div{--k:var(--c-ev)}.k-auto{--k:var(--c-cash)}.k-crypto{--k:var(--c-crypto)}
 .new{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
@@ -302,6 +319,7 @@ th.r,td.r{text-align:right}
     <button class="tbtn" type="button" id="themeBtn" aria-label="Switch to light mode" title="Light or dark mode"></button>
    </div>
   </div>
+  <div class="acct" id="acct" hidden></div>
   <div class="title">
    <div><p class="kick">Private · friends only</p><h1>Sharpe Money</h1><p>Every trade since the account started, plus what it holds now.</p></div>
   </div>
@@ -326,6 +344,7 @@ th.r,td.r{text-align:right}
     <div class="mix"><div class="bar" id="mixBar"></div><div class="legend" id="mixKey"></div></div>
    </div>
   </div>
+  <div class="hero" id="mHero" hidden></div>
  </div>
 </header>
 
@@ -349,6 +368,7 @@ th.r,td.r{text-align:right}
     <div class="card"><span class="sk" style="height:22px;width:50%"></span><span class="sk" style="height:18px;margin-top:16px"></span><span class="sk" style="height:18px;margin-top:10px;width:85%"></span><span class="sk" style="height:18px;margin-top:10px;width:70%"></span><span class="sk" style="height:18px;margin-top:10px;width:90%"></span></div>
    </div>
   </div>
+  <div id="mine" class="mine" hidden></div>
   <div id="content" hidden>
    <section class="card" id="perf">
     <div class="hd"><h2>Performance</h2>
@@ -396,15 +416,14 @@ th.r,td.r{text-align:right}
       <div class="tflt">
        <label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="tfQ" placeholder="Search ticker, trade or note" aria-label="Search trades" autocomplete="off"></label>
        <div class="chips" id="trFilt" role="group" aria-label="Trade type">
-        <button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="stocks" aria-pressed="false">Stocks</button><button type="button" data-k="options" aria-pressed="false">Options</button><button type="button" data-k="income" aria-pressed="false">Income</button><button type="button" data-k="sellput" aria-pressed="false">Sell puts</button><button type="button" data-k="sellcall" aria-pressed="false">Sell calls</button><button type="button" data-k="buyopt" aria-pressed="false">Buy options</button><button type="button" data-k="close" aria-pressed="false">Closes</button><button type="button" data-k="roll" aria-pressed="false">Rolls</button><button type="button" data-k="ended" aria-pressed="false">Expired &amp; assigned</button><button type="button" data-k="crypto" aria-pressed="false">Crypto</button>
+        <button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="stocks" aria-pressed="false">Stocks</button><button type="button" data-k="options" aria-pressed="false">Options</button><button type="button" data-k="income" aria-pressed="false">Income</button><button type="button" data-k="crypto" aria-pressed="false">Crypto</button>
        </div>
-       <div class="sels">
+       <div class="sels" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <select id="tfSym" aria-label="Ticker"></select>
         <select id="tfWhen" aria-label="Dates"></select>
-        <select id="tfState" aria-label="Open or closed"><option value="any">Open &amp; closed</option><option value="open">Still open</option><option value="closed">Closed</option></select>
-        <select id="tfRes" aria-label="Wins or losses"><option value="any">Wins &amp; losses</option><option value="win">Wins only</option><option value="loss">Losses only</option></select>
+        <select id="tfState" aria-label="Status"><option value="any">Any status</option><option value="open">Open</option><option value="closed">Closed</option><option value="win">Wins</option><option value="loss">Losses</option></select>
        </div>
-       <div class="tfoot"><span id="tfSum"></span><label class="tog"><input type="checkbox" id="trAuto" checked> Auto-buys &amp; dividends</label><button class="lnk" type="button" id="tfClear" hidden>Clear filters</button></div>
+       <div class="tfoot"><span id="tfSum"></span><button class="lnk" type="button" id="tfClear" hidden>Clear</button></div>
       </div>
       <div id="trList"></div>
       <button class="btn more" type="button" id="trMore" hidden>Show more</button>
@@ -732,7 +751,7 @@ th.r,td.r{text-align:right}
     var clipped = bi < 0; if (clipped) bi = 0;
     var win = all.slice(bi), last = { t: 'Now', v: sm.total || 0, d: TODAY };
     if (win.length && win[win.length - 1].d !== TODAY) win.push(last); else if (win.length) win[win.length - 1].v = sm.total || win[win.length - 1].v;
-    var fullBalance = win.length >= 2 && (r === '1W' || r === '1M' || !clipped || bs.hasMonths);
+    var fullBalance = win.length >= 2 && (!clipped || bs.hasMonths);
     var startD = win.length ? win[0].d : TODAY;
     var openedTxt = bs.opened ? monthLong(bs.opened) : si ? monthLong(si.start) : null;
     res.label = { '1W': 'Past week', '1M': 'Past month', 'YTD': 'This year', '1Y': 'Past 12 months', 'ALL': 'Since the account opened' + (openedTxt ? ' in ' + openedTxt : '') }[r];
@@ -762,6 +781,14 @@ th.r,td.r{text-align:right}
       var g = si.gain - b0; res.pts.push({ t: 'Now', v: g }); res.profitLine = true;
       var bsum = (sm.total || 0) - g; startD = base === prevM(si.start) ? si.start + '-01' : monEnd(base);
       res.m = { pl: g, simple: r === 'ALL' ? (si.moneyIn ? g / si.moneyIn * 100 : null) : (bsum > 1 ? g / bsum * 100 : null), twr: null, mwr: null, days: daysBetween(startD, TODAY), needs: true };
+    } else if ((r === '1W' || r === '1M') && A) {
+      // before a week or month of daily balances exists: profit from option trades closed in the range, day by day
+      var byD = {}; A.contracts.forEach(function (c) { var d = c.closeDay || (c.status === 'ended' ? c.exp : null); if (d && d > ws && d <= TODAY) byD[d] = (byD[d] || 0) + c.kept; });
+      var run2 = 0; res.pts = [{ t: shortDate(ws), v: 0 }];
+      for (var dd = addDays(ws, 1); dd <= TODAY; dd = addDays(dd, 1)) { if (byD[dd]) { run2 += byD[dd]; } if (byD[dd] || dd === TODAY) res.pts.push({ t: dd === TODAY ? 'Now' : shortDate(dd), v: run2 }); }
+      if (res.pts.length < 2) res.pts.push({ t: 'Now', v: 0 });
+      res.profitLine = true; res.optOnly = true; startD = ws;
+      res.m = { pl: run2, simple: (sm.total || 0) - run2 > 1 ? run2 / ((sm.total || 0) - run2) * 100 : null, twr: null, mwr: null, days: daysBetween(ws, TODAY), needs: true };
     } else {
       res.none = true; res.since = all.length ? all[0].d : null; return res;
     }
@@ -807,7 +834,7 @@ th.r,td.r{text-align:right}
     if (s.none) { box.innerHTML = ''; return; }
     var m = s.m, cell = function (term, lab, v, isPct, sub) {
       var txt = v == null ? '—' : isPct ? pct(v) : sgn(v, 0);
-      return '<div><span>' + gl(term, lab) + '</span><b class="' + (v == null ? '' : cls(v)) + '">' + esc(txt) + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>';
+      return '<div><span>' + gl(term, lab) + '</span><b class="' + (v == null ? '' : cls(v)) + '">' + esc(txt) + '</b></div>';
     };
     var need = m.needs ? 'needs statements' : '';
     box.innerHTML = cell('Profit and loss', 'P&L', m.pl, false) +
@@ -826,7 +853,7 @@ th.r,td.r{text-align:right}
     }
     el.className = 'chg ' + cls(s.g);
     el.innerHTML = '<span>' + esc(sgn(s.g)) + '</span><span>(' + esc(pct(s.pct)) + ')</span>';
-    $('rNote').textContent = s.label + (s.profitLine ? '. The line shows profit until the month-end balances from your statements are loaded.' : '. Deposits and withdrawals don’t count as gains.');
+    $('rNote').textContent = s.label;
   }
   $('rng').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-r]'); if (!b) return;
@@ -1283,6 +1310,8 @@ th.r,td.r{text-align:right}
     }
     if (tf.sym && r.sym !== tf.sym) return false;
     if (tf.when !== 'all') { var s = whenStart(tf.when); if (r.day < s) return false; if (/^\d{4}$/.test(tf.when) && r.day.slice(0, 4) !== tf.when) return false; }
+    if (tf.state === 'win' && !(r.result > 0)) return false;
+    if (tf.state === 'loss' && !(r.result < 0)) return false;
     if (tf.state === 'open' && r.open !== true) return false;
     if (tf.state === 'closed' && r.open !== false) return false;
     if (tf.res === 'win' && !(r.result > 0)) return false;
@@ -1299,10 +1328,10 @@ th.r,td.r{text-align:right}
       var ls = (t.legs || []), o = ls.filter(function (l) { return l.effect === 'open'; })[0], c = ls.filter(function (l) { return l.effect === 'close'; })[0];
       return { what: c && o ? '$' + strikeTxt(c.strike) + ' → $' + strikeTxt(o.strike) + ' ' + o.type + ' · ' + shortDate(o.exp) : t.title, sub: (t.qty || 1) + ' contract' + ((t.qty || 1) === 1 ? '' : 's') };
     }
-    if (L) return { what: '$' + strikeTxt(L.strike) + ' ' + L.type + ' · ' + shortDate(L.exp), sub: (r.synth ? (r.k === 'assigned' ? 'Shares bought at the strike' : 'Ran to expiry. The data doesn’t say if it was assigned') : (L.q + ' contract' + (L.q === 1 ? '' : 's') + (r.k === 'close' ? (L.side === 'buy' ? ' · bought back' : ' · sold back') : ''))) };
-    if (t.kind === 'crypto') return { what: (t.side === 'buy' ? 'Bought ' : 'Sold ') + usd(t.amount) + ' of ' + t.sym, sub: t.price ? '@ ' + usd(t.price) : 'Crypto' };
+    if (L) return { what: '$' + strikeTxt(L.strike) + ' ' + L.type + ' · ' + shortDate(L.exp), sub: (r.synth ? (r.k === 'assigned' ? 'Shares bought at the strike' : '') : (L.q > 1 ? L.q + ' contracts' : '')) };
+    if (t.kind === 'crypto') return { what: (t.side === 'buy' ? 'Bought ' : 'Sold ') + usd(t.amount) + ' of ' + t.sym, sub: '' };
     var q = +t.qty || 0, qt = q === Math.floor(q) ? String(q) : q.toFixed(4).replace(/0+$/, ''), px = t.price || (q ? t.amount / q : null);
-    return { what: qt + ' share' + (q === 1 ? '' : 's') + (px ? ' @ ' + usd(px) : ''), sub: usd(t.amount) + (r.k === 'div' ? ' dividend reinvested' : r.k === 'auto' ? ' recurring buy' : '') };
+    return { what: qt + ' share' + (q === 1 ? '' : 's') + (px ? ' @ ' + usd(px) : ''), sub: r.k === 'div' ? 'Dividend reinvested' : r.k === 'auto' ? 'Recurring buy' : '' };
   }
   function renderTrades() {
     heldCache = null;
@@ -1310,7 +1339,7 @@ th.r,td.r{text-align:right}
     var fresh = rows.filter(function (r) { return !r.synth && seenBefore && r.at > seenBefore; }).length;
     $('newN').hidden = !fresh; $('newN').textContent = fresh;
     var real = rows.filter(function (r) { return !r.synth; }), first = real.reduce(function (m, r) { return r.day && (!m || r.day < m) ? r.day : m; }, '');
-    $('trCount').textContent = real.length ? real.length + ' trades' + (first ? ' since ' + sinceTxt(first.slice(0, 7)) : '') + (fresh ? ' · ' + fresh + ' new since your last visit' : '') : '';
+    $('trCount').textContent = fresh ? fresh + ' new since your last visit' : '';
     // ticker and year lists for the filters
     var syms = {}, years = {}; rows.forEach(function (r) { if (r.sym) syms[r.sym] = (syms[r.sym] || 0) + 1; if (r.day) years[r.day.slice(0, 4)] = 1; });
     var sSel = $('tfSym'), cur = tf.sym;
@@ -1319,10 +1348,10 @@ th.r,td.r{text-align:right}
     wSel.innerHTML = [['all', 'All time'], ['1W', 'Past week'], ['1M', 'Past month'], ['3M', 'Past 3 months'], ['YTD', 'This year']].concat(ys.filter(function (y) { return y !== TODAY.slice(0, 4); }).map(function (y) { return [y, y]; }))
       .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === wc ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
     var items = rows.filter(function (r) { return (showAuto || !(r.k === 'auto' || r.k === 'div')) && passes(r); });
-    var active = tf.q || tf.type !== 'all' || tf.sym || tf.when !== 'all' || tf.state !== 'any' || tf.res !== 'any';
+    var active = tf.q || tf.type !== 'all' || tf.sym || tf.when !== 'all' || tf.state !== 'any';
     $('tfClear').hidden = !active;
-    var net = items.reduce(function (a, r) { return a + (r.cash || 0); }, 0), won = items.filter(function (r) { return r.result > 0; }).length, lost = items.filter(function (r) { return r.result < 0; }).length;
-    $('tfSum').innerHTML = items.length ? '<b>' + items.length + '</b> shown · net cash <b class="' + cls(net) + '">' + esc(sgn(net, 0)) + '</b>' + (won + lost ? ' · ' + won + ' won, ' + lost + ' lost' : '') : '';
+    var done = items.filter(function (r) { return r.result != null && (r.k === 'close' || r.synth); }), plSum = done.reduce(function (a, r) { return a + r.result; }, 0), won = done.filter(function (r) { return r.result > 0; }).length;
+    $('tfSum').innerHTML = items.length ? '<b>' + items.length + '</b> ' + (items.length === 1 ? 'trade' : 'trades') + (active ? ' match' + (items.length === 1 ? 'es' : '') : '') + (done.length ? ' · <b class="' + cls(plSum) + '">' + esc(sgn(plSum, 0)) + '</b> closed P&L · ' + Math.round(won / done.length * 100) + '% wins' : '') : '';
     if (!items.length) { $('trList').innerHTML = '<p class="empty">' + (rows.length ? 'Nothing matches these filters.' : 'No trades yet.') + '</p>'; $('trMore').hidden = true; return; }
     var out = [], last = '', recent = addDays(TODAY, -14);
     items.slice(0, shown).forEach(function (r) {
@@ -1332,20 +1361,23 @@ th.r,td.r{text-align:right}
       }
       var t = r.t, ty = TYPES[r.k], mn = rowMain(r), n = notes[r.id];
       var isNew = !r.synth && seenBefore && r.at > seenBefore;
-      var amt = r.synth ? '' : '<b class="' + (r.cash > 0 ? 'up' : '') + '">' + esc((r.cash > 0 ? '+' : r.cash < 0 ? '−' : '') + usd(Math.abs(r.cash)).replace('−', '')) + '</b><small>' + esc(r.cash > 0 ? (t.kind === 'option' ? 'collected' : 'received') : (t.kind === 'option' ? 'paid' : 'spent')) + '</small>';
-      var res = r.result != null && (r.k === 'close' || r.synth) ? '<span class="res ' + (r.result >= 0 ? 'w' : 'l') + '">' + (r.result >= 0 ? 'Won ' : 'Lost ') + esc(sgn(r.result, 0).replace(/^[+−]/, '')) + '</span>' : '';
+      var cashTxt = r.synth ? '' : (r.cash > 0 ? '+' : r.cash < 0 ? '−' : '') + usd(Math.abs(r.cash)).replace('−', '') + ' ' + (r.cash > 0 ? (t.kind === 'option' ? 'collected' : 'received') : (t.kind === 'option' ? 'paid' : 'spent'));
+      var closed = r.result != null && (r.k === 'close' || r.synth), amt, res = '';
+      if (closed) amt = '<b class="pl ' + cls(r.result) + '">' + esc(sgn(r.result)) + '</b><small>' + esc(r.result >= 0 ? 'profit' : 'loss') + (cashTxt ? ' · ' + cashTxt : '') + '</small>';
+      else amt = r.synth ? '' : '<b class="' + (r.cash > 0 ? 'up' : '') + '">' + esc(cashTxt.replace(/ \S+$/, '')) + '</b><small>' + esc(cashTxt.replace(/^\S+ /, '')) + '</small>';
       var openTag = r.open === true && r.L ? '<span class="otag">Open</span>' : '';
       out.push('<div class="tr k-' + r.k + '" data-id="' + esc(r.id) + '">' +
         '<span class="tic" aria-hidden="true">' + esc(ty[1]) + '</span>' +
         '<div class="tb"><div class="tt"><span class="tk">' + esc(ty[0]) + '</span><b class="sym">' + esc(r.sym) + '</b>' + (isNew ? '<span class="new">NEW</span>' : '') + openTag + '</div>' +
         '<div class="tw">' + esc(mn.what) + '</div>' +
-        '<div class="tm">' + esc(mn.sub) + (r.synth ? '' : ' · ' + esc(timeTxt(t.at))) + '</div></div>' +
+        (mn.sub ? '<div class="tm">' + esc(mn.sub) + '</div>' : '') + '</div>' +
         '<div class="amt">' + amt + res + '</div>' +
         (n ? '<div class="note"><b>Why:</b> ' + esc(n.text) + '</div>' : '') +
         '</div>');
     });
     $('trList').innerHTML = out.join('');
     $('trMore').hidden = items.length <= shown;
+    paintViews(); clearTimeout(window.__seenT); window.__seenT = setTimeout(markSeen, 1200);
   }
   $('trMore').addEventListener('click', function () { shown += PAGE_N; renderTrades(); });
   $('trFilt').addEventListener('click', function (e) {
@@ -1358,14 +1390,12 @@ th.r,td.r{text-align:right}
   $('tfSym').addEventListener('change', function () { tf.sym = this.value; shown = PAGE_N; renderTrades(); });
   $('tfWhen').addEventListener('change', function () { tf.when = this.value; shown = PAGE_N; renderTrades(); });
   $('tfState').addEventListener('change', function () { tf.state = this.value; shown = PAGE_N; renderTrades(); });
-  $('tfRes').addEventListener('change', function () { tf.res = this.value; shown = PAGE_N; renderTrades(); });
   $('tfClear').addEventListener('click', function () {
     tf = { q: '', type: 'all', sym: '', when: 'all', state: 'any', res: 'any' }; shown = PAGE_N;
-    $('tfQ').value = ''; $('tfState').value = 'any'; $('tfRes').value = 'any';
+    $('tfQ').value = ''; $('tfState').value = 'any';
     Array.prototype.forEach.call($('trFilt').querySelectorAll('button[data-k]'), function (x) { x.setAttribute('aria-pressed', String(x.dataset.k === 'all')); });
     renderTrades();
   });
-  $('trAuto').addEventListener('change', function () { showAuto = this.checked; shown = PAGE_N; renderTrades(); });
   /* ---------- section bar highlight ---------- */
   var links = Array.prototype.slice.call(document.querySelectorAll('.jump a'));
   function spy() {
@@ -1379,19 +1409,340 @@ th.r,td.r{text-align:right}
   var rz, lastW = window.innerWidth; window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(redrawCharts, 150); });
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { paintTheme(); redrawCharts(); }); } catch (e) {} }
 
+  /* ---------- accounts: the owner's synced account, your own uploads, and friends who share theirs ---------- */
+  var ACCT = { view: null, roster: null, mine: null, pages: {}, hasMain: false, loaded: false };
+  var nameOf = function (id) { var m = ACCT.roster && ACCT.roster.find(function (x) { return x.id === id; }); return m ? m.name : 'Member'; };
+  async function loadAccounts() {
+    try {
+      var ro = await FM.rpc('fm_roster', {}); ACCT.roster = (ro && ro.members) || [];
+      var me = await FM.rpc('fm_my_page', { p_token: S.token, p_member: S.member });
+      if (me && me.error === 'session') { FM.logout(); return; }
+      if (me && !me.error) { ACCT.mine = me; ACCT.pages[S.member] = me; }
+    } catch (e) { if (window.console) console.error(e); }
+    ACCT.loaded = true;
+  }
+  function acctList() {
+    var out = [];
+    if (ACCT.hasMain) out.push({ id: 'main', label: 'Sharpe Money', sub: 'synced daily' });
+    out.push({ id: S.member, label: ACCT.hasMain ? 'My uploads' : 'My account', sub: S.name });
+    ((ACCT.mine && ACCT.mine.canSee) || []).forEach(function (id) { if (id !== S.member) out.push({ id: id, label: nameOf(id), sub: 'shared with you' }); });
+    return out;
+  }
+  var isWeekend = function () { var d = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }); return d === 'Sat' || d === 'Sun'; };
+  function uploadAge() { var lu = ACCT.mine && ACCT.mine.lastUpload; return lu ? Math.floor((Date.now() - Date.parse(lu)) / 864e5) : null; }
+  function renderAcctBar() {
+    var bar = $('acct'); if (!bar) return;
+    var list = acctList(), age = uploadAge();
+    var remind = isWeekend() && (age == null || age > 7);
+    bar.hidden = false;
+    bar.innerHTML = (list.length > 1 ? '<div class="asw" role="tablist" aria-label="Account">' + list.map(function (a) {
+      return '<button type="button" role="tab" data-acct="' + esc(a.id) + '" aria-selected="' + (ACCT.view === a.id) + '"><span class="av">' + esc((a.label || '?').charAt(0)) + '</span><span><b>' + esc(a.label) + '</b><i>' + esc(a.sub) + '</i></span></button>';
+    }).join('') + '</div>' : '') +
+      (remind ? '<div class="remind"><span>' + esc(age == null ? 'Weekend check-in: upload your Robinhood activity file to start your page.' : 'Weekend check-in: your last upload was ' + age + ' days ago.') + '</span><button class="btn pri" type="button" data-goup>Upload now</button></div>' : '');
+  }
+  function setView(v) {
+    ACCT.view = v;
+    var main = v === 'main';
+    $('board').hidden = !main; $('jump').hidden = !main; $('content').hidden = !main;
+    $('mHero').hidden = main; $('mine').hidden = main;
+    $('state').hidden = true; $('foot').hidden = !main;
+    var h1 = document.querySelector('.title h1'), sub = document.querySelector('.title p:not(.kick)'), kick = document.querySelector('.title .kick');
+    if (main) { h1.textContent = 'Sharpe Money'; sub.textContent = 'Every trade since the account started, plus what it holds now.'; kick.textContent = 'Private · friends only'; }
+    else if (v === S.member) { h1.textContent = ACCT.hasMain ? 'My uploads' : 'My account'; sub.textContent = 'Built from the Robinhood activity files you upload. Private unless you share it.'; kick.textContent = 'Your page'; }
+    else { h1.textContent = nameOf(v) + '’s account'; sub.textContent = 'Shared with you by ' + nameOf(v) + ', from their Robinhood uploads.'; kick.textContent = 'Shared with you'; }
+    renderAcctBar();
+    if (!main) renderMine();
+  }
+  document.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-acct]');
+    if (b) {
+      var id = b.dataset.acct;
+      if (id !== 'main' && (!ACCT.pages[id] || ACCT.pages[id].error)) {
+        b.disabled = true;
+        try { var r = await FM.rpc('fm_my_page', { p_token: S.token, p_member: id }); if (r && !r.error) { ACCT.pages[id] = r; if (id === S.member) ACCT.mine = r; } else ACCT.pages[id] = { error: (r && r.error) || 'failed' }; } catch (er) { ACCT.pages[id] = { error: 'failed' }; }
+        b.disabled = false;
+      }
+      setView(id); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (er) {} return;
+    }
+    if (e.target.closest && e.target.closest('[data-goup]')) { setView(S.member); var u = $('upCard'); if (u) u.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+
+  /* ---------- reading a Robinhood activity CSV ---------- */
+  function parseCSV(text) {
+    var rows = [], row = [], f = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  var numOf = function (s) { s = String(s || '').trim(); if (!s) return 0; var neg = /^\(.*\)$/.test(s) || /^-/.test(s); var n = parseFloat(s.replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : (neg ? -n : n); };
+  function rhRows(text) {
+    var all = parseCSV(text.replace(/^\uFEFF/, '')), head = null, out = [];
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i];
+      if (!head) { if (r.some(function (x) { return /activity date/i.test(x); })) head = r.map(function (x) { return x.trim().toLowerCase(); }); continue; }
+      var g = function (k) { var j = head.indexOf(k); return j < 0 ? '' : (r[j] || '').trim(); };
+      var dm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(g('activity date')); if (!dm) continue;
+      var desc = g('description').split(/\r?\n/)[0].slice(0, 140);
+      out.push({ d: dm[3] + '-' + (dm[1].length < 2 ? '0' : '') + dm[1] + '-' + (dm[2].length < 2 ? '0' : '') + dm[2], sym: g('instrument').toUpperCase().slice(0, 16), desc: desc, code: g('trans code').toUpperCase().slice(0, 12),
+        qty: numOf(g('quantity')), price: numOf(g('price')), amt: numOf(g('amount')) });
+    }
+    return { head: !!head, rows: out };
+  }
+  async function hashRow(s) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('').slice(0, 40);
+  }
+  async function uploadFile(file) {
+    var msg = $('upMsg'), btn = $('upPick');
+    var show = function (t, bad) { msg.textContent = t; msg.className = 'upmsg' + (bad ? ' bad' : ''); };
+    if (!/\.csv$/i.test(file.name) && file.type !== 'text/csv') { show('That isn’t a CSV file. Pick the activity report you downloaded from Robinhood.', true); return; }
+    if (file.size > 8 * 1024 * 1024) { show('That file is too big. Try a shorter date range.', true); return; }
+    btn.disabled = true; show('Reading the file…');
+    try {
+      var p = rhRows(await file.text());
+      if (!p.head || !p.rows.length) { show('This doesn’t look like a Robinhood activity report. It needs columns like Activity Date and Trans Code.', true); return; }
+      var seen = {}, rows = [];
+      for (var i = 0; i < p.rows.length; i++) {
+        var r = p.rows[i], base = [r.d, r.sym, r.code, r.qty, r.price, r.amt, r.desc].join('|'), n = seen[base] = (seen[base] || 0) + 1;
+        rows.push({ k: await hashRow(base + '|' + n), d: r });
+      }
+      var added = 0;
+      for (var j = 0; j < rows.length; j += 1000) {
+        show('Saving ' + Math.min(rows.length, j + 1000) + ' of ' + rows.length + '…');
+        var res = await FM.rpc('fm_my_upload', { p_token: S.token, p_rows: rows.slice(j, j + 1000) });
+        if (!res || res.error) throw new Error((res && res.error) || 'failed');
+        added += res.new || 0;
+      }
+      var me = await FM.rpc('fm_my_page', { p_token: S.token, p_member: S.member });
+      if (me && !me.error) { ACCT.mine = me; ACCT.pages[S.member] = me; }
+      renderAcctBar(); renderMine();
+      show(added ? 'Added ' + added + ' new rows. ' + (rows.length - added) + ' were already saved.' : 'Everything in this file was already saved.');
+    } catch (e) { if (window.console) console.error(e); show('The upload didn’t go through. Check your connection and try again.', true); }
+    finally { btn.disabled = false; $('upFile').value = ''; }
+  }
+
+  /* ---------- turning uploaded rows into an account ---------- */
+  var OPT_RE = /^(\S+)\s+(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(Call|Put)\s+\$([\d,.]+)/i;
+  var TRANSFER = { ACH: 1, RTP: 1, ICT: 1, XENT: 1, DCF: 1 };
+  function rhKind(r) {
+    var c = r.code;
+    if (TRANSFER[c]) return 'transfer';
+    if (c === 'BUY') return 'buy'; if (c === 'SELL') return 'sell';
+    if (c === 'STO') return /\bput\b/i.test(r.desc) ? 'sellput' : 'sellcall';
+    if (c === 'BTO') return 'buyopt';
+    if (c === 'BTC' || c === 'STC') return 'close';
+    if (c === 'OEXP') return 'expired';
+    if (c === 'OASGN' || c === 'OEXCS') return 'assigned';
+    if (/DIV$/.test(c)) return 'div';
+    if (c === 'INT') return 'int';
+    return 'other';
+  }
+  function buildAccount(page) {
+    var rows = ((page && page.trades) || []).slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    var cash = 0, dep = 0, cost = {}, qty = {}, opt = {}, realized = 0, divs = 0, byDay = {}, trades = [], months = {};
+    rows.forEach(function (r, i) {
+      var k = rhKind(r), amt = Number(r.amt) || 0, q = Math.abs(Number(r.qty) || 0);
+      cash += amt;
+      var real = null;
+      if (k === 'transfer') dep += amt;
+      else if (k === 'buy') { cost[r.sym] = (cost[r.sym] || 0) + Math.abs(amt); qty[r.sym] = (qty[r.sym] || 0) + q; }
+      else if (k === 'sell') { var hq = qty[r.sym] || 0, avg = hq ? (cost[r.sym] || 0) / hq : 0, take = Math.min(q, hq); real = amt - avg * take; cost[r.sym] = Math.max(0, (cost[r.sym] || 0) - avg * take); qty[r.sym] = Math.max(0, hq - take); }
+      else if (k === 'div' || k === 'int') { divs += amt; real = amt; }
+      else if (k === 'other') { if (amt) real = amt; }
+      var om = OPT_RE.exec(r.desc || '');
+      if (om && (k === 'sellput' || k === 'sellcall' || k === 'buyopt' || k === 'close' || k === 'expired' || k === 'assigned')) {
+        var key = om[1] + '|' + om[4] + '-' + ('0' + om[2]).slice(-2) + '-' + ('0' + om[3]).slice(-2) + '|' + om[5] + '|' + om[6], o = opt[key] = opt[key] || { net: 0, n: 0, cash: 0 };
+        var dir = (r.code === 'STO' || r.code === 'STC') ? -1 : (r.code === 'BTO' || r.code === 'BTC') ? 1 : 0;
+        o.cash += amt;
+        if (dir) o.n += dir * q; else o.n = 0;
+        if (Math.abs(o.n) < 1e-9 && (r.code === 'BTC' || r.code === 'STC' || !dir)) { real = o.cash; o.cash = 0; o.done = true; }
+      }
+      if (real != null && k !== 'div' && k !== 'int') realized += real;
+      var cb = Object.keys(cost).reduce(function (a, s) { return a + cost[s]; }, 0);
+      var openOpt = Object.keys(opt).reduce(function (a, s) { return a - (opt[s].n ? opt[s].cash : 0); }, 0);
+      byDay[r.d] = { d: r.d, v: cash + cb + openOpt, flow: (byDay[r.d] ? byDay[r.d].flow : 0) + (k === 'transfer' ? amt : 0) };
+      if (real != null) months[r.d.slice(0, 7)] = (months[r.d.slice(0, 7)] || 0) + real;
+      if (k !== 'transfer') trades.push({ id: 'u' + i, r: r, k: k, real: real, opt: om });
+    });
+    var days = Object.keys(byDay).sort().map(function (d) { return byDay[d]; });
+    var holds = Object.keys(qty).filter(function (s) { return qty[s] > 1e-6; }).map(function (s) { return { sym: s, qty: qty[s], cost: cost[s] }; }).sort(function (a, b) { return b.cost - a.cost; });
+    var openOpts = Object.keys(opt).filter(function (k) { return Math.abs(opt[k].n) > 1e-9; }).map(function (k) { var p = k.split('|'); return { sym: p[0], exp: p[1], type: p[2].toLowerCase(), strike: numOf(p[3]), n: opt[k].n, cash: opt[k].cash }; });
+    var bal = days.length ? days[days.length - 1].v : 0;
+    return { rows: rows.length, days: days, holds: holds, openOpts: openOpts, cash: cash, dep: dep, realized: realized, divs: divs, bal: bal, pl: bal - dep, trades: trades.reverse(), months: months,
+      first: rows.length ? rows[0].d : null, last: rows.length ? rows[rows.length - 1].d : null };
+  }
+  function mineRange(acc, r) {
+    var days = acc.days, last = days.length ? days[days.length - 1] : null;
+    if (!last) return { none: true };
+    var ws = r === '1D' ? addDays(TODAY, -1) : windowStart(r), bi = -1;
+    for (var i = days.length - 1; i >= 0; i--) if (days[i].d <= ws) { bi = i; break; }
+    var clipped = bi < 0; if (clipped) bi = 0;
+    var win = days.slice(bi);
+    if (win[win.length - 1].d !== TODAY) win = win.concat([{ d: TODAY, v: last.v, flow: 0 }]);
+    var v0 = clipped ? 0 : win[0].v, flows = 0, inFlow = 0, twr = 1, okT = true, startD = win[0].d, mw = [{ t: 0, a: v0 }];
+    var pts = [{ t: clipped ? 'Start' : shortDate(win[0].d), v: v0 }];
+    for (var k = clipped ? 0 : 1; k < win.length; k++) {
+      var p = win[k], prevV = k ? win[k - 1].v : 0, fl = p.flow || 0;
+      if (clipped && k === 0) prevV = 0;
+      flows += fl; if (fl > 0) inFlow += fl;
+      var den = prevV + Math.max(fl, 0); if (den > 1) twr *= (p.v - fl) / Math.max(prevV, 1e-9) > 0 && prevV > 1 ? (p.v - fl) / prevV : 1; 
+      if (fl) mw.push({ t: daysBetween(startD, p.d) / 365, a: fl });
+      pts.push({ t: shortDate(p.d), v: p.v });
+    }
+    var v1 = win[win.length - 1].v, pl = v1 - v0 - flows, dd = Math.max(1, daysBetween(startD, TODAY));
+    mw.push({ t: dd / 365, a: -v1 }); var ir = irr(mw);
+    var simple = (v0 + inFlow) > 1 ? pl / (v0 + inFlow) * 100 : null, tw = okT ? (twr - 1) * 100 : null;
+    var basis = tw != null ? tw : simple, s0 = spyOn(startD), s1 = spyOn(TODAY);
+    var lab = { '1D': 'Today', '1W': 'Past week', '1M': 'Past month', 'YTD': 'This year', '1Y': 'Past 12 months', 'ALL': 'Since the first upload row, ' + shortDate(acc.first) }[r];
+    if (clipped && r !== 'ALL') lab = 'Since ' + shortDate(acc.first) + ', the first row uploaded';
+    return { g: pl, pct: basis, label: lab, pts: pts, m: { pl: pl, twr: tw, mwr: ir == null ? null : (Math.pow(1 + ir, dd / 365) - 1) * 100, simple: simple, days: dd, ann: basis != null && dd >= 365 ? (Math.pow(1 + basis / 100, 365 / dd) - 1) * 100 : null }, spy: s0 && s1 ? (s1 / s0 - 1) * 100 : null };
+  }
+  var mRange = 'ALL', mf = { q: '', type: 'all', sym: '' }, mShown = 40;
+  function renderMine() {
+    var v = ACCT.view, own = v === S.member, page = ACCT.pages[v], box = $('mine'), hero = $('mHero');
+    if (!page || page.error) {
+      hero.innerHTML = '';
+      box.innerHTML = '<section class="card"><p class="empty">' + esc(page && page.error === 'private' ? nameOf(v) + ' hasn’t shared their page with you.' : 'This page couldn’t load. Check your connection and try again.') + '</p></section>';
+      return;
+    }
+    var acc = buildAccount(page);
+    var upCard = own ? '<section class="card" id="upCard"><div class="hd"><h2>Upload your Robinhood activity</h2><span class="sm mut">' + esc(page.lastUpload ? 'Last upload ' + shortDate(etISO(new Date(page.lastUpload))) : 'Nothing uploaded yet') + '</span></div>' +
+      '<ol class="steps"><li>On a computer, open robinhood.com and go to Account, then Reports and statements.</li><li>Under Reports, create an account activity report covering every month since you opened the account, then download the CSV.</li><li>Upload it here once a week, on the weekend. Rows you already uploaded are skipped, so overlapping dates are fine.</li></ol>' +
+      '<p class="cnote">Robinhood’s CSV leaves out crypto and futures, so those won’t show here.</p>' +
+      '<div class="uprow"><input type="file" id="upFile" accept=".csv,text/csv" hidden><button class="btn pri" type="button" id="upPick">Choose CSV file</button><span class="upmsg" id="upMsg" role="status"></span></div></section>' : '';
+    if (!acc.rows) {
+      hero.innerHTML = '<div class="panel"><div class="lab">' + esc(own ? 'Your account' : nameOf(v)) + '</div><p class="hnone" style="padding:18px 0;text-align:left">' + esc(own ? 'Upload your Robinhood activity file to see your balance, returns and trades here.' : 'Nothing uploaded yet.') + '</p></div>';
+      box.innerHTML = upCard + (own ? shareCard(page) : '');
+      wireMine(acc); return;
+    }
+    hero.innerHTML = '<div class="panel"><div class="lab">Balance, open positions at cost</div><div class="big" id="mBal">' + esc(usd(acc.bal)) + '</div><div><span class="chg" id="mChg"></span></div><div class="hchart" id="mChart"></div>' +
+      '<div class="rng" id="mRng" role="group" aria-label="Return over">' + ['1D', '1W', '1M', 'YTD', '1Y', 'ALL'].map(function (r) { return '<button type="button" data-r="' + r + '" aria-pressed="' + (r === mRange) + '">' + (r === 'ALL' ? 'All' : r) + '</button>'; }).join('') + '</div>' +
+      '<div class="rets" id="mRets"></div><div class="rnote" id="mNote"></div></div>' +
+      '<div class="stats"><div class="st"><div class="lab">Money put in</div><div class="v">' + esc(usd(acc.dep, 0)) + '</div><div class="s">deposits minus withdrawals</div></div>' +
+      '<div class="st"><div class="lab">Profit taken</div><div class="v ' + cls(acc.realized) + '">' + esc(sgn(acc.realized, 0)) + '</div><div class="s">sold and closed trades</div></div>' +
+      '<div class="st"><div class="lab">Dividends &amp; interest</div><div class="v ' + cls(acc.divs) + '">' + esc(sgn(acc.divs, 0)) + '</div><div class="s">paid into the account</div></div>' +
+      '<div class="st"><div class="lab">Cash</div><div class="v">' + esc(usd(acc.cash, 0)) + '</div><div class="s">as of ' + esc(shortDate(acc.last)) + '</div></div></div>';
+    var holds = acc.holds.length || acc.openOpts.length ? '<section class="card"><div class="hd"><h2>Holdings</h2><span class="sm mut">from the uploads, at what was paid</span></div>' +
+      acc.holds.map(function (h) { return '<div class="mrow"><b>' + esc(h.sym) + '</b><span>' + esc((+h.qty.toFixed(4)) + ' sh') + '</span><span class="r">' + esc(usd(h.cost, 0)) + '<small>avg ' + esc(usd(h.cost / h.qty)) + '</small></span></div>'; }).join('') +
+      acc.openOpts.map(function (o) { return '<div class="mrow"><b>' + esc(o.sym) + '</b><span>' + esc((o.n < 0 ? 'Sold ' : 'Bought ') + Math.abs(o.n) + ' × $' + strikeTxt(o.strike) + ' ' + o.type + ' · ' + shortDate(o.exp)) + '</span><span class="r ' + cls(o.cash) + '">' + esc(sgn(o.cash, 0)) + '<small>' + (o.cash > 0 ? 'collected' : 'paid') + '</small></span></div>'; }).join('') + '</section>' : '';
+    box.innerHTML = holds + '<section class="card" id="mTrades"><div class="hd"><h2>Trades</h2><span class="sm mut">' + esc(acc.trades.length + ' rows since ' + shortDate(acc.first)) + '</span></div>' +
+      '<div class="tflt"><label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="mQ" placeholder="Search ticker or trade" aria-label="Search trades" autocomplete="off" value="' + esc(mf.q) + '"></label>' +
+      '<div class="sels" style="grid-template-columns:1fr 1fr"><select id="mType" aria-label="Trade type">' + [['all', 'All types'], ['buy', 'Buys'], ['sell', 'Sells'], ['sellput', 'Sell puts'], ['sellcall', 'Sell calls'], ['buyopt', 'Buy options'], ['close', 'Closes'], ['assigned', 'Assigned'], ['expired', 'Expired'], ['div', 'Dividends'], ['other', 'Other']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === mf.type ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      '<select id="mSym" aria-label="Ticker"><option value="">All tickers</option>' + Object.keys(acc.trades.reduce(function (m, t) { if (t.r.sym) m[t.r.sym] = 1; return m; }, {})).sort().map(function (s) { return '<option' + (s === mf.sym ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div id="mList"></div><button class="btn more" type="button" id="mMore" hidden>Show more</button></section>' + upCard + (own ? shareCard(page) : '');
+    wireMine(acc); drawMineRange(acc); renderMineTrades(acc);
+  }
+  function drawMineRange(acc) {
+    var s = mineRange(acc, mRange), el = $('mChg'); if (!el) return;
+    var keep = { box: $('hChart') }; // drawHero draws into #hChart: point it at this chart for a moment
+    var mc = $('mChart'); mc.id = 'hChart'; if (keep.box) keep.box.id = 'hChartMain';
+    drawHero(s.none ? { none: true } : s);
+    mc.id = 'mChart'; if (keep.box) keep.box.id = 'hChart';
+    var rb = $('rets'); if (rb) rb.id = 'retsMain'; $('mRets').id = 'rets'; renderReturns(s.none ? { none: true } : s); $('rets').id = 'mRets'; if (rb) rb.id = 'rets';
+    if (s.none) { el.textContent = ''; return; }
+    el.className = 'chg ' + cls(s.g); el.innerHTML = '<span>' + esc(sgn(s.g)) + '</span><span>(' + esc(pct(s.pct)) + ')</span>';
+    $('mNote').textContent = s.label;
+  }
+  function renderMineTrades(acc) {
+    var items = acc.trades.filter(function (t) {
+      if (mf.type !== 'all' && t.k !== mf.type && !(mf.type === 'div' && t.k === 'int')) return false;
+      if (mf.sym && t.r.sym !== mf.sym) return false;
+      if (mf.q && ((t.r.desc || '') + ' ' + t.r.sym + ' ' + t.r.code).toLowerCase().indexOf(mf.q.toLowerCase()) < 0) return false;
+      return true;
+    });
+    var out = [], last = '';
+    items.slice(0, mShown).forEach(function (t) {
+      var r = t.r, ty = TYPES[t.k] || (t.k === 'int' ? ['Interest', 'I'] : ['Other', '·']);
+      if (r.d !== last) { out.push('<div class="day"><span>' + esc(dayName(r.d)) + '</span></div>'); last = r.d; }
+      var kk = TYPES[t.k] ? t.k : (t.k === 'int' ? 'div' : 'expired');
+      out.push('<div class="tr k-' + kk + '"><span class="tic" aria-hidden="true">' + esc(ty[1]) + '</span><div class="tb"><div class="tt"><span class="tk">' + esc(ty[0]) + '</span><b class="sym">' + esc(r.sym || '') + '</b></div>' +
+        '<div class="tw">' + esc(r.desc || r.code) + '</div><div class="tm">' + esc((r.qty ? (+Math.abs(r.qty).toFixed(4)) + (t.opt ? ' contract' + (Math.abs(r.qty) === 1 ? '' : 's') : '') : '') + (r.price ? ' @ ' + usd(r.price) : '')) + '</div></div>' +
+        '<div class="amt">' + (t.real != null && t.k !== 'div' && t.k !== 'int' && t.k !== 'other'
+          ? '<b class="pl ' + cls(t.real) + '">' + esc(sgn(t.real)) + '</b><small>' + (t.real >= 0 ? 'profit' : 'loss') + (r.amt ? ' · ' + esc((r.amt > 0 ? '+' : '−') + usd(Math.abs(r.amt))) : '') + '</small>'
+          : (r.amt ? '<b class="' + (r.amt > 0 ? 'up' : '') + '">' + esc((r.amt > 0 ? '+' : '−') + usd(Math.abs(r.amt))) + '</b>' : '')) + '</div></div>');
+    });
+    $('mList').innerHTML = out.join('') || '<p class="empty">Nothing matches these filters.</p>';
+    $('mMore').hidden = items.length <= mShown;
+  }
+  function shareCard(page) {
+    var viewers = page.viewers || [], others = (ACCT.roster || []).filter(function (m) { return m.id !== S.member; });
+    return '<section class="card" id="shareCard"><div class="hd"><h2>Who can see your page</h2><span class="sm mut">' + esc(viewers.length ? viewers.length + ' member' + (viewers.length === 1 ? '' : 's') : 'Only you') + '</span></div>' +
+      '<p class="cnote" style="margin-top:0">Your page is private until you tick someone. You can change this any time.</p><div class="shl">' +
+      others.map(function (m) { return '<label class="shm"><input type="checkbox" data-share="' + esc(m.id) + '"' + (viewers.indexOf(m.id) >= 0 ? ' checked' : '') + '><span class="av">' + esc(m.name.charAt(0)) + '</span>' + esc(m.name) + '</label>'; }).join('') + '</div>' +
+      '<div class="danger"><button class="lnk" type="button" id="mClear">Delete everything I uploaded</button><span id="mClearMsg" class="sm mut"></span></div></section>';
+  }
+  function wireMine(acc) {
+    var pick = $('upPick'); if (pick) pick.onclick = function () { $('upFile').click(); };
+    var f = $('upFile'); if (f) f.onchange = function () { if (this.files && this.files[0]) uploadFile(this.files[0]); };
+    var rng = $('mRng'); if (rng) rng.onclick = function (e) { var b = e.target.closest('button[data-r]'); if (!b) return; mRange = b.dataset.r; Array.prototype.forEach.call(rng.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawMineRange(acc); };
+    var q = $('mQ'), tq; if (q) q.oninput = function () { var v = this.value; clearTimeout(tq); tq = setTimeout(function () { mf.q = v.trim(); mShown = 40; renderMineTrades(acc); }, 150); };
+    var ty = $('mType'); if (ty) ty.onchange = function () { mf.type = this.value; mShown = 40; renderMineTrades(acc); };
+    var sy = $('mSym'); if (sy) sy.onchange = function () { mf.sym = this.value; mShown = 40; renderMineTrades(acc); };
+    var mo = $('mMore'); if (mo) mo.onclick = function () { mShown += 40; renderMineTrades(acc); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-share]'), function (cb) {
+      cb.onchange = async function () {
+        var on = this.checked, id = this.dataset.share; this.disabled = true;
+        try { var r = await FM.rpc('fm_my_share', { p_token: S.token, p_viewer: id, p_on: on }); if (!r || r.error) throw new Error('x');
+          var me = ACCT.pages[S.member]; me.viewers = (me.viewers || []).filter(function (x) { return x !== id; }); if (on) me.viewers.push(id);
+          var hd = document.querySelector('#shareCard .hd .sm'); if (hd) hd.textContent = me.viewers.length ? me.viewers.length + ' member' + (me.viewers.length === 1 ? '' : 's') : 'Only you';
+        } catch (e) { this.checked = !on; }
+        this.disabled = false;
+      };
+    });
+    var cl = $('mClear'); if (cl) cl.onclick = async function () {
+      if (cl.dataset.sure !== '1') { cl.dataset.sure = '1'; cl.textContent = 'Tap again to delete all your uploads'; $('mClearMsg').textContent = 'This can’t be undone.'; return; }
+      cl.disabled = true;
+      try { var r = await FM.rpc('fm_my_clear', { p_token: S.token }); if (!r || r.error) throw new Error('x');
+        var me = await FM.rpc('fm_my_page', { p_token: S.token, p_member: S.member }); if (me && !me.error) { ACCT.mine = me; ACCT.pages[S.member] = me; }
+        renderAcctBar(); renderMine();
+      } catch (e) { cl.disabled = false; $('mClearMsg').textContent = 'That didn’t go through. Try again.'; }
+    };
+  }
+
+  /* ---------- views per trade (Sharpe Money) ---------- */
+  var VIEWS = {}, viewsSent = {};
+  async function markSeen() {
+    if (!ACCT.hasMain || !S) return;
+    var ids = Array.prototype.map.call(document.querySelectorAll('#trList .tr[data-id]'), function (el) { return el.dataset.id; }).filter(function (id) { return !/^end_/.test(id) && !viewsSent[id]; }).slice(0, 200);
+    try {
+      var r = await FM.rpc('fm_sharpe_seen', { p_token: S.token, p_ids: ids.length ? ids : ['_'] });
+      if (r && r.views) { VIEWS = r.views; ids.forEach(function (id) { viewsSent[id] = 1; }); paintViews(); }
+    } catch (e) {}
+  }
+  function paintViews() {
+    Array.prototype.forEach.call(document.querySelectorAll('#trList .tr[data-id]'), function (el) {
+      var v = VIEWS[el.dataset.id], amt = el.querySelector('.amt'); if (!amt) return;
+      var old = amt.querySelector('.vw'); if (old) old.remove();
+      if (v == null) return;
+      var n = Array.isArray(v) ? v.length : v, who = Array.isArray(v) ? v.map(nameOf).join(', ') : '';
+      amt.insertAdjacentHTML('beforeend', '<span class="vw" title="' + esc(who ? 'Seen by ' + who : n + ' members have seen this') + '"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>' + n + '<span class="sr"> views</span></span>');
+    });
+  }
+
   async function load() {
     clearTimeout(timer);
     try {
+      if (!ACCT.loaded) await loadAccounts();
       var r = await FM.rpc('fm_sharpe', { p_token: S.token, p_since: seq });
       if (r && r.error === 'session') { FM.logout(); return; }
-      if (r && r.error === 'no_access') { setApp('board'); state('Not shared with you', 'You don’t have access to Sharpe Money yet. Ask the owner to turn it on for you.'); $('upd').textContent = ''; return; }
+      if (r && r.error === 'no_access') { ACCT.hasMain = false; setApp('sharpe'); $('upd').textContent = ''; if (ACCT.view !== S.member && !(ACCT.view && ACCT.pages[ACCT.view])) setView(S.member); return; }
       if (!r || r.error) throw new Error((r && r.error) || 'failed');
       setApp('sharpe');
       if (r.full) docs = {};
       (r.docs || []).forEach(function (d) { if (d.x) delete docs[d.p]; else docs[d.p] = d.d; });
       seq = Number(r.seq) || 0;
       TODAY = etISO(new Date());
+      ACCT.hasMain = true;
       render();
+      if (!ACCT.view) ACCT.view = 'main';
+      if (ACCT.view !== 'main') setView(ACCT.view); else renderAcctBar();
       var items = (get('activity') || {}).items || [];
       var newest = items.reduce(function (m, t) { return Math.max(m, t.at || 0); }, 0);
       if (newest) { try { localStorage.setItem(SEEN, String(Math.max(newest, Number(localStorage.getItem(SEEN)) || 0))); } catch (e) {} }
