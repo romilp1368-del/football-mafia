@@ -276,6 +276,20 @@ div.pks{cursor:default}
 .lb .me .nm::after{content:" · you";color:var(--mut);font-weight:500}
 .lb .r{text-align:right;font-variant-numeric:tabular-nums}
 .lbnote{margin:10px 2px 0;color:var(--mut);font-size:12.5px;line-height:1.45}
+.grid>*{min-width:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.modes button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);font:500 12.5px/1.3 var(--sans);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.modes button b{color:#fff;font:700 15px/1.1 var(--sans)}
+.modes button[aria-pressed=true]{border-color:rgba(212,178,94,.75);background:rgba(212,178,94,.12);box-shadow:inset 0 0 0 1px rgba(212,178,94,.25)}
+.modes button[aria-pressed=true] b{color:var(--goldhi)}
+.modes button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.06)}
+.chip.k500{--c:#6a2c9c}.chip.k1000{--c:#d9b45a;--e:#15181f;color:#1a1405;text-shadow:none}
+body.practice #lbCard,body.practice #admin,body.practice #liveCard,body.practice #gamePick [data-g=tb]{display:none!important}
+.pxrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.pxclaim{display:inline-flex;align-items:center;min-height:34px;padding:0 15px;border:0;border-radius:999px;background:linear-gradient(180deg,#e2c574,#b9933f);color:#1a1405;font:700 13px/1 var(--sans);cursor:pointer;box-shadow:0 4px 14px -6px rgba(212,178,94,.6)}
+.pxclaim[hidden],.pxnext[hidden]{display:none}
+.pxnext{color:var(--mut);font-size:12px}
+.pxreset{margin-left:2px;border:0;background:none;color:var(--goldhi);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
 @media (max-width:480px){.ph2:has(#lbPick){flex-wrap:wrap}#lbPick{width:100%}#lbPick button{flex:1 1 auto;padding:0 8px}}
 .lb .r b{font:600 16px/1 var(--serif)}
 .lb .r small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
@@ -335,13 +349,13 @@ div.pks{cursor:default}
   <div class="nav"><span id="appsSlot"></span></div>
   <div class="bal">
    <div>
-    <div class="lab">Your balance</div>
+    <div class="lab" id="balLab">Your balance</div>
     <div class="big" id="myChips">—</div>
-    <div class="note">Play money · no cash value</div>
+    <div class="note" id="balNote">Play money · no cash value</div>
    </div>
    <div class="side">
     <div><div class="lab">House</div><b id="house">—</b><small id="houseNote">&nbsp;</small></div>
-    <div><div class="lab">All time</div><b id="myAll">—</b><small id="myRank">&nbsp;</small></div>
+    <div><div class="lab" id="allLab">All time</div><b id="myAll">—</b><small id="myRank">&nbsp;</small></div>
    </div>
   </div>
  </div>
@@ -350,6 +364,10 @@ div.pks{cursor:default}
 <main>
  <div class="wrap grid">
   <div>
+   <div class="modes" role="group" aria-label="Casino" id="modePick">
+    <button type="button" data-mode="ranked" aria-pressed="true"><b>Ranked</b><span>$25 · counts on the leaderboard</span></button>
+    <button type="button" data-mode="practice" aria-pressed="false"><b>Practice</b><span>$10,000 · unranked, just for fun</span></button>
+   </div>
    <div class="games" role="group" aria-label="Game" id="gamePick">
     <button type="button" data-g="bj" aria-pressed="true">Blackjack</button>
     <button type="button" data-g="bac" aria-pressed="false">Baccarat</button>
@@ -532,7 +550,7 @@ div.pks{cursor:default}
     <form class="chatform" id="chatForm" autocomplete="off"><input id="chatIn" maxlength="300" placeholder="Say something to the table" aria-label="Message"><button class="btn gold" type="submit">Send</button></form>
     <div class="err" id="chatErr" style="text-align:left;min-height:0"></div>
    </section>
-   <section class="panel">
+   <section class="panel" id="lbCard">
     <div class="ph2"><h2>Leaderboard</h2>
      <div class="seg" role="group" aria-label="Leaderboard period" id="lbPick"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button><button type="button" data-p="with" aria-pressed="false">Incl. taken out</button></div>
     </div>
@@ -552,7 +570,7 @@ div.pks{cursor:default}
     <ul class="feed" id="addLog"></ul>
    </section>
    <section class="panel">
-    <div class="ph2"><h2>Recent games</h2></div>
+    <div class="ph2"><h2 id="feedTitle">Recent games</h2></div>
     <ul class="feed" id="feed"></ul>
     <p class="empty" id="feedEmpty" hidden>No games yet.</p>
    </section>
@@ -573,7 +591,12 @@ div.pks{cursor:default}
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); };
   var S = null, ST = null, game = 'bj', chip = 5, period = 'all', busy = false, names = {};
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  var DENOMS = [1, 5, 10, 25];
+  // Ranked ($25, counts on the leaderboard) or Practice ($10,000 of practice chips on this device, unranked)
+  var MODE = /[?&]practice\b/.test(location.search) ? 'practice' : /[?&]ranked\b/.test(location.search) ? 'ranked' : (LS.get('fm-casino-mode') === 'practice' ? 'practice' : 'ranked');
+  LS.set('fm-casino-mode', MODE);
+  var PRACTICE = MODE === 'practice';
+  var DENOMS = PRACTICE ? [10, 100, 500, 1000] : [1, 5, 10, 25];
+  if (PRACTICE) chip = 100;
 
   try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = (FM.brand ? FM.brand() : '') + FM.appSwitch('casino') + (FM.getAppBtn ? FM.getAppBtn() : ''); } catch (e) {}
 
@@ -624,8 +647,8 @@ div.pks{cursor:default}
   function clearCards(el) { el.innerHTML = ''; el._cards = []; }
 
   /* ---------- chips ---------- */
-  function chipHtml(v, tag) { var k = v >= 100 ? 100 : v >= 25 ? 25 : v >= 10 ? 10 : v >= 5 ? 5 : 1; tag = tag || 'span'; return '<' + tag + ' class="chip k' + k + '">' + v + '</' + tag + '>'; }
-  function breakdown(a) { var out = []; [100, 25, 10, 5, 1].forEach(function (d) { while (a >= d && out.length < 9) { out.push(d); a -= d; } }); return out.reverse(); }
+  function chipHtml(v, tag) { var k = v >= 1000 ? 1000 : v >= 500 ? 500 : v >= 100 ? 100 : v >= 25 ? 25 : v >= 10 ? 10 : v >= 5 ? 5 : 1; tag = tag || 'span'; return '<' + tag + ' class="chip k' + k + '">' + (v >= 1000 && v % 1000 === 0 ? v / 1000 + 'K' : v) + '</' + tag + '>'; }
+  function breakdown(a) { var out = []; [1000, 500, 100, 25, 10, 5, 1].forEach(function (d) { while (a >= d && out.length < 9) { out.push(d); a -= d; } }); return out.reverse(); }
   function stackHtml(a) { return breakdown(Math.floor(a)).map(function (v, i) { return chipHtml(v).replace('class="chip', 'style="top:' + (-i * 4) + 'px;z-index:' + i + '" class="chip'); }).join(''); }
   function paintTrays() {
     var have = ST ? Number(ST.me.chips) : 25;
@@ -665,6 +688,288 @@ div.pks{cursor:default}
     if (to > from) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
   }
 
+  /* ---------- practice casino: $10,000 of practice chips, played right here on this device.
+     Same games, rules and payouts as the ranked tables (the same logic the server runs), but nothing is saved
+     to the pool, nothing shows on the leaderboard, and there's no house limit. ---------- */
+  var PX = (function () {
+    var START = 10000, DAILY = 500;
+    var key = function () { return 'fm-practice-v1-' + (S ? S.member : 'me'); };
+    // the day in New York, so the daily $500 turns over at midnight there
+    var today = function () { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } };
+    var cents = function (x) { return Math.round(x * 100) / 100; };
+    function fresh() { return { chips: START, hands: 0, log: [], id: 0, bj: null, pk: null, claimed: '' }; }
+    function load() {
+      var w = null;
+      try { w = JSON.parse(localStorage.getItem(key()) || 'null'); } catch (e) { w = null; }
+      return w && typeof w.chips === 'number' && Array.isArray(w.log) ? w : fresh();
+    }
+    function save(w) { try { localStorage.setItem(key(), JSON.stringify(w)); } catch (e) {} }
+    function rand(n) {
+      var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+      do { crypto.getRandomValues(a); } while (a[0] >= lim);
+      return a[0] % n;
+    }
+    function deal(d, k) {
+      var n = d * 52, s = [], i, j, t;
+      for (i = 0; i < n; i++) s.push(i % 52);
+      for (i = 0; i < Math.min(k, n); i++) { j = i + rand(n - i); t = s[i]; s[i] = s[j]; s[j] = t; }
+      return s.slice(0, Math.min(k, n));
+    }
+    function settle(w, g, bet, net, detail) {
+      w.hands++; w.id++;
+      w.log.unshift({ id: w.id, m: S ? S.member : 'me', game: g, bet: bet, net: cents(net), at: new Date().toISOString(), detail: detail });
+      w.log = w.log.slice(0, 20);
+    }
+    function state(w) {
+      var pl = cents(w.chips - START);
+      return {
+        me: { chips: w.chips, week: pl, all: pl, out: 0 },
+        house: { chips: 0, free: 1e9, start: 0 }, weekStart: '', start: START, owner: false, topups: null, practice: true, claim: w.claimed !== today(),
+        board: [{ m: S ? S.member : 'me', name: S ? S.name : 'You', chips: w.chips, week: pl, all: pl, out: 0, hands: w.hands }],
+        recent: w.log.slice(), live: [], bj: w.bj ? bjView(w, w.bj, false) : null
+      };
+    }
+
+    /* blackjack: 6 decks, dealer stands on all 17s, blackjack pays 3 to 2, one split, double on any two cards */
+    function total(cs) {
+      var t = 0, a = 0;
+      cs.forEach(function (c) { var r = c % 13 + 1; if (r === 1) { a++; t += 11; } else t += r >= 10 ? 10 : r; });
+      while (t > 21 && a > 0) { t -= 10; a--; }
+      return { t: t, soft: a > 0 };
+    }
+    var ten = function (c) { return Math.min(c % 13 + 1, 10); };
+    function bjView(w, b, over) {
+      var h = b.hands[b.cur];
+      return {
+        hands: b.hands.map(function (x) { return Object.assign({}, x, { c: x.c.slice(), total: total(x.c) }); }),
+        cur: b.cur, over: over,
+        dealer: over ? b.dealer.slice() : [b.dealer[0], null],
+        dealerTotal: over ? total(b.dealer) : total([b.dealer[0]]),
+        can: over ? null : {
+          double: h.c.length === 2 && !h.acesSplit && w.chips >= h.bet,
+          split: !b.split && h.c.length === 2 && ten(h.c[0]) === ten(h.c[1]) && w.chips >= h.bet
+        }
+      };
+    }
+    function bjFinish(w) {
+      var b = w.bj, dbj = b.dealer.length === 2 && total(b.dealer).t === 21, live = false, pay = 0, res = [];
+      b.hands.forEach(function (h) { var t = total(h.c).t; if (t <= 21 && !(!b.split && h.c.length === 2 && t === 21)) live = true; });
+      if (live && !dbj) while (total(b.dealer).t < 17) b.dealer.push(b.shoe[b.pos++]);
+      var dt = total(b.dealer).t;
+      b.hands.forEach(function (h) {
+        var pt = total(h.c).t, nat = !b.split && h.c.length === 2 && pt === 21;
+        var hp = pt > 21 ? 0 : nat && dbj ? h.bet : nat ? h.bet * 2.5 : dbj ? 0 : (dt > 21 || pt > dt) ? h.bet * 2 : pt === dt ? h.bet : 0;
+        pay += hp;
+        res.push(hp === 0 ? 'lose' : hp === h.bet ? 'push' : nat ? 'blackjack' : 'win');
+      });
+      var net = cents(pay - b.wagered);
+      w.chips = cents(w.chips + pay);
+      settle(w, 'blackjack', b.wagered, net, { hands: b.hands, dealer: b.dealer.slice(), results: res });
+      var v = Object.assign(bjView(w, b, true), { results: res, payout: pay, net: net, wagered: b.wagered });
+      w.bj = null;
+      return v;
+    }
+    function bjNext(w) {
+      var b = w.bj;
+      for (var i = 0; i < b.hands.length; i++) {
+        var h = b.hands[i];
+        if (h.done) continue;
+        if (total(h.c).t >= 21) h.done = true;
+        else { b.cur = i; return bjView(w, b, false); }
+      }
+      return bjFinish(w);
+    }
+    function bj(w, a) {
+      var b = w.bj, bet, c, h;
+      if (a.p_action === 'deal') {
+        if (b) return { error: 'in_hand', hand: bjView(w, b, false) };
+        bet = Number(a.p_bet) || 0;
+        if (bet < 1 || bet !== Math.floor(bet)) return { error: 'bad_bet' };
+        if (bet > w.chips) return { error: 'chips', chips: w.chips };
+        c = deal(6, 80);
+        w.chips = cents(w.chips - bet);
+        w.bj = b = { shoe: c, pos: 4, hands: [{ c: [c[0], c[2]], bet: bet, dbl: false, done: false }], cur: 0, dealer: [c[1], c[3]], wagered: bet, split: false };
+        return { ok: true, hand: total(b.dealer).t === 21 || total(b.hands[0].c).t === 21 ? bjFinish(w) : bjView(w, b, false) };
+      }
+      if (!b) return { error: 'no_hand' };
+      h = b.hands[b.cur]; bet = h.bet;
+      if (a.p_action === 'hit') { h.c.push(b.shoe[b.pos++]); return { ok: true, hand: bjNext(w) }; }
+      if (a.p_action === 'stand') { h.done = true; return { ok: true, hand: bjNext(w) }; }
+      if (a.p_action === 'double') {
+        if (h.c.length !== 2 || h.acesSplit) return { error: 'not_allowed' };
+        if (bet > w.chips) return { error: 'chips', chips: w.chips };
+        w.chips = cents(w.chips - bet); h.c.push(b.shoe[b.pos++]);
+        h.bet = bet * 2; h.dbl = true; h.done = true; b.wagered += bet;
+        return { ok: true, hand: bjNext(w) };
+      }
+      if (a.p_action === 'split') {
+        if (b.split || h.c.length !== 2 || ten(h.c[0]) !== ten(h.c[1])) return { error: 'not_allowed' };
+        if (bet > w.chips) return { error: 'chips', chips: w.chips };
+        var aces = h.c[0] % 13 === 0;
+        w.chips = cents(w.chips - bet); b.split = true; b.wagered += bet;
+        b.hands = [{ c: [h.c[0], b.shoe[b.pos]], bet: bet, dbl: false, done: aces, acesSplit: aces },
+                   { c: [h.c[1], b.shoe[b.pos + 1]], bet: bet, dbl: false, done: aces, acesSplit: aces }];
+        b.pos += 2; b.cur = 0;
+        return { ok: true, hand: bjNext(w) };
+      }
+      return { error: 'bad_action' };
+    }
+
+    /* baccarat: 8 decks, standard third-card rules, banker pays 0.95, tie pays 8 to 1 */
+    var bv = function (c) { var r = c % 13 + 1; return r >= 10 ? 0 : r; };
+    function bac(w, a) {
+      var pb = Number(a.p_player) || 0, bb = Number(a.p_banker) || 0, tb = Number(a.p_tie) || 0;
+      if (pb < 0 || bb < 0 || tb < 0 || pb % 1 || bb % 1 || tb % 1) return { error: 'bad_bet' };
+      var tot = pb + bb + tb;
+      if (tot < 1) return { error: 'bad_bet' };
+      if (tot > w.chips) return { error: 'chips', chips: w.chips };
+      var c = deal(8, 6), pc = [c[0], c[2]], bc = [c[1], c[3]], i = 4, x;
+      var pt = (bv(c[0]) + bv(c[2])) % 10, bt = (bv(c[1]) + bv(c[3])) % 10;
+      if (pt < 8 && bt < 8) {
+        if (pt <= 5) {
+          pc.push(c[i]); x = bv(c[i]); i++; pt = (pt + x) % 10;
+          if (bt <= 2 || (bt === 3 && x !== 8) || (bt === 4 && x >= 2 && x <= 7) || (bt === 5 && x >= 4 && x <= 7) || (bt === 6 && x >= 6 && x <= 7)) {
+            bc.push(c[i]); bt = (bt + bv(c[i])) % 10; i++;
+          }
+        } else if (bt <= 5) { bc.push(c[i]); bt = (bt + bv(c[i])) % 10; i++; }
+      }
+      var win = pt > bt ? 'player' : bt > pt ? 'banker' : 'tie';
+      var pay = cents(win === 'player' ? pb * 2 : win === 'banker' ? bb * 1.95 : tb * 9 + pb + bb), net = cents(pay - tot);
+      w.chips = cents(w.chips + net);
+      settle(w, 'baccarat', tot, net, { p: pc, b: bc, win: win });
+      return { ok: true, player: pc, banker: bc, pt: pt, bt: bt, win: win, bet: tot, payout: pay, net: net };
+    }
+
+    /* roulette: single zero, straight up pays 35 to 1, dozens and columns 2 to 1, even-money bets 1 to 1 */
+    var RED = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+    function rlPay(bets, n) {
+      var red = RED.indexOf(n) >= 0, pay = 0;
+      bets.forEach(function (b) {
+        var t = b.t, v = b.v, a = b.a;
+        if (t === 'n' && v === n) pay += a * 36;
+        else if (n > 0 && ((t === 'red' && red) || (t === 'black' && !red) || (t === 'odd' && n % 2 === 1) || (t === 'even' && n % 2 === 0) || (t === 'low' && n <= 18) || (t === 'high' && n >= 19))) pay += a * 2;
+        else if (n > 0 && ((t === 'dozen' && Math.floor((n - 1) / 12) + 1 === v) || (t === 'col' && ((n - 1) % 3) + 1 === v))) pay += a * 3;
+      });
+      return pay;
+    }
+    function rl(w, a) {
+      var bets = a.p_bets, tot = 0;
+      if (!Array.isArray(bets) || bets.length < 1 || bets.length > 60) return { error: 'bad_bet' };
+      for (var k = 0; k < bets.length; k++) {
+        var b = bets[k] || {}, t = b.t, v = typeof b.v === 'number' ? b.v : null;
+        if (typeof b.a !== 'number' || b.a < 1 || b.a % 1 ||
+            !(['red', 'black', 'odd', 'even', 'low', 'high'].indexOf(t) >= 0 || (t === 'n' && v >= 0 && v <= 36) || ((t === 'dozen' || t === 'col') && v >= 1 && v <= 3))) return { error: 'bad_bet' };
+        tot += b.a;
+      }
+      if (tot > w.chips) return { error: 'chips', chips: w.chips };
+      var n = rand(37), pay = rlPay(bets, n), net = pay - tot;
+      w.chips = cents(w.chips + net);
+      settle(w, 'roulette', tot, net, { n: n, bets: bets });
+      return { ok: true, n: n, bet: tot, payout: pay, net: net };
+    }
+
+    /* three card poker: dealer qualifies with queen high, ante bonus and pair plus as on the ranked table */
+    var P3N = ['High card', 'Pair', 'Flush', 'Straight', 'Three of a kind', 'Straight flush'];
+    var p3name = function (k) { return P3N[Math.floor(k / 1000000)]; };
+    function p3rank(cs) {
+      var r = cs.map(function (c) { return c % 13 === 0 ? 14 : c % 13 + 1; }).sort(function (x, y) { return y - x; });
+      var su = cs.map(function (c) { return Math.floor(c / 13); });
+      var fl = su[0] === su[1] && su[1] === su[2];
+      var st = (r[0] === r[1] + 1 && r[1] === r[2] + 1) || (r[0] === 14 && r[1] === 3 && r[2] === 2);
+      var top = r[0] === 14 && r[1] === 3 ? 3 : r[0], cat, tb;
+      if (st && fl) { cat = 5; tb = top; }
+      else if (r[0] === r[2]) { cat = 4; tb = r[0]; }
+      else if (st) { cat = 3; tb = top; }
+      else if (fl) { cat = 2; tb = r[0] * 10000 + r[1] * 100 + r[2]; }
+      else if (r[0] === r[1]) { cat = 1; tb = r[0] * 100 + r[2]; }
+      else if (r[1] === r[2]) { cat = 1; tb = r[1] * 100 + r[0]; }
+      else { cat = 0; tb = r[0] * 10000 + r[1] * 100 + r[2]; }
+      return cat * 1000000 + tb;
+    }
+    function pk(w, a) {
+      var g = w.pk;
+      if (a.p_action === 'state') return { ok: true, hand: g ? { player: g.player, ante: g.ante, pp: g.pp, rank: p3name(p3rank(g.player)), over: false } : null };
+      if (a.p_action === 'deal') {
+        if (g) return { error: 'in_hand' };
+        var an = Number(a.p_ante) || 0, pp = Number(a.p_pp) || 0;
+        if (an < 1 || an % 1 || pp < 0 || pp % 1) return { error: 'bad_bet' };
+        if (an * 2 + pp > w.chips) return { error: 'chips', chips: w.chips, need: an * 2 + pp };
+        var c = deal(1, 6);
+        w.chips = cents(w.chips - an - pp);
+        w.pk = g = { player: [c[0], c[2], c[4]], dealer: [c[1], c[3], c[5]], ante: an, pp: pp };
+        return { ok: true, hand: { player: g.player, ante: an, pp: pp, rank: p3name(p3rank(g.player)), over: false } };
+      }
+      if (a.p_action !== 'play' && a.p_action !== 'fold') return { error: 'bad_action' };
+      if (!g) return { error: 'no_hand' };
+      var play = a.p_action === 'play';
+      if (play && g.ante > w.chips) return { error: 'chips', chips: w.chips };
+      if (play) w.chips = cents(w.chips - g.ante);
+      var wag = g.ante + g.pp + (play ? g.ante : 0), pr = p3rank(g.player), dr = p3rank(g.dealer), qual = dr >= 120000;
+      var cat = Math.floor(pr / 1000000), ppay = g.pp > 0 ? [0, 2, 4, 7, 31, 41][cat] * g.pp : 0, bonus = 0, pay = 0, res;
+      if (play) {
+        bonus = [0, 0, 0, 1, 4, 5][cat] * g.ante;
+        if (!qual) { pay = g.ante * 3; res = 'noqual'; }
+        else if (pr > dr) { pay = g.ante * 4; res = 'win'; }
+        else if (pr === dr) { pay = g.ante * 2; res = 'push'; }
+        else { pay = 0; res = 'lose'; }
+        pay += bonus;
+      } else res = 'fold';
+      pay += ppay;
+      var net = pay - wag;
+      w.chips = cents(w.chips + pay);
+      settle(w, 'poker', wag, net, { p: g.player, d: g.dealer, play: play, res: res, pr: p3name(pr), dr: p3name(dr), qual: qual });
+      w.pk = null;
+      return { ok: true, hand: { player: g.player, dealer: g.dealer, ante: g.ante, pp: g.pp, play: play, rank: p3name(pr), dealerRank: p3name(dr),
+        qual: qual, res: res, bonus: bonus, ppPay: ppay, payout: pay, wagered: wag, net: net, over: true } };
+    }
+
+    return {
+      START: START,
+      fns: { fm_casino: 1, fm_casino_bj: 1, fm_casino_baccarat: 1, fm_casino_roulette: 1, fm_casino_poker: 1 },
+      call: function (fn, a) {
+        var w = load(), r;
+        a = a || {};
+        if (fn === 'fm_casino') return state(w);
+        if (fn === 'fm_casino_bj') r = bj(w, a);
+        else if (fn === 'fm_casino_baccarat') r = bac(w, a);
+        else if (fn === 'fm_casino_roulette') r = rl(w, a);
+        else if (fn === 'fm_casino_poker') { r = pk(w, a); if (a.p_action === 'state') return r; }
+        else return { error: 'bad_action' };
+        if (r && !r.error) { save(w); r.state = state(w); }
+        return r;
+      },
+      reset: function () { var w = load(); if (w.bj || w.pk) return false; var f = fresh(); f.claimed = w.claimed || ''; save(f); return true; },
+      claim: function () { var w = load(); if (w.claimed === today()) return false; w.chips = cents(w.chips + DAILY); w.claimed = today(); save(w); return true; }
+    };
+  })();
+  function setMode(m) {
+    if (m === MODE || busy) return;
+    LS.set('fm-casino-mode', m);
+    location.replace('casino.html?' + m);
+  }
+  $('modePick').addEventListener('click', function (e) { var b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });
+  if (PRACTICE) {
+    document.body.classList.add('practice');
+    $$('#modePick button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === 'practice')); });
+    $('balLab').textContent = 'Practice balance';
+    $('balNote').innerHTML = 'Unranked · just for fun · <button type="button" class="pxreset" id="pxReset">Reset to $10,000</button>' +
+      '<span class="pxrow"><button type="button" class="pxclaim" id="pxClaim" hidden>Claim today’s $500</button><span class="pxnext" id="pxNext" hidden>Today’s $500 is claimed. Next one tomorrow.</span></span>';
+    $('pxClaim').addEventListener('click', function () {
+      if (busy) return;
+      if (PX.claim()) refresh();
+    });
+    $('allLab').textContent = 'Practice P/L';
+    $('feedTitle').textContent = 'Your practice games';
+    $('pxReset').addEventListener('click', function () {
+      var b = this;
+      if (busy) return;
+      if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Tap again to reset'; setTimeout(function () { if (b.isConnected) { delete b.dataset.arm; b.textContent = 'Reset to $10,000'; } }, 3000); return; }
+      delete b.dataset.arm; b.textContent = 'Reset to $10,000';
+      if (!PX.reset()) { $('bjErr').textContent = 'Finish the hand you’re playing first.'; return; }
+      shown = null; refresh();
+    });
+  }
+
   /* ---------- talking to the server ---------- */
   var ERR = {
     chips: function (r) { return 'You have ' + money(r.chips) + ' in chips.'; },
@@ -675,6 +980,7 @@ div.pks{cursor:default}
     not_allowed: function () { return 'That move isn’t allowed on this hand.'; }
   };
   async function call(fn, args) {
+    if (PRACTICE && PX.fns[fn]) return PX.call(fn, args);
     var r;
     try { r = await FM.rpc(fn, Object.assign({ p_token: S.token }, args || {})); } catch (e) { return { error: 'net' }; }
     if (r && r.error === 'session') { FM.logout(); return { error: 'session' }; }
@@ -688,13 +994,14 @@ div.pks{cursor:default}
     ST = st;
     (st.board || []).forEach(function (b) { names[b.m] = b.name; });
     if (!holdChips) countTo($('myChips'), Number(st.me.chips));
-    $('house').textContent = money(st.house.chips);
-    $('houseNote').textContent = Number(st.house.free) < 20 ? 'Running low' : 'Bank';
+    $('house').textContent = PRACTICE ? 'Unlimited' : money(st.house.chips);
+    $('houseNote').textContent = PRACTICE ? 'Practice table' : Number(st.house.free) < 20 ? 'Running low' : 'Bank';
     var al = Number(st.me.all) || 0;
     $('myAll').textContent = al ? signed(al) : '$0';
     $('myAll').className = al > 0 ? 'up' : al < 0 ? 'down' : '';
     var rank = (st.board || []).slice().sort(function (a, b) { return Number(b.all) - Number(a.all); }).findIndex(function (b) { return S && b.m === S.member; });
-    $('myRank').textContent = rank >= 0 ? 'Rank ' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
+    if (PRACTICE) { $('pxClaim').hidden = !st.claim; $('pxNext').hidden = !!st.claim; }
+    $('myRank').textContent = PRACTICE ? 'From $10,000' : rank >= 0 ? 'Rank ' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
     paintBoard(); paintAdmin(st); replayIncoming(st); paintFeed(st); paintLive(st); paintTrays();
   }
   function ago(t) { var m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
@@ -1338,7 +1645,7 @@ div.pks{cursor:default}
     var pr = await call('fm_casino_poker', { p_action: 'state' });
     if (pr && pr.hand) { setGame('pk'); await pkShowDeal(pr.hand); }
   }
-  var g0 = LS.get('fm-casino-game'); if (['bj', 'bac', 'rl', 'pk', 'tb'].indexOf(g0) >= 0) setGame(g0);
+  var g0 = LS.get('fm-casino-game'); if (['bj', 'bac', 'rl', 'pk', 'tb'].indexOf(g0) >= 0 && !(PRACTICE && g0 === 'tb')) setGame(g0);
   paintTrays(); bjPaintBet(); bacPaintBet(); rlPaint(); pkPaintBet();
   setInterval(function () { if (S && !busy && document.visibilityState === 'visible') call('fm_casino').then(function (r) { if (!r.error && !busy) paint(r); }); }, 3000);
   setInterval(function () { if (S && document.visibilityState === 'visible') pullChat(); }, 3000);
