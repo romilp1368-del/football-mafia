@@ -13,14 +13,22 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
+  // The sign-in lives only in this tab: opening the site again, in a new tab or after a reload, asks for the PIN.
+  var SS = {
+    get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
+  LS.del(TK); LS.del(MEK); // sign-ins kept by older versions of the site
+  try { var navT = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type; if (navT === 'reload') { SS.del(TK); SS.del(MEK); } } catch (e) {}
 
   /* Open the side of the app (Football Mafia or Sharpe Money) the person used last. Only on a fresh open:
      going back, reloading, or arriving from Sharpe Money keeps them on the board. */
   if ((window.FM_PAGE || 'board') === 'board') {
     try {
       var nav0 = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-      var me0 = JSON.parse(LS.get(MEK) || 'null');
-      if (LS.get('fm-app') === 'sharpe' && LS.get(TK) && me0 && me0.s && (!nav0 || nav0.type === 'navigate') &&
+      var me0 = JSON.parse(SS.get(MEK) || 'null');
+      if (LS.get('fm-app') === 'sharpe' && SS.get(TK) && me0 && me0.s && (!nav0 || nav0.type === 'navigate') &&
           !/sharpe\.html/.test(document.referrer || '') && !/[?&]board(=|&|$)/.test(location.search)) {
         location.replace('sharpe.html');
       }
@@ -71,11 +79,11 @@
 
   function saveSession(tok, me) {
     S = { token: tok, uid: me.u, member: me.m, role: me.r, name: me.n, sharpe: !!me.s };
-    LS.set(TK, tok);
-    LS.set(MEK, JSON.stringify(me));
+    SS.set(TK, tok);
+    SS.set(MEK, JSON.stringify(me));
   }
   function lost() {
-    LS.del(TK); LS.del(MEK); S = null;
+    SS.del(TK); SS.del(MEK); S = null;
     clearTimeout(timer);
     location.reload();
   }
@@ -88,7 +96,7 @@
     if (!S || !me || !me.m) return;
     var roleChanged = me.r !== S.role || me.m !== S.member;
     if (me.n !== S.name || roleChanged || !!me.s !== S.sharpe) {
-      LS.set(MEK, JSON.stringify(me));
+      SS.set(MEK, JSON.stringify(me));
       S.name = me.n;
       S.sharpe = !!me.s;
       paintAccount();
@@ -751,8 +759,8 @@
     var st = document.createElement('style');
     st.textContent = gateCss();
     document.head.appendChild(st);
-    var tok = LS.get(TK), me = null;
-    try { me = JSON.parse(LS.get(MEK) || 'null'); } catch (e) { me = null; }
+    var tok = SS.get(TK), me = null;
+    try { me = JSON.parse(SS.get(MEK) || 'null'); } catch (e) { me = null; }
     if (tok && me && me.m && me.u) { saveSession(tok, me); start(); }
     else showGate();
     wireSwipe();
