@@ -1466,7 +1466,7 @@ th.r,td.r{text-align:right}
     if (ACCT.hasMain) out.push({ id: 'main', label: 'Sharpe Money', sub: 'synced daily' });
     out.push({ id: S.member, label: ACCT.hasMain ? 'My uploads' : 'My account', sub: S.name });
     var seenA = {}; seenA[S.member] = 1;
-    ((ACCT.mine && ACCT.mine.manages) || []).forEach(function (id) { if (!seenA[id]) { seenA[id] = 1; out.push({ id: id, label: nameOf(id), sub: 'managed by you' }); } });
+    ((ACCT.mine && ACCT.mine.manages) || []).forEach(function (id) { if (!seenA[id]) { seenA[id] = 1; out.push({ id: id, label: nameOf(id), sub: '' }); } });
     ((ACCT.mine && ACCT.mine.canSee) || []).forEach(function (id) { if (!seenA[id]) { seenA[id] = 1; out.push({ id: id, label: nameOf(id), sub: 'shared with you' }); } });
     return out;
   }
@@ -1478,7 +1478,7 @@ th.r,td.r{text-align:right}
     var remind = isWeekend() && (age == null || age > 7) && !(ACCT.mine && ACCT.mine.paper);
     bar.hidden = false;
     bar.innerHTML = (list.length > 1 ? '<div class="asw" role="tablist" aria-label="Account">' + list.map(function (a) {
-      return '<button type="button" role="tab" data-acct="' + esc(a.id) + '" aria-selected="' + (ACCT.view === a.id) + '"><span class="av">' + esc((a.label || '?').charAt(0)) + '</span><span><b>' + esc(a.label) + '</b><i>' + esc(a.sub) + '</i></span></button>';
+      return '<button type="button" role="tab" data-acct="' + esc(a.id) + '" aria-selected="' + (ACCT.view === a.id) + '"><span class="av">' + esc((a.label || '?').charAt(0)) + '</span><span><b>' + esc(a.label) + '</b>' + (a.sub ? '<i>' + esc(a.sub) + '</i>' : '') + '</span></button>';
     }).join('') + '</div>' : '') +
       (remind ? '<div class="remind"><span>' + esc(age == null ? 'Weekend check-in: upload your Robinhood activity file to start your page.' : 'Weekend check-in: your last upload was ' + age + ' days ago.') + '</span><button class="btn pri" type="button" data-goup>Upload now</button></div>' : '');
   }
@@ -1493,7 +1493,7 @@ th.r,td.r{text-align:right}
     else {
       var pp = ACCT.pages[v] && ACCT.pages[v].paper, mg = pp ? (pp.manager === S.member ? 'your account' : nameOf(pp.manager) + '’s account') : '';
       if (v === S.member) { h1.textContent = ACCT.hasMain ? 'My uploads' : 'My account'; sub.textContent = pp ? 'Managed in ' + mg + '. Log your trades below and the page does the math. Private unless you share it.' : 'Built from the Robinhood activity files you upload. Private unless you share it.'; kick.textContent = 'Your page'; }
-      else if (pp && pp.isManager) { h1.textContent = nameOf(v) + '’s account'; sub.textContent = 'Managed in your account. ' + nameOf(v) + ' logs the trades, and you can fix them.'; kick.textContent = 'Managed by you'; }
+      else if (pp && pp.isManager) { h1.textContent = nameOf(v) + '’s account'; sub.textContent = 'Managed in your account. ' + nameOf(v) + ' logs the trades, and you can fix them.'; kick.textContent = 'Paper account'; }
       else { h1.textContent = nameOf(v) + '’s account'; sub.textContent = 'Shared with you by ' + nameOf(v) + (pp ? '. Managed in ' + mg + '.' : ', from their Robinhood uploads.'); kick.textContent = 'Shared with you'; }
     }
     renderAcctBar();
