@@ -333,9 +333,9 @@ div.pks{cursor:default}
   <div class="nav"><span id="appsSlot"></span></div>
   <div class="bal">
    <div>
-    <div class="lab">Your chips</div>
+    <div class="lab">Your balance</div>
     <div class="big" id="myChips">—</div>
-    <div class="note">Play chips · no cash value</div>
+    <div class="note">Play money · no cash value</div>
    </div>
    <div class="side">
     <div><div class="lab">House</div><b id="house">—</b><small id="houseNote">&nbsp;</small></div>
@@ -555,7 +555,7 @@ div.pks{cursor:default}
    </section>
   </div>
  </div>
- <div class="wrap"><p class="foot">Play chips only. No cash value. Chips can’t be bought, cashed out or traded. Cards and spins are dealt on the server at real casino odds.</p></div>
+ <div class="wrap"><p class="foot">Play money only. No cash value. Balances can’t be bought, cashed out or traded. Cards and spins are dealt on the server at real casino odds.</p></div>
 </main>
 
 <script>
@@ -701,7 +701,7 @@ div.pks{cursor:default}
     $('lb').innerHTML = rows.map(function (r, i) {
       var n = Number(r[period]) || 0;
       return '<li class="' + (S && r.m === S.member ? 'me' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.name) + '</span>' +
-        '<span class="r"><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : '') + '">' + (n ? signed(n) : '$0') + '</b><small>' + money(r.chips) + ' chips</small></span></li>';
+        '<span class="r"><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : '') + '">' + (n ? signed(n) : '$0') + '</b><small>' + money(r.chips) + ' balance</small></span></li>';
     }).join('');
   }
   $('lbPick').addEventListener('click', function (e) {
