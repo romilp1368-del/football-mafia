@@ -142,6 +142,21 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:1
 .feed li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .feed li:first-child{border-top:0}
 .foot{color:var(--mut);font-size:13px;margin-top:18px}
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0453b;margin-right:6px;vertical-align:1px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.lv{background:radial-gradient(120% 90% at 50% 0%,#156048,var(--felt) 60%,var(--felt2));color:#f2efe6;border-radius:12px;padding:10px 12px;margin-top:8px}
+.lv:first-child{margin-top:0}
+.lv .who{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px;margin-bottom:6px}
+.lv .who span{color:#b7d3c6;font-weight:500;font-size:13px}
+.lv .two{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.lv .lab2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#b7d3c6;margin-bottom:3px}
+.lv .lab2 b{color:#fff;letter-spacing:0;text-transform:none;font-size:13px}
+.lv .cards{min-height:0;gap:4px}
+.lv.done{outline:2px solid #f3d27a}
+.pc.mini{width:32px;height:46px;border-radius:5px}.pc.mini .tl{top:3px;left:4px;font-size:12px}.pc.mini .tl i{font-size:10px}.pc.mini .md{display:none}.pc.mini.back{border-width:2px}
+.feed li.new{animation:fresh 1.8s ease-out}
+@keyframes fresh{from{background:rgba(201,165,76,.25)}to{background:transparent}}
+.feed .dt{display:block;color:var(--mut);font-size:12.5px}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px}
 .addrow select,.addrow input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 10px;min-width:0}
 .empty{color:var(--mut);font-size:14px;margin:8px 0 0}
@@ -162,7 +177,7 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:1
  .cards{min-height:74px}
  .chip{width:46px;height:46px}
 }
-@media (prefers-reduced-motion:reduce){.pc{animation:none}.hbar i{transition:none}}
+@media (prefers-reduced-motion:reduce){.pc,.ldot,.feed li.new{animation:none}.hbar i{transition:none}}
 </style>
 </head>
 <body>
@@ -257,6 +272,11 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:1
   </section>
 
   <div class="side">
+   <section class="card" id="liveCard">
+    <div class="hd"><h2>At the tables</h2><span class="sm mut"><span class="ldot"></span>Live</span></div>
+    <div id="live"></div>
+    <p class="empty" id="liveEmpty">Nobody else is in a blackjack hand right now. Finished games show up below as they happen.</p>
+   </section>
    <section class="card">
     <div class="hd"><h2>Leaderboard</h2>
      <div class="seg sm" role="group" aria-label="Leaderboard period" id="lbPick" style="min-width:190px">
@@ -342,15 +362,60 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:1
     $('myRank').textContent = rank >= 0 ? '#' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
     paintBoard();
     paintAdmin(st);
-    var feed = (st.recent || []);
+    var feed = (st.recent || []).slice(0, 12);
     $('feedEmpty').hidden = feed.length > 0;
     var G = { blackjack: 'blackjack', baccarat: 'baccarat', roulette: 'roulette' };
     $('feed').innerHTML = feed.map(function (g) {
-      var n = Number(g.net);
-      return '<li><span><b>' + esc(names[g.m] || 'Player') + '</b> ' + (n > 0 ? 'won' : n < 0 ? 'lost' : 'broke even') + ' at ' + esc(G[g.game] || g.game) +
-        ' <span class="mut sm">' + esc(ago(g.at)) + '</span></span><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : 'mut') + '">' + (n ? signed(n) : money(0)) + '</b></li>';
+      var n = Number(g.net), fresh = lastId && g.id && g.id > lastId;
+      return '<li' + (fresh ? ' class="new"' : '') + '><span><b>' + esc(names[g.m] || 'Player') + '</b> ' + (n > 0 ? 'won' : n < 0 ? 'lost' : 'broke even') + ' at ' + esc(G[g.game] || g.game) +
+        ' <span class="mut sm">' + esc(ago(g.at)) + '</span><span class="dt">' + esc(detailTxt(g)) + '</span></span><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : 'mut') + '">' + (n ? signed(n) : money(0)) + '</b></li>';
     }).join('');
+    paintLive(st);
+    lastId = feed.reduce(function (mx, g) { return Math.max(mx, g.id || 0); }, lastId);
     chipLimits();
+  }
+  var lastId = 0, liveSeen = {}, doneShown = {};
+  var cardTxt = function (c) { return RANKS[c % 13] + SUITS[Math.floor(c / 13) % 4]; };
+  function bjTot(cs) { var t = 0, a = 0; cs.forEach(function (c) { var r = c % 13 + 1; if (r === 1) { a++; t += 11; } else t += Math.min(r, 10); }); while (t > 21 && a) { t -= 10; a--; } return t; }
+  function detailTxt(g) {
+    var d = g.detail || {};
+    if (g.game === 'roulette' && d.n != null) return d.n + ' ' + colorOf(d.n) + ' · bet ' + money(g.bet);
+    if (g.game === 'baccarat' && d.p) {
+      var bv = function (cs) { return cs.reduce(function (s, c) { var r = c % 13 + 1; return s + (r >= 10 ? 0 : r); }, 0) % 10; };
+      return 'Player ' + bv(d.p) + ', Banker ' + bv(d.b) + ' · ' + (d.win === 'tie' ? 'tie' : d.win + ' won') + ' · bet ' + money(g.bet);
+    }
+    if (g.game === 'blackjack' && d.hands) {
+      var hs = d.hands.map(function (h) { var t = bjTot(h.c); return t > 21 ? 'bust' : (t === 21 && h.c.length === 2 && d.hands.length === 1 ? 'blackjack' : t); }).join(' and ');
+      var dt = bjTot(d.dealer || []);
+      return hs + ' vs dealer ' + (dt > 21 ? 'bust' : dt) + ' · bet ' + money(g.bet);
+    }
+    return 'bet ' + money(g.bet);
+  }
+  function miniCards(cs) { return cs.map(function (c) { return cardHtml(c, 0).replace('class="pc', 'class="pc mini'); }).join(''); }
+  function paintLive(st) {
+    var live = st.live || [], now = {}, html = '';
+    live.forEach(function (x) {
+      now[x.m] = true; liveSeen[x.m] = true;
+      var h = x.hand || {}, dt = h.dealerTotal || {};
+      html += '<div class="lv"><div class="who">' + esc(names[x.m] || 'Player') + '<span>blackjack · ' + money((h.hands || []).reduce(function (s, y) { return s + Number(y.bet); }, 0)) + ' bet</span></div><div class="two">' +
+        '<div><div class="lab2">Dealer <b>' + (dt.t || '') + '</b></div><div class="cards">' + miniCards((h.dealer || []).map(function (c) { return c; })) + '</div></div>' +
+        (h.hands || []).map(function (y, i) { var t = y.total || {}; return '<div><div class="lab2">' + ((h.hands.length > 1) ? 'Hand ' + (i + 1) + ' ' : 'Cards ') + '<b>' + (t.t > 21 ? 'bust' : t.t) + '</b></div><div class="cards">' + miniCards(y.c) + '</div></div>'; }).join('') +
+        '</div></div>';
+    });
+    // a hand you were watching just ended: show how it finished for a few seconds
+    Object.keys(liveSeen).forEach(function (m) {
+      if (now[m]) return;
+      var g = (st.recent || []).find(function (r) { return r.m === m && r.game === 'blackjack'; });
+      if (!g) { delete liveSeen[m]; return; }
+      if (!doneShown[g.id]) doneShown[g.id] = Date.now();
+      if (Date.now() - doneShown[g.id] > 9000) { delete liveSeen[m]; return; }
+      var d = g.detail || {}, n = Number(g.net);
+      html += '<div class="lv done"><div class="who">' + esc(names[m] || 'Player') + '<span class="' + (n > 0 ? 'up' : '') + '" style="color:' + (n > 0 ? '#7fe0aa' : n < 0 ? '#ff9a92' : '#fff') + '">' + (n > 0 ? 'won ' + money(n) : n < 0 ? 'lost ' + money(-n) : 'push') + '</span></div><div class="two">' +
+        '<div><div class="lab2">Dealer <b>' + (bjTot(d.dealer || []) > 21 ? 'bust' : bjTot(d.dealer || [])) + '</b></div><div class="cards">' + miniCards(d.dealer || []) + '</div></div>' +
+        (d.hands || []).map(function (y) { var t = bjTot(y.c); return '<div><div class="lab2">Cards <b>' + (t > 21 ? 'bust' : t) + '</b></div><div class="cards">' + miniCards(y.c) + '</div></div>'; }).join('') + '</div></div>';
+    });
+    $('live').innerHTML = html;
+    $('liveEmpty').hidden = !!html;
   }
   function ago(t) {
     var m = Math.round((Date.now() - new Date(t).getTime()) / 60000);
@@ -566,7 +631,7 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:1
   }
   var g0 = LS.get('fm-casino-game'); if (g0 === 'bac' || g0 === 'rl' || g0 === 'bj') setGame(g0);
   bjBet = 5; bjPaintBet(); bacPaintBet(); rlPaint();
-  setInterval(function () { if (S && !busy && document.visibilityState === 'visible') call('fm_casino').then(function (r) { if (!r.error) { paint(r); } }); }, 30000);
+  setInterval(function () { if (S && !busy && document.visibilityState === 'visible') call('fm_casino').then(function (r) { if (!r.error && !busy) { paint(r); } }); }, 3000);
   FM.onReady(function (sess) { S = sess; refresh(); });
 })();
 </script>
