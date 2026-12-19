@@ -354,58 +354,63 @@
   var initials = function (n) { var w = String(n || '?').trim().split(/\s+/); return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); };
   function gateHtml() {
     return '<div class="fmg-wrap">' +
-      '<div class="fmg-head"><span class="fmg-mark" aria-hidden="true">' + SHIELD + '</span><div><div class="fmg-name" id="fmgPool">Sharpe Syndicate</div><div class="fmg-kick">Private members club</div></div></div>' +
+      '<div class="fmg-head"><span class="fmg-mark" aria-hidden="true">' + SHIELD + '</span><div class="fmg-name" id="fmgPool">Sharpe Syndicate</div><div class="fmg-kick">Private · Members only</div></div>' +
       '<div class="fmg-card">' +
+      '<button type="button" class="fmg-back" data-k="back" id="fmgBack" hidden aria-label="Choose another account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '<div class="fmg-who" id="fmgWho" hidden></div>' +
-      '<h1 id="fmgT">Member sign in</h1>' +
-      '<p class="fmg-sub" id="fmgSub">Select your account to continue.</p>' +
+      '<h1 id="fmgT">Choose your account</h1>' +
+      '<p class="fmg-sub" id="fmgSub" hidden></p>' +
       '<div class="fmg-names" id="fmgNames"><p class="fmg-load">Loading members…</p></div>' +
       '<div class="fmg-pin" id="fmgPin" hidden>' +
       '<div class="fmg-dots" id="fmgDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
       '<div class="fmg-keys" id="fmgKeys">' +
       [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button type="button" data-k="' + n + '">' + n + '</button>'; }).join('') +
-      '<button type="button" class="fmg-alt" data-k="back">Switch account</button><button type="button" data-k="0">0</button>' +
-      '<button type="button" class="fmg-alt" data-k="del" aria-label="Delete last digit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg></button>' +
+      '<span></span><button type="button" data-k="0">0</button>' +
+      '<button type="button" class="fmg-alt" data-k="del" aria-label="Delete last digit"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg></button>' +
       '</div></div>' +
       '<p class="fmg-msg" id="fmgMsg" role="alert"></p>' +
       '</div>' +
       '<p class="fmg-foot" id="fmgFoot"></p>' +
-      '<p class="fmg-lock"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Members only. Each account is protected by a 4-digit PIN.</p>' +
       '</div>';
   }
   function gateCss() {
     return 'html.fm-locked,html.fm-locked body{overflow:hidden}' +
-      '.fmgate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:#0a1729;color:#eef1f6;overflow:auto;transition:opacity .25s;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
-      '.fmgate::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 500px at 80% -10%,rgba(40,72,120,.55),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(201,165,76,.10),transparent 60%);pointer-events:none}' +
+      '.fmgate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));background:#08121f;color:#eef1f6;overflow:auto;transition:opacity .35s ease;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      '.fmgate::before{content:"";position:fixed;inset:0;background:radial-gradient(1000px 600px at 50% -20%,rgba(46,82,138,.55),transparent 62%),radial-gradient(600px 420px at 50% 120%,rgba(201,165,76,.12),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px);pointer-events:none}' +
       '.fmgate.out{opacity:0;pointer-events:none}' +
-      '.fmg-wrap{position:relative;width:min(440px,100%);margin:auto}' +
-      '.fmg-head{display:flex;align-items:center;gap:14px;margin:0 4px 18px}' +
-      '.fmg-mark svg{width:44px;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}' +
-      '.fmg-name{font:700 22px/1.1 "Source Serif 4",Georgia,serif;color:#fff;letter-spacing:.01em}' +
-      '.fmg-kick{font:600 11px/1.4 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#c9a54c;margin-top:4px}' +
-      '.fmg-card{background:#fffdf8;color:#151a22;border-radius:18px;padding:24px 20px 18px;box-shadow:0 30px 60px -28px rgba(0,0,0,.75),0 0 0 1px rgba(201,165,76,.25)}' +
-      '.fmgate h1{font:700 26px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 4px;color:#151a22}' +
-      '.fmg-sub{margin:0 0 16px;color:#5e6572;font-size:15px}' +
-      '.fmg-names{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
-      '.fmg-names button{min-height:58px;border-radius:12px;border:1px solid #e4ded1;background:#fff;color:#151a22;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:left;transition:border-color .15s,box-shadow .15s,transform .1s}' +
-      '.fmg-names button:hover{border-color:#c9a54c;box-shadow:0 6px 16px -10px rgba(15,33,59,.5)}.fmg-names button:active{transform:scale(.98)}' +
-      '.fmg-names button:focus-visible{outline:2px solid #c9a54c;outline-offset:2px}' +
-      '.fmg-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#0f213b;color:#e8cd85;font:700 13px/1 Inter,sans-serif;letter-spacing:.04em;box-shadow:inset 0 0 0 1.5px #c9a54c}' +
-      '.fmg-nm{display:flex;flex-direction:column;min-width:0}.fmg-nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '.fmg-names button small{font-size:12px;font-weight:500;color:#9a7628;margin-top:2px}' +
-      '.fmg-load{grid-column:1/-1;color:#5e6572;margin:8px 0}' +
-      '.fmg-who{display:flex;justify-content:center;margin:-4px 0 10px}.fmg-who .fmg-av{width:52px;height:52px;font-size:18px}' +
-      '.fmg-pin{text-align:center}.fmgate .fmg-card:has(.fmg-pin:not([hidden])) h1,.fmgate .fmg-card:has(.fmg-pin:not([hidden])) .fmg-sub{text-align:center}' +
-      '.fmg-dots{display:flex;justify-content:center;gap:16px;margin:6px 0 20px}.fmg-dots i{width:14px;height:14px;border-radius:50%;border:2px solid #c9b98f;transition:background .15s,transform .15s}.fmg-dots i.on{background:#0f213b;border-color:#0f213b;transform:scale(1.08)}' +
-      '.fmg-dots.shake{animation:fmgshake .35s}@keyframes fmgshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}' +
-      '.fmg-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}' +
-      '.fmg-keys button{min-height:56px;border-radius:14px;border:1px solid #e4ded1;background:#fff;color:#151a22;font:600 22px/1 Inter,system-ui,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}' +
-      '.fmg-keys button:active{background:#efeadf}.fmg-keys button.fmg-alt{border-color:transparent;background:transparent;font:600 13px/1.1 Inter,sans-serif;color:#5e6572;display:grid;place-items:center}' +
-      '.fmg-keys button:disabled{opacity:.5}' +
-      '.fmg-msg:empty{display:none}.fmg-msg{min-height:20px;margin:14px 0 0;color:#b3261e;font-weight:600;font-size:14px;text-align:center}.fmg-msg.ok{color:#127a46}' +
-      '.fmg-foot{margin:14px 4px 0;color:#9fb0c6;font-size:13px;text-align:center}.fmg-foot button{background:none;border:0;color:#c9a54c;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}' +
-      '.fmg-lock{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 4px 0;color:#7d8aa0;font-size:12px}' +
-      '@media (max-width:380px){.fmg-names{grid-template-columns:1fr}}' +
+      '.fmg-wrap{position:relative;width:min(400px,100%);margin:auto;animation:fmgin .5s ease both}@keyframes fmgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+      '.fmg-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 22px}' +
+      '.fmg-mark svg{width:58px;height:auto;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}' +
+      '.fmg-name{font:700 24px/1.1 "Source Serif 4",Georgia,serif;color:#fff;letter-spacing:.01em;margin-top:12px}' +
+      '.fmg-kick{font:600 10.5px/1.4 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#c9a54c;margin-top:6px}' +
+      '.fmg-card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.03));border:1px solid rgba(201,165,76,.28);border-radius:22px;padding:26px 20px 22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
+      '.fmgate h1{font:600 17px/1.3 Inter,system-ui,sans-serif;margin:0 0 18px;color:#dfe6f0;text-align:center;letter-spacing:.01em}' +
+      '.fmg-sub:not([hidden]){display:block}.fmg-sub{margin:-12px 0 16px;color:#9fb0c6;font-size:14px;text-align:center}' +
+      '.fmg-back{position:absolute;top:14px;left:12px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#9fb0c6;display:grid;place-items:center;cursor:pointer}.fmg-back:hover{background:rgba(255,255,255,.07);color:#fff}' +
+      '.fmg-names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}' +
+      '@media (max-width:360px){.fmg-names{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
+      '.fmg-names button{border:0;background:transparent;color:#dfe6f0;font:500 13px/1.25 Inter,system-ui,sans-serif;cursor:pointer;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}' +
+      '.fmg-names .fmg-av{width:58px;height:58px;font-size:18px;transition:transform .15s,box-shadow .15s,background .15s}' +
+      '.fmg-names button:hover .fmg-av{box-shadow:inset 0 0 0 2px #c9a54c,0 8px 20px -8px rgba(201,165,76,.55)}.fmg-names button:active .fmg-av,.fmg-names button.sel .fmg-av{transform:scale(.94);background:#c9a54c;color:#1a1405}' +
+      '.fmg-names button:focus-visible{outline:none}.fmg-names button:focus-visible .fmg-av{box-shadow:inset 0 0 0 2px #fff}' +
+      '.fmg-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#1d3a63,#0f213b);color:#e8cd85;font:700 13px/1 Inter,sans-serif;letter-spacing:.04em;box-shadow:inset 0 0 0 1.5px rgba(201,165,76,.75)}' +
+      '.fmg-nm{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}.fmg-nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}' +
+      '.fmg-names button small{font-size:10.5px;font-weight:600;color:#c9a54c;margin-top:2px}' +
+      '.fmg-load{grid-column:1/-1;color:#9fb0c6;margin:8px 0;text-align:center}' +
+      '.fmg-who{display:flex;justify-content:center;margin:0 0 12px}.fmg-who .fmg-av{width:64px;height:64px;font-size:21px}' +
+      '.fmg-pin{text-align:center}' +
+      '.fmg-dots{display:flex;justify-content:center;gap:12px;margin:2px 0 22px}' +
+      '.fmg-dots i{width:52px;height:60px;border-radius:14px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);display:grid;place-items:center;transition:border-color .15s,background .15s,transform .15s}' +
+      '.fmg-dots i::after{content:"";width:12px;height:12px;border-radius:50%;background:#c9a54c;transform:scale(0);transition:transform .15s}' +
+      '.fmg-dots i.on::after{transform:scale(1)}.fmg-dots i.on{border-color:rgba(201,165,76,.6)}.fmg-dots i.cur{border-color:#c9a54c;box-shadow:0 0 0 4px rgba(201,165,76,.15)}' +
+      '.fmg-dots.ok i{border-color:#4fc58b;background:rgba(79,197,139,.12)}.fmg-dots.ok i::after{background:#4fc58b}' +
+      '.fmg-dots.shake{animation:fmgshake .4s}.fmg-dots.shake i{border-color:#ff6f66}@keyframes fmgshake{15%,55%{transform:translateX(-9px)}35%,75%{transform:translateX(9px)}}' +
+      '.fmg-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;max-width:280px;margin:0 auto}' +
+      '.fmg-keys button{height:62px;border-radius:50%;width:62px;justify-self:center;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font:500 25px/1 Inter,system-ui,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .1s,transform .1s;-webkit-tap-highlight-color:transparent}' +
+      '.fmg-keys button:active{background:rgba(201,165,76,.3);transform:scale(.95)}.fmg-keys button.fmg-alt{border-color:transparent;background:transparent;color:#9fb0c6;display:grid;place-items:center}' +
+      '.fmg-keys button:disabled{opacity:.45}' +
+      '.fmg-msg:empty{display:none}.fmg-msg{min-height:20px;margin:16px 0 0;color:#ff9a92;font-weight:600;font-size:14px;text-align:center}.fmg-msg.ok{color:#7fe0aa}' +
+      '.fmg-foot:empty{display:none}.fmg-foot{margin:16px 4px 0;color:#7d8aa0;font-size:12.5px;text-align:center}.fmg-foot button{background:none;border:0;color:#c9a54c;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}' +
       '.fm-off{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:900;background:#3a1512;color:#ffd9d4;border:1px solid #7a2a22;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}' +
       '.fm-noimg{min-height:60px;border:1px dashed var(--line);border-radius:10px;padding:10px}' +
       '#proofDlg{padding:20px}' +
@@ -446,16 +451,17 @@
   }
   function showNames() {
     pick = null; digits = ''; first = '';
-    $('fmgT').textContent = 'Member sign in';
-    $('fmgSub').textContent = 'Select your account to continue.';
+    $('fmgT').textContent = 'Choose your account';
+    $('fmgSub').hidden = true;
     $('fmgPin').hidden = true;
     $('fmgWho').hidden = true;
+    $('fmgBack').hidden = true;
     var names = $('fmgNames');
     names.hidden = false;
     names.innerHTML = roster.members.length ? roster.members.map(function (m) {
       return '<button type="button" data-mid="' + esc(m.id) + '"><span class="fmg-av" aria-hidden="true">' + esc(initials(m.name)) + '</span><span class="fmg-nm"><span>' + esc(m.name) + '</span>' + (m.hasPin ? '' : '<small>Set up your PIN</small>') + '</span></button>';
     }).join('') : '<p class="fmg-load">No members yet.</p>';
-    $('fmgFoot').textContent = 'Forgot your PIN? Ask ' + ownerName() + ' to reset it.';
+    $('fmgFoot').textContent = '';
     setMsg('');
   }
   function showPin(m) {
@@ -463,6 +469,8 @@
     mode = m.hasPin ? 'enter' : 'set1';
     $('fmgNames').hidden = true;
     $('fmgPin').hidden = false;
+    $('fmgBack').hidden = false;
+    $('fmgFoot').textContent = m.hasPin ? 'Forgot your PIN? Ask ' + ownerName() + ' to reset it.' : '';
     paintPin();
     setMsg('');
   }
@@ -470,13 +478,15 @@
     $('fmgWho').hidden = false;
     $('fmgWho').innerHTML = '<span class="fmg-av" aria-hidden="true">' + esc(initials(pick.name)) + '</span>';
     $('fmgT').textContent = mode === 'enter' ? 'Welcome back, ' + pick.name : 'Welcome, ' + pick.name;
-    $('fmgSub').textContent = mode === 'enter' ? 'Enter your 4-digit PIN.' : mode === 'set1' ? 'Choose a 4-digit PIN. You’ll use it to sign in.' : 'Enter the same PIN again to confirm.';
+    $('fmgSub').hidden = mode === 'enter';
+    $('fmgSub').textContent = mode === 'set1' ? 'Choose a 4-digit PIN.' : mode === 'set2' ? 'Enter it again to confirm.' : '';
     var dots = $('fmgDots').children;
-    for (var i = 0; i < 4; i++) dots[i].classList.toggle('on', i < digits.length);
+    for (var i = 0; i < 4; i++) { dots[i].classList.toggle('on', i < digits.length); dots[i].classList.toggle('cur', i === digits.length && !busyGate); }
   }
   function shake() {
     var d = $('fmgDots');
     d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+    clearTimeout(shake.t); shake.t = setTimeout(function () { d.classList.remove('shake'); }, 600);
   }
   async function press(k) {
     if (busyGate || !pick) return;
@@ -495,7 +505,7 @@
   async function submit(isNew) {
     busyGate = true;
     $('fmgKeys').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-    setMsg(isNew ? 'Saving your PIN…' : 'Checking…', true);
+    setMsg(isNew ? 'Saving your PIN…' : '', true);
     var r = null;
     try {
       r = await rpc('fm_login', { p_member: pick.id, p_pin: digits, p_new: !!isNew, p_device: (navigator.userAgent || '').slice(0, 150) }, 1);
@@ -504,10 +514,11 @@
     $('fmgKeys').querySelectorAll('button').forEach(function (b) { b.disabled = false; });
     if (r && r.token) {
       saveSession(r.token, { m: r.member, u: r.uid, r: r.role, n: r.name, s: !!r.sharpe });
-      setMsg('You’re in.', true);
+      setMsg('');
+      $('fmgDots').classList.add('ok');
       var g = $('fmGate');
-      g.classList.add('out');
-      setTimeout(function () { g.remove(); }, 300);
+      setTimeout(function () { g.classList.add('out'); }, 250);
+      setTimeout(function () { g.remove(); }, 650);
       document.documentElement.classList.remove('fm-locked');
       start();
       return;
@@ -533,7 +544,7 @@
     document.body.appendChild(g);
     g.addEventListener('click', function (e) {
       var nb = e.target.closest('[data-mid]');
-      if (nb) { var m = roster.members.find(function (x) { return x.id === nb.dataset.mid; }); if (m) showPin(m); return; }
+      if (nb) { var m = roster.members.find(function (x) { return x.id === nb.dataset.mid; }); if (m) { nb.classList.add('sel'); setTimeout(function () { showPin(m); }, 140); } return; }
       var kb = e.target.closest('[data-k]');
       if (kb) press(kb.dataset.k);
     });
