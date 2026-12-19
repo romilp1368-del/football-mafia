@@ -1257,7 +1257,7 @@ function personHTML({m,s},i,rv){
  }).join('');
  const crows=s.all.map(b=>{const k=fmtKo(b.kickoff);if(isVote(b))return `<div class="crow"><div><b>${esc(b.pick||'—')}</b> · ${esc(b.match)}<span class="sm">${esc(k.d)} · voting, not bought yet</span></div><div class="amt">—</div></div>`;const sh=shareOf(b,m.id),p=sh.v-sh.c,hc=covered(b)?houseShare(b,m.id):0,res=b.status==='open'?`open, now ${fin(b.now)?b.now:(b.price|0)}¢`:b.status==='won'?(donated(b)?'won, profit donated'+dstar():'won'):b.status==='lost'?(hc?(donated(b)?'lost, covered by donated profit'+dstar():`lost, the house covered ${money(hc)}`):'lost'):`sold at ${b.exit|0}¢`;return `<div class="crow"><div><b>${esc(b.pick||'—')}</b> · ${esc(b.match)}${b.parent?' (partial)':''}<span class="sm">${esc(k.d)} · ${n(b)} × ${b.price|0}¢${sh.k>1?(sh.uneven?` · ${Math.round(100*sh.w/sh.W)}% theirs`:' split '+sh.k+' ways'):''} · their cost ${money(hc||sh.c)} · ${esc(res)}</span>${proofLink(b)}</div><div class="amt ${cls(p)}">${signed(p)}</div></div>`}).join('');
  const histT=s.all.length?`<div class="clist only-phone">${crows}</div><div class="hist only-desk"><table class="stack"><thead><tr><th>Date</th><th>Match</th><th>Pick</th><th class="r">Size</th><th class="r">Their cost</th><th>Result</th><th class="r">Their P/L</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="sm" style="margin:0">No picks yet.</p>';
- const box=admin?`<div class="money" data-mid="${id}"><input type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount for ${esc(m.name)}"><button class="btn" type="button" data-act="add">Add money</button><button class="btn" type="button" data-act="out">Take out</button>${owner?'<button class="btn" type="button" data-act="bonus">Bonus from slush</button>':''}<span class="merr" role="alert"></span></div>`:'';
+ const box=owner?`<div class="money" data-mid="${id}"><input type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount for ${esc(m.name)}"><button class="btn" type="button" data-act="add">Put in</button><button class="btn" type="button" data-act="out">Take out</button>${owner?'<button class="btn" type="button" data-act="bonus">Bonus from slush</button>':''}<span class="merr" role="alert"></span></div>`:'';
  return `<details class="p${i===0?' lead':''}" data-mid="${id}"${openSet.has(m.id)?' open':''}><summary><div class="row">
   <span class="pos">${i+1}</span>
   <span><span class="nm">${esc(m.name)}</span><span class="sm mb"> · ${money(s.now)}</span>${badgeBox(m.id)}<span class="form">${s.form.map(f=>`<i class="${f}">${f}</i>`).join('')}</span></span>
@@ -1680,7 +1680,7 @@ $('stand').addEventListener('click',async e=>{
  if(poolCached){er.textContent='Still syncing. Try again in a second.';return}
  const ms=members(),m=ms.find(x=>x.id===mid);if(!m)return;
  const act=bt.dataset.act,t=Date.now();
- if(act==='bonus'&&!owner){er.textContent='Only the pool owner can give bonuses.';return}
+ if(!owner){er.textContent='Only the pool owner can move money.';return}
  if(act==='out'&&amtC>stats(m).cash){er.textContent=`${m.name} only has ${money(stats(m).cash)} in cash.`;return}
  if(act==='bonus'&&amtC>slushBal()){er.textContent=`The slush fund only has ${money(slushBal())}.`;return}
  const dep=act==='bonus'?{amount:amt,at:t,kind:'bonus'}:{amount:act==='out'?-amt:amt,at:t};
@@ -1689,8 +1689,8 @@ $('stand').addEventListener('click',async e=>{
  busy=true;bt.disabled=true;
  try{
   await db.doc('pool/main').update(patch);
-  postBot([{text:act==='bonus'?`${m.name} got a ${usd(amtC)} bonus from the slush fund.`:`${m.name} ${act==='out'?'took out':'added'} ${usd(amtC)}.`,t:act==='bonus'?'bonus':'money'}]);queuePoint();
- }catch(x){er.textContent='Couldn’t save that. Only the pool admin and editors can change balances.';bt.disabled=false}
+  postBot([{text:act==='bonus'?`${m.name} got a ${usd(amtC)} bonus from the slush fund.`:`${m.name} ${act==='out'?'took out':'put in'} ${usd(amtC)}.`,t:act==='bonus'?'bonus':'money'}]);queuePoint();
+ }catch(x){er.textContent='Couldn’t save that. Only the pool owner can move money.';bt.disabled=false}
  finally{busy=false}
 });
 /* weekly prizes: owner pays the week's top 3 from the slush fund */
