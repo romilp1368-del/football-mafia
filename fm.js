@@ -49,7 +49,7 @@
   var loginP = new Promise(function (r) { loginDone = r; });
 
   function saveSession(tok, me) {
-    S = { token: tok, uid: me.u, member: me.m, role: me.r, name: me.n };
+    S = { token: tok, uid: me.u, member: me.m, role: me.r, name: me.n, sharpe: !!me.s };
     LS.set(TK, tok);
     LS.set(MEK, JSON.stringify(me));
   }
@@ -66,10 +66,12 @@
   function checkMe(me) {
     if (!S || !me || !me.m) return;
     var roleChanged = me.r !== S.role || me.m !== S.member;
-    if (me.n !== S.name || roleChanged) {
+    if (me.n !== S.name || roleChanged || !!me.s !== S.sharpe) {
       LS.set(MEK, JSON.stringify(me));
       S.name = me.n;
+      S.sharpe = !!me.s;
       paintAccount();
+      paintSharpe();
     }
     if (roleChanged) location.reload();
   }
@@ -362,6 +364,14 @@
       '.fm-off{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:900;background:#3a1512;color:#ffd9d4;border:1px solid #7a2a22;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}' +
       '.fm-noimg{min-height:60px;border:1px dashed var(--line);border-radius:10px;padding:10px}' +
       '#proofDlg{padding:20px}' +
+      'body.fm-has-sharpe .tabbar{grid-template-columns:repeat(5,1fr)}' +
+      '.tabbar a.fm-sharpe-tab:not([hidden]){display:flex}.tabbar a.fm-sharpe-tab{position:relative;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);font-weight:600;font-size:13px;text-decoration:none;border-radius:12px}' +
+      '.tabbar a.fm-sharpe-tab svg{width:24px;height:24px}' +
+      'a.fm-sharpe-link:not([hidden]){display:inline-flex}a.fm-sharpe-link{align-items:center;gap:6px;text-decoration:none;background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}' +
+      'body[data-layout=phone] a.fm-sharpe-link{display:none}' +
+      '.fm-dotnew:not([hidden]){display:inline-block}.fm-dotnew{width:8px;height:8px;border-radius:50%;background:#ff5a4e}' +
+      '#acctSharpe:not([hidden]){display:inline-flex;align-items:center;text-decoration:none}' +
+      '.fm-chk input{width:20px;height:20px;accent-color:#0e6a39}' +
       '#fmLoginsDlg table{margin:0}#fmLoginsDlg td{vertical-align:middle}#fmLoginsDlg .btn{min-height:36px;padding:0 10px;font-size:14px;margin:2px 0}#fmLoginsDlg select{min-height:36px;width:auto;border-radius:8px;padding:0 6px}';
   }
   function setMsg(t, ok) { var m = $('fmgMsg'); if (m) { m.textContent = t || ''; m.className = 'fmg-msg' + (ok ? ' ok' : ''); } }
@@ -440,7 +450,7 @@
     busyGate = false;
     $('fmgKeys').querySelectorAll('button').forEach(function (b) { b.disabled = false; });
     if (r && r.token) {
-      saveSession(r.token, { m: r.member, u: r.uid, r: r.role, n: r.name });
+      saveSession(r.token, { m: r.member, u: r.uid, r: r.role, n: r.name, s: !!r.sharpe });
       setMsg('You’re in.', true);
       var g = $('fmGate');
       g.classList.add('out');
@@ -528,7 +538,7 @@
     d = document.createElement('dialog');
     d.id = 'fmLoginsDlg';
     d.innerHTML = '<div class="dlg"><h3>Logins</h3>' +
-      '<p class="sm" style="margin:0">Everyone signs in with their name and a 4-digit PIN. If someone forgets theirs, reset it and they pick a new one the next time they open the app. “View + chat” players can read everything and chat but can’t change picks or balances.</p>' +
+      '<p class="sm" style="margin:0">Everyone signs in with their name and a 4-digit PIN. If someone forgets theirs, reset it and they pick a new one the next time they open the app. “View + chat” players can read everything and chat but can’t change picks or balances. Tick <b>Sharpe</b> for the friends who can open your trading account page; nobody else can see it.</p>' +
       '<div id="fmLoginsList"><p class="sm">Loading…</p></div><p class="err" id="fmLoginsErr" role="alert"></p>' +
       '<div style="text-align:right"><button class="btn" type="button" id="fmLoginsClose">Close</button></div></div>';
     document.body.appendChild(d);
@@ -547,6 +557,8 @@
     d.addEventListener('change', async function (e) {
       var s = e.target.closest('select[data-mid]');
       if (s) await adminDo('set_role', s.dataset.mid, s.value);
+      var c = e.target.closest('input[data-sharpe]');
+      if (c) await adminDo('sharpe', c.dataset.sharpe, c.checked ? 'on' : 'off');
     });
     return d;
   }
@@ -570,13 +582,14 @@
       var m = Math.round((Date.now() - ms) / 60000);
       return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
     };
-    list.innerHTML = '<table class="stack"><thead><tr><th>Player</th><th>PIN</th><th>Last seen</th><th>Access</th><th></th></tr></thead><tbody>' +
+    list.innerHTML = '<table class="stack"><thead><tr><th>Player</th><th>PIN</th><th>Last seen</th><th>Access</th><th>Sharpe</th><th></th></tr></thead><tbody>' +
       rows.map(function (r) {
         var me = r.id === S.member;
         return '<tr><td><b>' + esc(r.name) + '</b>' + (me ? ' (you)' : '') + '</td>' +
           '<td>' + (r.locked ? 'Locked' : r.hasPin ? 'Set' : 'Not yet') + '</td>' +
           '<td>' + esc(ago(r.lastSeen)) + (r.devices ? ' · ' + r.devices + (r.devices === 1 ? ' device' : ' devices') : '') + '</td>' +
           '<td>' + (me || r.role === 'owner' ? 'Owner' : '<select data-mid="' + esc(r.id) + '" aria-label="Access for ' + esc(r.name) + '"><option value="editor"' + (r.role === 'editor' ? ' selected' : '') + '>Can edit</option><option value="player"' + (r.role === 'player' ? ' selected' : '') + '>View + chat</option></select>') + '</td>' +
+          '<td>' + (me || r.role === 'owner' ? 'Always' : '<label class="fm-chk"><input type="checkbox" data-sharpe="' + esc(r.id) + '"' + (r.sharpe ? ' checked' : '') + ' aria-label="' + esc(r.name) + ' can see Sharpe Money"></label>') + '</td>' +
           '<td class="r">' + (me ? '' : (r.hasPin || r.locked ? '<button class="btn" type="button" data-la="reset_pin" data-mid="' + esc(r.id) + '">Reset PIN</button> ' : '') + (r.devices ? '<button class="btn" type="button" data-la="sign_out" data-mid="' + esc(r.id) + '">Sign out</button>' : '')) + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
@@ -600,12 +613,62 @@
 
   /* ---------- start ---------- */
   var started = false;
+  var PAGE = window.FM_PAGE || 'board', readyCbs = [];
   function start() {
     if (started) return;
     started = true;
     loginDone();
-    wireAccount();
-    pull();
+    if (PAGE === 'board') {
+      wireAccount();
+      paintSharpe();
+      pull();
+      syncP.then(sharpeBadge);
+    } else {
+      readyCbs.forEach(function (cb) { try { cb(clone(S)); } catch (e) { setTimeout(function () { throw e; }); } });
+    }
+  }
+  function onReady(cb) {
+    if (started && S && PAGE !== 'board') { try { cb(clone(S)); } catch (e) { setTimeout(function () { throw e; }); } return; }
+    readyCbs.push(cb);
+  }
+
+  /* ---------- links to Sharpe Money for the people who can see it ---------- */
+  function paintSharpe() {
+    if (PAGE !== 'board' || !document.body) return;
+    var on = !!(S && S.sharpe);
+    document.body.classList.toggle('fm-has-sharpe', on);
+    var bar = document.querySelector('nav.tabbar');
+    var tab = document.getElementById('fmSharpeTab');
+    if (on && bar && !tab) {
+      tab = document.createElement('a');
+      tab.id = 'fmSharpeTab'; tab.href = 'sharpe.html'; tab.className = 'fm-sharpe-tab';
+      tab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Trades<span class="tbadge" id="fmSharpeBadge" hidden></span>';
+      bar.appendChild(tab);
+    }
+    if (tab) tab.hidden = !on;
+    var tools = document.querySelector('.topbar .tools') || document.querySelector('.topbar .tbr');
+    var link = document.getElementById('fmSharpeLink');
+    if (on && tools && !link) {
+      link = document.createElement('a');
+      link.id = 'fmSharpeLink'; link.href = 'sharpe.html'; link.className = 'btn fm-sharpe-link only-desk-fm';
+      link.innerHTML = 'Sharpe Money<span class="fm-dotnew" id="fmSharpeDot" hidden></span>';
+      tools.appendChild(link);
+    }
+    if (link) link.hidden = !on;
+    var acct = document.getElementById('acctSharpe'); if (acct) acct.hidden = !on;
+  }
+  async function sharpeBadge() {
+    if (!S || !S.sharpe) return;
+    try {
+      var r = await rpc('fm_sharpe', { p_token: S.token, p_since: 0 }, 0);
+      if (!r || r.error) return;
+      var act = (r.docs || []).find(function (d) { return d.p === 'sharpe/activity'; });
+      var items = (act && act.d && act.d.items) || [];
+      var seen = Number(LS.get('fm-sharpe-seen')) || 0;
+      var fresh = seen ? items.filter(function (t) { return (t.at || 0) > seen; }).length : 0;
+      var b = $('fmSharpeBadge'); if (b) { b.hidden = !fresh; b.textContent = fresh > 99 ? '99+' : fresh; }
+      var d = $('fmSharpeDot'); if (d) d.hidden = !fresh;
+    } catch (e) {}
   }
   function boot() {
     var st = document.createElement('style');
@@ -623,5 +686,6 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 
-  window.FM = Object.freeze({ hydrate: hydrate, logout: logout, session: function () { return S ? clone(S) : null; } });
+  window.FM = Object.freeze({ hydrate: hydrate, logout: logout, session: function () { return S ? clone(S) : null; },
+    rpc: function (fn, args) { return rpc(fn, args, 1); }, onReady: onReady });
 })();
