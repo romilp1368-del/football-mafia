@@ -1028,9 +1028,9 @@ div.pks{cursor:default}
     $('pkHint').textContent = pk.ante ? 'You’ll need ' + money(pk.ante) + ' more to Play after you see your cards.' : 'Pick a chip, then tap Ante. Pair Plus is optional.';
   }
   function pkClearTable() { clearCards($('pkD')); clearCards($('pkP')); $('pkDR').textContent = ''; $('pkPR').textContent = ''; $('pkDR').className = 'tot'; $('pkPR').className = 'tot'; ['pkD', 'pkP'].forEach(function (k) { $(k).classList.remove('win', 'dim'); }); pkTab(''); }
-  var RANKS = ['High card', 'Pair', 'Flush', 'Straight', 'Three of a kind', 'Straight flush'];
+  var P3RANKS = ['High card', 'Pair', 'Flush', 'Straight', 'Three of a kind', 'Straight flush'];
   function rankPill(el, txt) {
-    var k = RANKS.indexOf(String(txt || '').split(' · ')[0]);
+    var k = P3RANKS.indexOf(String(txt || '').split(' · ')[0]);
     el.textContent = txt || ''; el.className = 'tot' + (k >= 3 ? ' good' : k >= 1 ? ' ok' : '');
   }
   function pkTab(r) { $$('#pkTab [data-r]').forEach(function (x) { x.classList.toggle('hit', x.dataset.r === r); }); }
