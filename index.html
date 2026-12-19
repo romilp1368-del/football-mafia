@@ -917,10 +917,12 @@ function stats(m){
 function totals(){
  const ms=members();
  /* the slush fund is kept separate: it is not part of the pot, the pool's worth or the chart */
- const potC=ms.length?ms.reduce((t,m)=>t+putIn(m),0):Math.round((Number(pool?.pot)||0)*100);
+ /* the pot is the money players put in themselves; bonuses and money the owner adds count as profit */
+ const inAll=ms.length?ms.reduce((t,m)=>t+putIn(m),0):Math.round((Number(pool?.pot)||0)*100);
+ const potC=ms.length?ms.reduce((t,m)=>t+putIn(m)-bonusIn(m)-addIn(m),0):inAll;
  let spent=0,back=0,openV=0,openPay=0,openN=0;
  for(const b of bets){if(unbought(b))continue;spent+=cost(b);if(b.status==='open'){openV+=value(b);openPay+=n(b)*100;openN++}else back+=value(b)}
- const cash=potC-spent+back;
+ const cash=inAll-spent+back;
  return{potC,cash,openV,openPay,openN,now:cash+openV};
 }
 const standings=()=>members().map(m=>({m,s:stats(m)})).sort((a,b)=>b.s.pl-a.s.pl||b.s.now-a.s.now||a.m.name.localeCompare(b.m.name));
@@ -1255,15 +1257,15 @@ function personHTML({m,s},i,rv){
  const chart=bp?`<div class="pchart ${cls(s.pl)}"><p class="sub2" style="color:var(--ink)">Worth over time <span class="sm">· dashed line is money in</span></p><svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${bp.area}"/><path class="b" d="${bp.base}"/><path class="l" d="${bp.line}"/></svg><div class="axis2"><span>Start ${money(pp[0].v)}${pp.length>1?' · '+esc(short(pp[0].t)):''}</span><span>Now ${money(s.now)}</span></div></div>`:'';
  const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
  const h2h=rv.filter(r=>r.x===m.id||r.y===m.id).map(r=>{const me=r.x===m.id,mw=me?r.xw:r.yw,ow=me?r.yw:r.xw,o=me?r.y:r.x;return `<span class="${mw>ow?'up':mw<ow?'down':''}">vs ${esc(nameOf(o))} ${mw}–${ow}</span>`}).join('');
- const rows=s.all.map(b=>{
+ const rows=mergeX(s.all,m,false,b=>{
   const k=fmtKo(b.kickoff);
   if(isVote(b))return `<tr class="o"><td><b>${esc(b.pick||'—')}</b><span class="hsub">${esc(b.match)} · ${esc(k.d)}</span></td><td class="r">—</td><td class="r">—</td><td>Voting</td><td class="r">—</td></tr>`;
   const sh=shareOf(b,m.id),p=sh.v-sh.c,hc=covered(b)?houseShare(b,m.id):0;
   const res=b.status==='open'?`Open · ${fin(b.now)?b.now:(b.price|0)}¢`:b.status==='won'?(donated(b)?'Won · profit donated'+dstar():'Won'):b.status==='lost'?(hc?(donated(b)?'Lost · covered by donated profit'+dstar():`Lost · the house covered ${money(hc)}`):'Lost'):`Sold at ${b.exit|0}¢`;
   return `<tr${b.status==='open'?' class="o"':''}><td><b>${esc(b.pick||'—')}</b><span class="hsub">${esc(b.match)}${b.parent?' (partial)':''} · ${esc(k.d)}</span></td><td class="r nw">${n(b)} × ${b.price|0}¢${sh.k>1?`<span class="hsub">${sh.uneven?Math.round(100*sh.w/sh.W)+'% theirs':'1/'+sh.k+' theirs'}</span>`:''}</td><td class="r nw">${money(hc||sh.c)}</td><td>${esc(res)}${proofLink(b)}</td><td class="r nw ${cls(p)}">${signed(p)}</td></tr>`;
- }).join('');
- const crows=s.all.map(b=>{const k=fmtKo(b.kickoff);if(isVote(b))return `<div class="crow"><div><b>${esc(b.pick||'—')}</b> · ${esc(b.match)}<span class="sm">${esc(k.d)} · voting, not bought yet</span></div><div class="amt">—</div></div>`;const sh=shareOf(b,m.id),p=sh.v-sh.c,hc=covered(b)?houseShare(b,m.id):0,res=b.status==='open'?`open, now ${fin(b.now)?b.now:(b.price|0)}¢`:b.status==='won'?(donated(b)?'won, profit donated'+dstar():'won'):b.status==='lost'?(hc?(donated(b)?'lost, covered by donated profit'+dstar():`lost, the house covered ${money(hc)}`):'lost'):`sold at ${b.exit|0}¢`;return `<div class="crow"><div><b>${esc(b.pick||'—')}</b> · ${esc(b.match)}${b.parent?' (partial)':''}<span class="sm">${esc(k.d)} · ${n(b)} × ${b.price|0}¢${sh.k>1?(sh.uneven?` · ${Math.round(100*sh.w/sh.W)}% theirs`:' split '+sh.k+' ways'):''} · their cost ${money(hc||sh.c)} · ${esc(res)}</span>${proofLink(b)}</div><div class="amt ${cls(p)}">${signed(p)}</div></div>`}).join('');
- const histT=s.all.length?`<div class="clist only-phone">${crows}</div><div class="hist only-desk"><table class="stack"><thead><tr><th>Pick</th><th class="r">Size</th><th class="r">Their cost</th><th>Result</th><th class="r">Their P/L</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="sm" style="margin:0">No picks yet.</p>';
+ });
+ const crows=mergeX(s.all,m,true,b=>{const k=fmtKo(b.kickoff);if(isVote(b))return `<div class="crow"><div><b>${esc(b.pick||'—')}</b> · ${esc(b.match)}<span class="sm">${esc(k.d)} · voting, not bought yet</span></div><div class="amt">—</div></div>`;const sh=shareOf(b,m.id),p=sh.v-sh.c,hc=covered(b)?houseShare(b,m.id):0,res=b.status==='open'?`open, now ${fin(b.now)?b.now:(b.price|0)}¢`:b.status==='won'?(donated(b)?'won, profit donated'+dstar():'won'):b.status==='lost'?(hc?(donated(b)?'lost, covered by donated profit'+dstar():`lost, the house covered ${money(hc)}`):'lost'):`sold at ${b.exit|0}¢`;return `<div class="crow"><div><b>${esc(b.pick||'—')}</b> · ${esc(b.match)}${b.parent?' (partial)':''}<span class="sm">${esc(k.d)} · ${n(b)} × ${b.price|0}¢${sh.k>1?(sh.uneven?` · ${Math.round(100*sh.w/sh.W)}% theirs`:' split '+sh.k+' ways'):''} · their cost ${money(hc||sh.c)} · ${esc(res)}</span>${proofLink(b)}</div><div class="amt ${cls(p)}">${signed(p)}</div></div>`});
+ const histT=rows?`<div class="clist only-phone">${crows}</div><div class="hist only-desk"><table class="stack"><thead><tr><th>Pick</th><th class="r">Size</th><th class="r">Their cost</th><th>Result</th><th class="r">Their P/L</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="sm" style="margin:0">No picks yet.</p>';
  const box=owner?`<div class="money" data-mid="${id}"><input type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount for ${esc(m.name)}"><button class="btn" type="button" data-act="add">Put in</button><button class="btn" type="button" data-act="out">Take out</button>${owner?'<button class="btn" type="button" data-act="bonus">Bonus from slush</button>':''}<span class="merr" role="alert"></span></div>`:'';
  return `<details class="p${i===0?' lead':''}" data-mid="${id}"${openSet.has(m.id)?' open':''}><summary><div class="row">
   <span class="pos">${i+1}</span>
@@ -1305,12 +1307,11 @@ setInterval(()=>{
   el.textContent=rvxCd(el.dataset.ko);
  }
 },1000);
-/* return on settled picks: profit as a share of what the person put into them */
+/* return: P/L (bonuses and money added count as profit) as a share of the money the player put in themselves */
 function roiTag(id){
- let c=0,v=0;
- for(const b of bets){if(unbought(b)||!['won','lost','sold'].includes(b.status)||!backersOf(b).includes(id))continue;const s=shareOf(b,id);c+=s.c;v+=s.v}
- if(c<=0)return '';
- const p=Math.round((v-c)/c*100);
+ const m=members().find(x=>x.id===id);if(!m)return '';
+ const s=stats(m),base=s.inC-s.bonus-s.add;if(base<=0)return '';
+ const p=Math.round(100*s.pl/base);
  return `<small style="display:block;font-size:11px;font-weight:500;opacity:.8">${p>0?'+':''}${p}% return</small>`;
 }
 /* how fresh an open game's prices are; old prices during a live game get a warning */
@@ -1637,13 +1638,22 @@ function render(){
  if(tipFor&&!tipFor.isConnected)hideTip();
 }
 
+/* bonuses and money the owner put in show in a player's bet history as profit, in date order */
+function mergeX(list,m,phone,fn){
+ const xs=deps(m).filter(d=>(d.kind==='bonus'||d.kind==='profit')&&Number(d.amount)>0).map(d=>({at:Number(d.at)||0,c:Math.round(Number(d.amount)*100),k:d.kind})).sort((a,b)=>b.at-a.at);
+ const row=x=>{const lab=x.k==='bonus'?'Bonus from slush':'Money added',sub='counts as profit'+(x.at?' · '+short(x.at):'');return phone?`<div class="crow"><div><b>${lab}</b><span class="sm">${esc(sub)}</span></div><div class="amt up">${signed(x.c)}</div></div>`:`<tr><td><b>${lab}</b><span class="hsub">${esc(sub)}</span></td><td class="r">—</td><td class="r">—</td><td>${x.k==='bonus'?'Bonus':'Added'}</td><td class="r nw up">${signed(x.c)}</td></tr>`};
+ let out='',i=0;
+ for(const b of list){if(b.status!=='open'&&!isVote(b))while(i<xs.length&&xs[i].at>when(b))out+=row(xs[i++]);out+=fn(b)}
+ while(i<xs.length)out+=row(xs[i++]);
+ return out;
+}
 /* ---------- history points for the charts (written after each change by whoever made it) ---------- */
 let recT=null;
 function queuePoint(){if(!admin||!db)return;clearTimeout(recT);recT=setTimeout(recordPoint,1500)}
 async function recordPoint(){
  const ms=members();if(!ms.length||!db)return;
  const t=totals(),players={},ins={};
- for(const m of ms){const s=stats(m);players[m.id]=s.now;ins[m.id]=s.inC}
+ for(const m of ms){const s=stats(m);players[m.id]=s.now;ins[m.id]=s.inC-s.bonus-s.add}
  const last=hist[hist.length-1];
  if(last&&last.total===t.now&&last.pot===t.potC&&ms.every(m=>last.players?.[m.id]===players[m.id]&&last.ins?.[m.id]===ins[m.id]))return;
  try{await db.doc('hist/h'+rid()).set({at:Date.now(),total:t.now,pot:t.potC,players,ins})}catch(x){}
