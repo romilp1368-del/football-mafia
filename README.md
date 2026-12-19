@@ -12,7 +12,7 @@ The pool's app: standings, picks, the worth chart and the group chat, open to th
    - **iPhone:** Share button → **Add to Home Screen**
    - **Android:** browser menu (⋮) → **Add to Home screen** or **Install app**
 
-Five wrong PINs in a row locks that name for 15 minutes. Forgot your PIN? Ask the owner to reset it.
+Five wrong PINs in a row lock that name for 15 minutes; ten wrong in a day lock it for 24 hours. Forgot your PIN? Ask the owner to reset it.
 
 ## For the owner
 

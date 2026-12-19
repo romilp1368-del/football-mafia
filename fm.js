@@ -484,7 +484,7 @@
     var er = (r && r.error) || 'network';
     digits = '';
     if (er === 'wrong_pin') { shake(); setMsg('Wrong PIN. ' + r.left + (r.left === 1 ? ' try' : ' tries') + ' left before a 15-minute lock.'); }
-    else if (er === 'locked') { shake(); setMsg('Too many wrong tries. Try again in ' + r.minutes + ' min, or ask ' + ownerName() + ' to reset your PIN.'); }
+    else if (er === 'locked') { shake(); setMsg('Too many wrong tries. Try again in ' + (r.minutes >= 60 ? Math.round(r.minutes / 60) + ' hours' : r.minutes + ' min') + ', or ask ' + ownerName() + ' to reset your PIN.'); }
     else if (er === 'pin_exists') { mode = 'enter'; pick.hasPin = true; setMsg('This name already has a PIN. Enter it, or ask ' + ownerName() + ' to reset it.'); }
     else if (er === 'no_pin') { mode = 'set1'; pick.hasPin = false; setMsg('No PIN yet for this name. Pick one.'); }
     else if (er === 'no_member') { setMsg('That name isn’t in the pool anymore.'); setTimeout(loadRoster, 1200); return; }
