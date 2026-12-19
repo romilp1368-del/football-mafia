@@ -193,6 +193,26 @@ div.pks{cursor:default}
 .ring .stack{width:36px;height:36px}.ring .stack .chip{width:36px;height:36px;font-size:10px}
 .pks.won .ring{box-shadow:0 0 0 2px var(--goldhi),0 0 26px -4px rgba(212,178,94,.7)}
 .pks.lost .ring{opacity:.45}
+.ring .stack .chip{animation:drop .32s cubic-bezier(.2,.9,.3,1.3) both}
+.pks.won .ring{animation:glow 1.4s ease-in-out 2}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--goldhi),0 0 40px 2px rgba(212,178,94,.85)}}
+.pks.won .amt{color:var(--goldhi)}
+.tot.good{background:linear-gradient(180deg,#e2c574,#b9933f);color:#1a1405;border-color:transparent;animation:pop .45s cubic-bezier(.2,.9,.3,1.4)}
+.tot.ok{border-color:var(--goldhi);color:var(--goldhi)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.hand.win .card{box-shadow:0 0 0 2px var(--goldhi),0 10px 28px -6px rgba(212,178,94,.7)}
+.hand.dim .card{filter:saturate(.4) brightness(.7);transition:filter .5s}
+.ptab{max-width:420px;margin:12px auto 4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:12.5px}
+.ptab>div{display:grid;grid-template-columns:1.6fr 1fr 1fr;padding:6px 12px;border-top:1px solid var(--line);transition:background .3s,color .3s}
+.ptab>div span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.ptab .ph{border-top:0;font:600 10.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.ptab .hit{background:rgba(212,178,94,.16);color:var(--goldhi);font-weight:600}
+.tpriv{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:18px auto 4px;max-width:300px;color:rgba(243,220,154,.85)}
+.tpriv svg{width:28px;height:28px}
+.tpriv b{font:600 14px/1.2 var(--sans);color:#fff}
+.tpriv span{font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.7)}
+.tseat .act{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:rgba(243,220,154,.7);min-height:11px}
+.tseat .act.play{color:var(--goldhi)}.tseat .act.fold{color:rgba(255,255,255,.45)}
 /* ---------- replays of other players' games ---------- */
 .rp{animation:rpin .35s ease-out both}
 .rp.out{opacity:0;transform:translateY(-6px);transition:opacity .5s,transform .5s}
@@ -204,6 +224,38 @@ div.pks{cursor:default}
 .rpn small{display:block;font:600 13px/1.3 var(--sans);margin-top:6px}
 .rp .two{flex-wrap:wrap}
 .rp .rr{margin-top:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s}.rp .rr.on{opacity:1}
+/* ---------- chat ---------- */
+.chat{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;overscroll-behavior:contain}
+.chat .m{max-width:85%;align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:14px 14px 14px 4px;padding:7px 11px;font-size:14px;line-height:1.4;word-wrap:break-word;position:relative}
+.chat .m.me{align-self:flex-end;background:rgba(212,178,94,.14);border-color:rgba(212,178,94,.3);border-radius:14px 14px 4px 14px}
+.chat .m b{display:block;font-size:12px;color:var(--goldhi);font-weight:600;margin-bottom:1px}
+.chat .m small{color:var(--mut);font-size:11px;margin-left:6px}
+.chat .m .x{position:absolute;top:2px;right:6px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;padding:2px;opacity:0}
+.chat .m:hover .x,.chat .m:focus-within .x{opacity:1}
+.chat .none{color:var(--mut);font-size:13.5px;text-align:center;padding:16px 0}
+.chatform{display:flex;gap:8px;margin-top:10px}
+.chatform input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;padding:0 14px}
+.chatform .btn{flex:none;min-height:46px;padding:0 18px}
+/* ---------- shared tables ---------- */
+.tpick{width:max-content;max-width:100%;margin-bottom:12px}
+.tstat{text-align:center;font:600 13px/1.3 var(--sans);letter-spacing:.06em;color:var(--goldhi);min-height:18px;margin-bottom:10px}
+.tseats{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px;--cw:46px}
+.tseat{width:clamp(118px,30%,150px);min-height:150px;border-radius:16px;border:1px dashed rgba(243,220,154,.3);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;transition:box-shadow .2s,background .2s}
+.tseat.on{border-style:solid;border-color:rgba(243,220,154,.35);background:rgba(0,0,0,.14)}
+.tseat.me{border-color:rgba(243,220,154,.7)}
+.tseat.turn{box-shadow:0 0 0 2px var(--goldhi),0 0 26px -6px rgba(212,178,94,.8)}
+.tseat .nm{font:600 13px/1.2 var(--sans);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tseat .nm.open{color:rgba(243,220,154,.45);font-weight:500}
+.tseat .bt{display:flex;align-items:center;gap:6px;min-height:28px;font-size:12.5px;color:#fff}
+.tseat .bt .stack{width:26px;height:26px}.tseat .bt .stack .chip{width:26px;height:26px;font-size:8.5px}
+.tseat .hs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tseat .hand{min-height:calc(var(--cw) * 1.4)}
+.tseat .tot{height:22px;font-size:12.5px;min-width:30px}
+.tseat .rs{font:600 12.5px/1 var(--sans);min-height:14px}
+.tseat .rs span{display:inline-block;animation:pop .45s cubic-bezier(.2,.9,.3,1.4)}
+@media (max-width:560px){.tseats{gap:8px;--cw:40px}.tseat{width:calc(50% - 4px)}}
+@media (min-width:1100px){.tseats{--cw:54px}}
+.games{overflow-x:auto;scrollbar-width:none}.games::-webkit-scrollbar{display:none}
 /* ---------- side panels ---------- */
 .side{display:grid;gap:18px;align-content:start}
 .panel{background:linear-gradient(180deg,#0e1624,#0b111c);border:1px solid var(--line);border-radius:18px;padding:18px}
@@ -300,6 +352,7 @@ div.pks{cursor:default}
     <button type="button" data-g="bac" aria-pressed="false">Baccarat</button>
     <button type="button" data-g="rl" aria-pressed="false">Roulette</button>
     <button type="button" data-g="pk" aria-pressed="false">Poker</button>
+    <button type="button" data-g="tb" aria-pressed="false">With friends</button>
    </div>
 
    <!-- blackjack -->
@@ -393,6 +446,14 @@ div.pks{cursor:default}
      <div class="zone"><div class="hand" id="pkP"></div><span class="tot" id="pkPR"></span></div>
      <div class="res" id="pkRes" aria-live="polite"><div class="r1"></div><div class="r2"></div></div>
     </div>
+    <div class="ptab" id="pkTab" aria-label="Pay table">
+     <div class="ph"><span>Hand</span><span>Pair Plus</span><span>Ante bonus</span></div>
+     <div data-r="Straight flush"><span>Straight flush</span><span>40 : 1</span><span>5 : 1</span></div>
+     <div data-r="Three of a kind"><span>Three of a kind</span><span>30 : 1</span><span>4 : 1</span></div>
+     <div data-r="Straight"><span>Straight</span><span>6 : 1</span><span>1 : 1</span></div>
+     <div data-r="Flush"><span>Flush</span><span>3 : 1</span><span>·</span></div>
+     <div data-r="Pair"><span>Pair</span><span>1 : 1</span><span>·</span></div>
+    </div>
     <div id="pkBetUI">
      <div class="tray" data-tray="pk"></div>
      <div class="hint" id="pkHint">Pick a chip, then tap Ante. Pair Plus is optional.</div>
@@ -408,6 +469,51 @@ div.pks{cursor:default}
     <div class="err" id="pkErr"></div>
     <details class="rules"><summary>Rules</summary><p>Put chips on Ante and see your three cards, then Play (match your Ante) or Fold. You need chips for the Play bet before the deal. The dealer plays with queen high or better. If not, your Ante pays 1 to 1 and Play comes back. Otherwise the better hand wins Ante and Play at 1 to 1. Ante bonus: straight 1 to 1, three of a kind 4 to 1, straight flush 5 to 1. Pair Plus pays on your own hand: pair 1, flush 3, straight 6, three of a kind 30, straight flush 40 to 1. Best to worst: straight flush, three of a kind, straight, flush, pair, high card.</p></details>
    </section>
+
+   <!-- shared tables -->
+   <section id="g-tb" hidden>
+    <div class="seg tpick" role="group" aria-label="Table" id="tPick"><button type="button" data-t="bj" aria-pressed="true">Blackjack table</button><button type="button" data-t="bac" aria-pressed="false">Baccarat table</button><button type="button" data-t="pk" aria-pressed="false">Poker table</button></div>
+    <div class="table" id="tTable">
+     <div class="tstat" id="tStat" aria-live="polite">&nbsp;</div>
+     <div class="zone" id="tDealerZone"><span class="zlab">Dealer</span><div class="hand" id="tDealer"></div><span class="tot" id="tDT"></span></div>
+     <div class="bacrow" id="tBacZone" hidden>
+      <div class="zone"><span class="zlab">Player</span><div class="hand" id="tBP"></div><span class="tot" id="tBPT"></span></div>
+      <div class="zone"><span class="zlab">Banker</span><div class="hand" id="tBB"></div><span class="tot" id="tBBT"></span></div>
+     </div>
+     <div class="zone" id="tPkZone" hidden><span class="zlab">Dealer</span><div class="hand" id="tPkD"></div><span class="tot" id="tPkDR"></span></div>
+     <div class="tpriv" id="tPriv" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Private table</b><span>Poker hands are only shown to the people seated. Take a seat to play.</span></div>
+     <div class="tseats" id="tSeats"></div>
+     <div class="bspots" id="tSpots" hidden>
+      <button type="button" class="bspot" data-s="player"><b>Player</b><small>1 : 1</small><div class="stack"></div><span class="amt"></span></button>
+      <button type="button" class="bspot" data-s="tie"><b>Tie</b><small>8 : 1</small><div class="stack"></div><span class="amt"></span></button>
+      <button type="button" class="bspot" data-s="banker"><b>Banker</b><small>0.95 : 1</small><div class="stack"></div><span class="amt"></span></button>
+     </div>
+     <div class="pkspots" id="tPkSpots" hidden>
+      <button type="button" class="pks" data-s="pp"><span class="ring sm"><span class="ph0">PAIR+</span></span><span class="amt"></span></button>
+      <button type="button" class="pks" data-s="ante"><span class="ring"><span class="ph0">ANTE</span></span><span class="amt"></span></button>
+      <div class="pks" data-s="play"><span class="ring sm"><span class="ph0">PLAY</span></span><span class="amt"></span></div>
+     </div>
+     <div class="res" id="tRes" aria-live="polite"><div class="r1"></div><div class="r2"></div></div>
+    </div>
+    <div id="tJoinUI"><div class="ctl"><button class="btn gold" type="button" id="tJoin">Take a seat</button></div><div class="hint">Watch for free, or sit down to play with whoever’s here.</div></div>
+    <div id="tBetUI" hidden>
+     <div class="tray" data-tray="tb"></div>
+     <div class="hint" id="tHint">&nbsp;</div>
+     <div class="ctl">
+      <button class="ico" type="button" id="tClear" aria-label="Take back your bet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="btn" type="button" id="tLeave">Leave table</button>
+     </div>
+    </div>
+    <div id="tActs" hidden>
+     <div class="ctl"><button class="btn gold" type="button" data-a="hit">Hit</button><button class="btn" type="button" data-a="stand">Stand</button></div>
+     <div class="ctl2"><button class="btn sm" type="button" data-a="double">Double</button><button class="btn sm" type="button" data-a="split">Split</button></div>
+    </div>
+    <div id="tPkActs" hidden>
+     <div class="ctl"><button class="btn gold" type="button" data-a="play" id="tPkPlay">Play</button><button class="btn" type="button" data-a="fold">Fold</button></div>
+    </div>
+    <div class="err" id="tErr"></div>
+    <details class="rules"><summary>Rules</summary><p>Sit down, put chips on your spot, and the round starts 15 seconds after the first bet, or as soon as everyone seated has bet. In blackjack everyone plays against the same dealer hand, one seat at a time, with 30 seconds each before the hand stands. In baccarat everyone bets on the same deal. At the poker table everyone puts down an Ante (Pair Plus is optional), gets three cards against one dealer hand, and has 30 seconds to Play or Fold; anyone who doesn’t choose folds. Poker hands are only shown to the people seated, and everyone’s cards are shown once the round ends. Payouts are the same as the solo games.</p></details>
+   </section>
   </div>
 
   <div class="side">
@@ -417,6 +523,12 @@ div.pks{cursor:default}
     <div id="live"></div>
     <p class="empty" id="liveEmpty">Nobody else is mid-hand right now.</p>
    </section>
+   <section class="panel" id="chatCard" hidden>
+    <div class="ph2"><h2>Casino chat</h2></div>
+    <div class="chat" id="chatList" aria-live="polite"></div>
+    <form class="chatform" id="chatForm" autocomplete="off"><input id="chatIn" maxlength="300" placeholder="Say something to the table" aria-label="Message"><button class="btn gold" type="submit">Send</button></form>
+    <div class="err" id="chatErr" style="text-align:left;min-height:0"></div>
+   </section>
    <section class="panel">
     <div class="ph2"><h2>Leaderboard</h2>
      <div class="seg" role="group" aria-label="Leaderboard period" id="lbPick"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button></div>
@@ -424,12 +536,14 @@ div.pks{cursor:default}
     <ul class="lb" id="lb"></ul>
    </section>
    <section class="panel" id="admin" hidden>
-    <div class="ph2"><h2>Add chips</h2><span class="mut" style="font-size:12.5px">Only you see this</span></div>
+    <div class="ph2"><h2>Chips</h2><span class="mut" style="font-size:12.5px">Only you see this</span></div>
+    <div class="seg" role="group" aria-label="Add or take back" id="addMode" style="margin-bottom:10px"><button type="button" data-m="add" aria-pressed="true">Add</button><button type="button" data-m="take" aria-pressed="false">Take back</button></div>
     <div class="addrow">
      <select id="addTo" aria-label="Add chips to"></select>
      <input id="addAmt" type="number" inputmode="numeric" min="1" max="10000" step="1" value="25" aria-label="Chips to add">
      <button class="btn gold" type="button" id="addGo">Add</button>
     </div>
+    <div class="hint" id="addHint" style="text-align:left">Adds chips to a player or the house bank.</div>
     <div class="err" id="addErr" aria-live="polite" style="text-align:left"></div>
     <ul class="feed" id="addLog"></ul>
    </section>
@@ -514,13 +628,14 @@ div.pks{cursor:default}
     if (chip > have) { var ok = DENOMS.filter(function (v) { return v <= have; }).pop(); if (ok) chip = ok; }
     $$('.tray').forEach(function (t) {
       if (!t.children.length) t.innerHTML = DENOMS.map(function (v) { return chipHtml(v, 'button').replace('<button ', '<button type="button" data-v="' + v + '" aria-label="' + v + ' chip" aria-pressed="false" '); }).join('');
-      $$('button', t).forEach(function (b) { var v = Number(b.dataset.v); b.disabled = v > have; b.setAttribute('aria-pressed', String(v === chip && t.dataset.tray !== 'bj')); });
+      $$('button', t).forEach(function (b) { var v = Number(b.dataset.v); b.disabled = v > have; b.setAttribute('aria-pressed', String(v === chip && t.dataset.tray !== 'bj' && !(t.dataset.tray === 'tb' && TB && TB.game === 'blackjack'))); });
     });
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.tray button[data-v]'); if (!b || b.disabled || busy) return;
     chip = Number(b.dataset.v);
     if (b.parentNode.dataset.tray === 'bj') bjAdd(chip);
+    if (b.parentNode.dataset.tray === 'tb' && TB && TB.game === 'blackjack') tAct('bet', chip);
     paintTrays();
   });
   var totalOf = function (o) { return Object.keys(o).reduce(function (s, k) { return s + o[k]; }, 0); };
@@ -652,15 +767,34 @@ div.pks{cursor:default}
     if (!st.owner) return;
     var sel = $('addTo'), cur = sel.value;
     if (document.activeElement !== sel) {
-      sel.innerHTML = '<option value="house">House bank</option>' + (st.board || []).map(function (b) { return '<option value="' + esc(b.m) + '">' + esc(b.name) + ' · ' + money(b.chips) + '</option>'; }).join('');
+      sel.innerHTML = (addMode === 'take' ? '' : '<option value="house">House bank</option>') + (st.board || []).map(function (b) { return '<option value="' + esc(b.m) + '">' + esc(b.name) + ' · ' + money(b.chips) + '</option>'; }).join('');
       if (cur) sel.value = cur;
     }
     $('addLog').innerHTML = (st.topups || []).map(function (t) {
-      return '<li><span class="who">Added to <b>' + esc(t.target === 'house' ? 'house bank' : (names[t.target] || 'Player')) + '</b> <span class="mut" style="font-size:12px">' + esc(ago(t.at)) + '</span></span><span class="n up">+' + money(t.amount) + '</span></li>';
+      var neg = Number(t.amount) < 0;
+      return '<li><span class="who">' + (neg ? 'Took back from' : 'Added to') + ' <b>' + esc(t.target === 'house' ? 'house bank' : (names[t.target] || 'Player')) + '</b> <span class="mut" style="font-size:12px">' + esc(ago(t.at)) + '</span></span><span class="n' + (neg ? '' : ' up') + '">' + (neg ? '−' + money(-t.amount) : '+' + money(t.amount)) + '</span></li>';
     }).join('');
   }
+  var addMode = 'add';
+  $('addMode').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-m]'); if (!b) return;
+    addMode = b.dataset.m;
+    $$('button', this).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    $('addGo').textContent = addMode === 'take' ? 'Take back' : 'Add';
+    $('addHint').textContent = addMode === 'take' ? 'Takes chips from a player, for example when they pay back a loan. The chips go to the house bank.' : 'Adds chips to a player or the house bank.';
+    $('addErr').textContent = ''; $('addTo').value = '';
+    if (ST) paintAdmin(ST);
+  });
   $('addGo').addEventListener('click', async function () {
     var amt = Math.floor(Number($('addAmt').value));
+    if (addMode === 'take') {
+      if (!(amt >= 1 && amt <= 10000)) { $('addErr').textContent = 'Pick a whole number from 1 to 10,000.'; return; }
+      this.disabled = true; $('addErr').textContent = '';
+      var rt = await call('fm_casino_deduct', { p_member: $('addTo').value, p_amount: amt });
+      this.disabled = false;
+      if (rt.error) { $('addErr').textContent = rt.error === 'net' ? 'Taking chips back isn’t switched on yet.' : rt.error === 'chips' ? 'They only have ' + money(rt.chips) + '.' : rt.error === 'denied' ? 'Only the owner can do this.' : rt.error === 'bad_amount' ? 'Pick a whole number from 1 to 10,000.' : errText(rt); return; }
+      paint(rt.state); return;
+    }
     if (!(amt >= 1 && amt <= 10000)) { $('addErr').textContent = 'Pick a whole number from 1 to 10,000.'; return; }
     this.disabled = true; $('addErr').textContent = '';
     var r = await call('fm_casino_add', { p_target: $('addTo').value, p_amount: amt });
@@ -673,8 +807,9 @@ div.pks{cursor:default}
   function setGame(g) {
     game = g; LS.set('fm-casino-game', g);
     $$('#gamePick button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.g === g)); });
-    ['bj', 'bac', 'rl', 'pk'].forEach(function (k) { $('g-' + k).hidden = k !== g; });
+    ['bj', 'bac', 'rl', 'pk', 'tb'].forEach(function (k) { $('g-' + k).hidden = k !== g; });
     paintTrays();
+    if (g === 'tb') pullTable(true);
   }
   $('gamePick').addEventListener('click', function (e) { var b = e.target.closest('button[data-g]'); if (b && !busy) setGame(b.dataset.g); });
 
@@ -892,7 +1027,13 @@ div.pks{cursor:default}
     $('pkDeal').disabled = pk.ante < 1; $('pkClear').disabled = !t; $('pkRebet').disabled = !pkLast || !!t;
     $('pkHint').textContent = pk.ante ? 'You’ll need ' + money(pk.ante) + ' more to Play after you see your cards.' : 'Pick a chip, then tap Ante. Pair Plus is optional.';
   }
-  function pkClearTable() { clearCards($('pkD')); clearCards($('pkP')); $('pkDR').textContent = ''; $('pkPR').textContent = ''; $('pkDR').className = 'tot'; $('pkPR').className = 'tot'; }
+  function pkClearTable() { clearCards($('pkD')); clearCards($('pkP')); $('pkDR').textContent = ''; $('pkPR').textContent = ''; $('pkDR').className = 'tot'; $('pkPR').className = 'tot'; ['pkD', 'pkP'].forEach(function (k) { $(k).classList.remove('win', 'dim'); }); pkTab(''); }
+  var RANKS = ['High card', 'Pair', 'Flush', 'Straight', 'Three of a kind', 'Straight flush'];
+  function rankPill(el, txt) {
+    var k = RANKS.indexOf(String(txt || '').split(' · ')[0]);
+    el.textContent = txt || ''; el.className = 'tot' + (k >= 3 ? ' good' : k >= 1 ? ' ok' : '');
+  }
+  function pkTab(r) { $$('#pkTab [data-r]').forEach(function (x) { x.classList.toggle('hit', x.dataset.r === r); }); }
   $('pkSpots').addEventListener('click', function (e) {
     var b = e.target.closest('button.pks'); if (!b || busy || pkOn) return;
     var k = b.dataset.s, need = pk.ante * 2 + pk.pp + (k === 'ante' ? chip * 2 : chip);
@@ -911,7 +1052,7 @@ div.pks{cursor:default}
     setCards($('pkD'), [null, null], { base: 400 }); setCards($('pkP'), h.player.slice(0, 2), { base: 600 });
     setCards($('pkD'), [null, null, null], { base: 800 }); setCards($('pkP'), h.player, { base: 1000 });
     await wait(1450);
-    $('pkPR').textContent = h.rank;
+    rankPill($('pkPR'), h.rank); pkTab(h.rank);
     $('pkActs').hidden = false;
     $('pkPlay').disabled = !ST || Number(ST.me.chips) < Number(h.ante);
   }
@@ -942,7 +1083,9 @@ div.pks{cursor:default}
     setCards($('pkD'), h.dealer.slice(0, 1).concat([null, null])); await wait(220);
     setCards($('pkD'), h.dealer.slice(0, 2).concat([null])); await wait(220);
     setCards($('pkD'), h.dealer); await wait(650);
-    $('pkDR').textContent = h.qual ? h.dealerRank : h.dealerRank + ' · no qualify';
+    rankPill($('pkDR'), h.qual ? h.dealerRank : h.dealerRank + ' · no qualify');
+    $('pkP').classList.toggle('win', h.res === 'win' || h.res === 'noqual'); $('pkP').classList.toggle('dim', h.res === 'lose' || h.res === 'fold');
+    $('pkD').classList.toggle('win', h.res === 'lose'); $('pkD').classList.toggle('dim', h.res === 'win' || h.res === 'noqual');
     var aw = h.res === 'win' || h.res === 'noqual';
     document.querySelector('#pkSpots [data-s=ante]').classList.add(aw ? 'won' : h.res === 'push' ? 'x' : 'lost');
     document.querySelector('#pkSpots [data-s=play]').classList.add(h.res === 'win' ? 'won' : h.res === 'lose' || h.res === 'fold' ? 'lost' : 'x');
@@ -992,6 +1135,192 @@ div.pks{cursor:default}
     while ($('replays').children.length > 3) $('replays').lastChild.remove();
   }
 
+
+
+  /* ---------- shared tables ---------- */
+  var tableId = ['bac', 'pk'].indexOf(LS.get('fm-casino-table')) >= 0 ? LS.get('fm-casino-table') : 'bj', TB = null, tOk = true, tBusy = false, tRound = -1, tPhase = '', tShown = {};
+  $$('#tPick button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.t === tableId)); });
+  $('tPick').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-t]'); if (!b || b.dataset.t === tableId) return;
+    tableId = b.dataset.t; LS.set('fm-casino-table', tableId);
+    $$('button', this).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    TB = null; tRound = -1; $('tSeats').innerHTML = ''; clearCards($('tDealer')); clearCards($('tBP')); clearCards($('tBB')); clearCards($('tPkD')); hideResult('tRes');
+    pullTable(true);
+  });
+  function tErr(r) {
+    var m = { full: 'The table is full right now.', not_seated: 'Take a seat first.', in_round: 'Finish this round before you leave.', not_betting: 'Bets are closed for this round. Wait for the next one.', not_your_turn: 'It’s not your turn yet.', no_table: 'That table isn’t open yet.', ante_first: 'Put chips on Ante first.', not_allowed: 'You can’t do that right now.' };
+    if (r.error === 'chips' && r.need) return 'You need ' + money(r.need) + ' to cover your Ante, the Play bet and Pair Plus.';
+    return m[r.error] || errText(r);
+  }
+  async function pullTable(force) {
+    if (!S || game !== 'tb' || (tBusy && !force)) return;
+    var r = await call('fm_table', { p_table: tableId });
+    if (r.error) { if (r.error === 'net' || r.error === 'no_table') { tOk = false; $('tStat').textContent = 'Shared tables open soon.'; $('tJoinUI').hidden = true; } return; }
+    tOk = true; paintTable(r.table, r.chips);
+  }
+  async function tAct(action, amount, spot) {
+    if (tBusy) return;
+    tBusy = true; $('tErr').textContent = '';
+    var r = await call('fm_table_act', { p_table: tableId, p_action: action, p_amount: amount == null ? null : amount, p_spot: spot || null });
+    tBusy = false;
+    if (r.error) { $('tErr').textContent = tErr(r); return; }
+    paintTable(r.table, r.chips);
+  }
+  $('tJoin').addEventListener('click', function () { tAct('join'); });
+  $('tLeave').addEventListener('click', function () { tAct('leave'); });
+  $('tClear').addEventListener('click', function () { tAct('clear'); });
+  $('tActs').addEventListener('click', function (e) { var b = e.target.closest('button[data-a]'); if (b && !b.disabled) tAct(b.dataset.a); });
+  $('tPkSpots').addEventListener('click', function (e) { var b = e.target.closest('button.pks'); if (b && TB && TB.phase === 'betting' && TB.mySeat) tAct('bet', chip, b.dataset.s); });
+  $('tPkActs').addEventListener('click', function (e) { var b = e.target.closest('button[data-a]'); if (b && !b.disabled) tAct(b.dataset.a); });
+  $('tSpots').addEventListener('click', function (e) { var b = e.target.closest('.bspot'); if (b && TB && TB.phase === 'betting' && TB.mySeat) tAct('bet', chip, b.dataset.s); });
+  function seatEl(n) {
+    var el = $('tSeats').querySelector('[data-seat="' + n + '"]');
+    if (!el) {
+      el = document.createElement('div'); el.className = 'tseat'; el.dataset.seat = n;
+      el.innerHTML = '<span class="nm open">Open seat</span><div class="bt"></div><div class="hs"></div><span class="act"></span><span class="rs"></span>';
+      $('tSeats').appendChild(el);
+    }
+    return el;
+  }
+  function paintTable(t, chips) {
+    if (!t) return;
+    var newRound = t.round !== tRound, prevPhase = tPhase;
+    TB = t; tRound = t.round; tPhase = t.phase;
+    if (ST && chips != null) { ST.me.chips = Number(chips); countTo($('myChips'), Number(chips)); paintTrays(); }
+    var bj = t.game === 'blackjack', pk = t.game === 'poker', mine = null;
+    (t.seats || []).forEach(function (x) { if (x.seat === t.mySeat) mine = x; });
+    // status line
+    var turnName = '';
+    (t.seats || []).forEach(function (x) { if (x.seat === t.turn) turnName = x.m === (S && S.member) ? 'Your' : x.name + '’s'; });
+    if (pk) {
+      $('tStat').textContent = t.private ? (t.seats.length ? t.seats.length + (t.seats.length === 1 ? ' player' : ' players') + ' at this table' : 'Nobody’s seated yet') :
+        t.phase === 'betting' ? (t.secs != null ? 'Bets close in ' + t.secs + 's' : 'Put chips on Ante to start the round') :
+        t.phase === 'playing' ? (t.can ? 'Play or fold · ' + t.secs + 's' : 'Waiting for the others · ' + t.secs + 's') : 'Next round in ' + (t.secs || 0) + 's';
+    } else
+    $('tStat').textContent = t.phase === 'betting' ? (t.secs != null ? 'Bets close in ' + t.secs + 's' : (t.seats.length ? 'Place a bet to start the round' : 'Nobody’s seated yet')) :
+      t.phase === 'playing' ? (turnName ? turnName + ' turn · ' + t.secs + 's' : 'Dealing') : 'Next round in ' + (t.secs || 0) + 's';
+    // dealer / baccarat hands
+    $('tDealerZone').hidden = !bj; $('tBacZone').hidden = bj || pk; $('tSpots').hidden = bj || pk;
+    $('tPkZone').hidden = !pk || t.private; $('tPkSpots').hidden = !pk || !t.mySeat; $('tPriv').hidden = !(pk && t.private);
+    if (pk) {
+      if (t.phase === 'betting' || t.private) { clearCards($('tPkD')); rankPill($('tPkDR'), ''); $('tPkD').classList.remove('win', 'dim'); }
+      else {
+        if (newRound) clearCards($('tPkD'));
+        setCards($('tPkD'), t.dealer || [], { step: 320, base: newRound ? 300 : 0 });
+        if (t.phase === 'done' && t.result) setTimeout(function () { rankPill($('tPkDR'), t.result.qual ? t.result.dr : t.result.dr + ' · no qualify'); }, reduce ? 0 : 900);
+      }
+      var pkb = mine && mine.bets ? mine.bets : {}, played = mine && mine.hands && mine.hands[0] && mine.hands[0].act === 'play';
+      [['ante', pkb.ante], ['pp', pkb.pp], ['play', played ? pkb.ante : 0]].forEach(function (kv) {
+        var sp = document.querySelector('#tPkSpots [data-s=' + kv[0] + ']'), a = Number(kv[1] || 0), key = kv[0] + a;
+        if (sp._k !== key) { sp._k = key; sp.querySelector('.ring').innerHTML = a ? '<span class="stack">' + stackHtml(a) + '</span>' : '<span class="ph0">' + { pp: 'PAIR+', ante: 'ANTE', play: 'PLAY' }[kv[0]] + '</span>'; sp.querySelector('.amt').textContent = a ? money(a) : ''; }
+        var rr = mine && mine.result && t.phase === 'done' ? mine.result : null;
+        sp.classList.toggle('won', !!rr && (kv[0] === 'pp' ? rr.ppPay > 0 : kv[0] === 'ante' ? (rr.res === 'win' || rr.res === 'noqual') : rr.res === 'win'));
+        sp.classList.toggle('lost', !!rr && a > 0 && (kv[0] === 'pp' ? !(rr.ppPay > 0) : rr.res === 'lose' || rr.res === 'fold'));
+      });
+    } else if (bj) {
+      if (t.phase === 'betting') { clearCards($('tDealer')); $('tDT').textContent = ''; $('tDT').className = 'tot'; }
+      else {
+        var d = t.dealer || [];
+        if (newRound && t.phase !== 'betting') clearCards($('tDealer'));
+        setCards($('tDealer'), d, { step: 420, base: newRound ? 600 : 0 });
+        totPill($('tDT'), t.dealerTotal, d.filter(function (c) { return c != null; }), t.phase === 'done', true);
+      }
+    } else {
+      var res = t.result;
+      if (t.phase === 'done' && res) {
+        if (newRound) { clearCards($('tBP')); clearCards($('tBB')); setCards($('tBP'), res.p, { step: 520 }); setCards($('tBB'), res.b, { base: 260, step: 520 }); }
+        $('tBPT').textContent = res.pt; $('tBBT').textContent = res.bt;
+      } else if (t.phase === 'betting') { clearCards($('tBP')); clearCards($('tBB')); $('tBPT').textContent = ''; $('tBBT').textContent = ''; }
+      $$('#tSpots .bspot').forEach(function (b) {
+        var a = mine && mine.bets ? Number(mine.bets[b.dataset.s] || 0) : 0;
+        b.querySelector('.stack').innerHTML = a ? stackHtml(a) : ''; b.querySelector('.amt').textContent = a ? money(a) : '';
+        b.classList.toggle('won', t.phase === 'done' && res && res.win === b.dataset.s);
+      });
+    }
+    // seats
+    for (var n = 1; n <= (t.seatsMax || 5); n++) {
+      var el = seatEl(n), x = (t.seats || []).find(function (q) { return q.seat === n; });
+      el.classList.toggle('on', !!x); el.classList.toggle('me', !!x && x.seat === t.mySeat); el.classList.toggle('turn', !!x && t.phase === 'playing' && x.seat === t.turn);
+      var nm = el.querySelector('.nm'); nm.textContent = x ? x.name + (x.seat === t.mySeat ? ' · you' : '') : 'Open seat'; nm.classList.toggle('open', !x);
+      var amt = !x ? 0 : pk ? Number(x.bet || 0) + (x.hands && x.hands[0] && x.hands[0].act === 'play' ? Number((x.bets || {}).ante || 0) : 0) :
+        Number(x.hands && x.hands.length ? x.hands.reduce(function (s2, h) { return s2 + Number(h.bet); }, 0) : x.bet);
+      el.querySelector('.bt').innerHTML = amt ? '<span class="stack">' + stackHtml(amt) + '</span>' + money(amt) : (x && t.phase === 'betting' && !t.private ? '<span class="mut">No bet yet</span>' : '');
+      var actEl = el.querySelector('.act'), ph = pk && x && x.hands && x.hands[0];
+      actEl.className = 'act' + (ph && ph.act ? ' ' + ph.act : '');
+      actEl.textContent = !ph ? '' : t.phase === 'done' ? (x.result && x.result.res === 'fold' ? 'Folded' : '') : ph.act === 'play' ? 'Playing' : ph.act === 'fold' ? 'Folded' : 'Deciding';
+      var hs = el.querySelector('.hs');
+      if (bj && x && x.hands) {
+        if (hs.children.length !== x.hands.length || newRound) hs.innerHTML = x.hands.map(function () { return '<div><div class="hand"></div><span class="tot"></span></div>'; }).join('');
+        x.hands.forEach(function (h, i) { var box = hs.children[i]; setCards(box.querySelector('.hand'), h.c, { step: 420, base: newRound ? (n - 1) * 120 : 0 }); totPill(box.querySelector('.tot'), h.total, h.c, t.phase === 'done', x.hands.length === 1); });
+      } else if (pk && x && x.hands) {
+        var ph2 = x.hands[0];
+        if (!hs.children.length || newRound) hs.innerHTML = '<div><div class="hand"></div><span class="tot"></span></div>';
+        var hb = hs.children[0], hh = hb.querySelector('.hand');
+        setCards(hh, ph2.c, { step: 300, base: newRound ? (n - 1) * 150 : 0 });
+        rankPill(hb.querySelector('.tot'), ph2.rank || '');
+        var rr2 = x.result && t.phase === 'done' ? x.result.res : '';
+        hh.classList.toggle('win', rr2 === 'win' || rr2 === 'noqual'); hh.classList.toggle('dim', rr2 === 'lose' || rr2 === 'fold');
+      } else if (hs.children.length) hs.innerHTML = '';
+      var rs = el.querySelector('.rs'), net = x && x.result ? Number(x.result.net) : null;
+      rs.innerHTML = net == null || t.phase !== 'done' ? '' : '<span style="color:' + (net > 0 ? 'var(--goldhi)' : net < 0 ? '#ffb0a8' : '#fff') + '">' + (net > 0 ? '+' + money(net) : net < 0 ? '−' + money(-net) : 'Push') + '</span>';
+    }
+    // my result moment, once per round
+    if (t.phase === 'done' && mine && mine.result && !tShown[t.id + t.round]) { tShown[t.id + t.round] = 1; setTimeout(function () { showResult('tRes', mine.result.net, pk ? ({ fold: 'Folded', noqual: 'Dealer doesn’t qualify', win: 'You beat the dealer', push: 'Push', lose: 'Dealer wins' })[mine.result.res] : null); }, bj ? 900 : pk ? 1400 : 1600); }
+    if (t.phase === 'betting') hideResult('tRes');
+    // controls
+    $('tJoinUI').hidden = !!t.mySeat || !tOk;
+    var myTurn = bj && t.phase === 'playing' && t.mySeat && t.turn === t.mySeat;
+    $('tActs').hidden = !myTurn;
+    if (myTurn) { var can = t.can || {}; $('tActs').querySelector('[data-a=double]').hidden = !can.double; $('tActs').querySelector('[data-a=split]').hidden = !can.split; $('tActs').querySelector('.ctl2').hidden = !can.double && !can.split; }
+    var pkTurn = pk && t.phase === 'playing' && !!t.can;
+    $('tPkActs').hidden = !pkTurn; if (pkTurn) $('tPkPlay').disabled = !t.can.play;
+    $('tBetUI').hidden = !t.mySeat || myTurn || pkTurn;
+    $('tClear').disabled = !(t.phase === 'betting' && mine && Number(mine.bet) > 0);
+    $('tLeave').disabled = t.phase === 'playing' && mine && mine.hands;
+    $('tHint').textContent = !t.mySeat ? '' : t.phase !== 'betting' ? (t.phase === 'playing' ? (mine && mine.hands ? (pk ? 'Waiting for the others to choose.' : 'Waiting for your turn.') : 'You’re sitting this round out.') : 'Bets open again in a moment.') :
+      bj ? 'Tap chips to bet. The round starts once everyone’s in.' : pk ? 'Pick a chip, then tap Ante. Keep enough back for the Play bet.' : 'Pick a chip, then tap Player, Tie or Banker.';
+  }
+
+  /* ---------- casino chat ---------- */
+  var chatMsgs = [], chatSince = 0, chatOwner = false, chatOn = true;
+  function timeOf(t) { return new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function paintChat() {
+    var el = $('chatList'), atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    el.innerHTML = chatMsgs.length ? chatMsgs.map(function (c) {
+      var me = S && c.m === S.member;
+      return '<div class="m' + (me ? ' me' : '') + '">' + (me ? '' : '<b>' + esc(names[c.m] || 'Player') + '</b>') + esc(c.t) + '<small>' + esc(timeOf(c.at)) + '</small>' +
+        (me || chatOwner ? '<button class="x" type="button" data-del="' + c.id + '" aria-label="Delete message">×</button>' : '') + '</div>';
+    }).join('') : '<div class="none">No messages yet.</div>';
+    if (atEnd || !paintChat.done) { el.scrollTop = el.scrollHeight; paintChat.done = true; }
+  }
+  async function pullChat() {
+    if (!chatOn || !S) return;
+    var r = await call('fm_casino_chat', { p_since: chatSince });
+    if (!r || r.error) { if (r && r.error === 'net' && !chatSince) $('chatCard').hidden = true; return; }
+    $('chatCard').hidden = false;
+    chatOwner = !!r.owner;
+    var gone = r.gone || [];
+    if (gone.length) chatMsgs = chatMsgs.filter(function (c) { return gone.indexOf(c.id) < 0; });
+    (r.msgs || []).forEach(function (c) { if (!chatMsgs.some(function (x) { return x.id === c.id; })) chatMsgs.push(c); });
+    chatMsgs = chatMsgs.slice(-80);
+    if (chatMsgs.length) chatSince = chatMsgs[chatMsgs.length - 1].id;
+    paintChat();
+  }
+  $('chatForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var t = $('chatIn').value.trim(); if (!t) return;
+    $('chatErr').textContent = '';
+    var r = await call('fm_casino_chat_send', { p_text: t });
+    if (r && r.ok) { $('chatIn').value = ''; pullChat(); }
+    else $('chatErr').textContent = r && r.error === 'slow' ? 'One message a second, please.' : 'Couldn’t send that. Try again.';
+  });
+  $('chatList').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var id = Number(b.dataset.del);
+    var r = await call('fm_casino_chat_del', { p_id: id });
+    if (r && r.ok) { chatMsgs = chatMsgs.filter(function (c) { return c.id !== id; }); paintChat(); }
+  });
+
   /* ---------- start ---------- */
   async function refresh() {
     var r = await call('fm_casino');
@@ -1001,10 +1330,12 @@ div.pks{cursor:default}
     var pr = await call('fm_casino_poker', { p_action: 'state' });
     if (pr && pr.hand) { setGame('pk'); await pkShowDeal(pr.hand); }
   }
-  var g0 = LS.get('fm-casino-game'); if (['bj', 'bac', 'rl', 'pk'].indexOf(g0) >= 0) setGame(g0);
+  var g0 = LS.get('fm-casino-game'); if (['bj', 'bac', 'rl', 'pk', 'tb'].indexOf(g0) >= 0) setGame(g0);
   paintTrays(); bjPaintBet(); bacPaintBet(); rlPaint(); pkPaintBet();
   setInterval(function () { if (S && !busy && document.visibilityState === 'visible') call('fm_casino').then(function (r) { if (!r.error && !busy) paint(r); }); }, 3000);
-  FM.onReady(function (sess) { S = sess; refresh(); });
+  setInterval(function () { if (S && document.visibilityState === 'visible') pullChat(); }, 3000);
+  setInterval(function () { if (S && game === 'tb' && document.visibilityState === 'visible') pullTable(); }, 1500);
+  FM.onReady(function (sess) { S = sess; refresh().then(pullChat); });
 })();
 </script>
 </body>
