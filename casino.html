@@ -275,6 +275,8 @@ div.pks{cursor:default}
 .lb .nm{font-weight:600;color:var(--ink)}
 .lb .me .nm::after{content:" · you";color:var(--mut);font-weight:500}
 .lb .r{text-align:right;font-variant-numeric:tabular-nums}
+.lbnote{margin:10px 2px 0;color:var(--mut);font-size:12.5px;line-height:1.45}
+@media (max-width:480px){.ph2:has(#lbPick){flex-wrap:wrap}#lbPick{width:100%}#lbPick button{flex:1 1 auto;padding:0 8px}}
 .lb .r b{font:600 16px/1 var(--serif)}
 .lb .r small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
 .feed{list-style:none;margin:0;padding:0}
@@ -532,9 +534,10 @@ div.pks{cursor:default}
    </section>
    <section class="panel">
     <div class="ph2"><h2>Leaderboard</h2>
-     <div class="seg" role="group" aria-label="Leaderboard period" id="lbPick"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button></div>
+     <div class="seg" role="group" aria-label="Leaderboard period" id="lbPick"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button><button type="button" data-p="with" aria-pressed="false">Incl. taken out</button></div>
     </div>
     <ul class="lb" id="lb"></ul>
+    <p class="lbnote" id="lbNote">P/L counts from the $25 everyone starts with. Chips added count as profit and chips taken back come off it.</p>
    </section>
    <section class="panel" id="admin" hidden>
     <div class="ph2"><h2>Chips</h2><span class="mut" style="font-size:12.5px">Only you see this</span></div>
@@ -695,14 +698,17 @@ div.pks{cursor:default}
     paintBoard(); paintAdmin(st); replayIncoming(st); paintFeed(st); paintLive(st); paintTrays();
   }
   function ago(t) { var m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
+  // P/L counts from the $25 start (chips added are profit, chips taken back come off); "Incl. taken out" adds those back
+  function lbVal(r) { return period === 'with' ? (Number(r.all) || 0) + (Number(r.out) || 0) : Number(r[period]) || 0; }
   function paintBoard() {
     if (!ST) return;
-    var rows = (ST.board || []).slice().sort(function (a, b) { return (Number(b[period]) - Number(a[period])) || (Number(b.chips) - Number(a.chips)) || a.name.localeCompare(b.name); });
+    var rows = (ST.board || []).slice().sort(function (a, b) { return (lbVal(b) - lbVal(a)) || (Number(b.chips) - Number(a.chips)) || a.name.localeCompare(b.name); });
     $('lb').innerHTML = rows.map(function (r, i) {
-      var n = Number(r[period]) || 0;
+      var n = lbVal(r), out = Number(r.out) || 0;
       return '<li class="' + (S && r.m === S.member ? 'me' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.name) + '</span>' +
-        '<span class="r"><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : '') + '">' + (n ? signed(n) : '$0') + '</b><small>' + money(r.chips) + ' balance</small></span></li>';
+        '<span class="r"><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : '') + '">' + (n ? signed(n) : '$0') + '</b><small>' + money(r.chips) + ' balance' + (out > 0 ? ' · ' + money(out) + ' taken out' : '') + '</small></span></li>';
     }).join('');
+    $('lbNote').textContent = period === 'with' ? 'P/L from the $25 start, plus any chips taken back.' : 'P/L counts from the $25 everyone starts with. Chips added count as profit and chips taken back come off it.';
   }
   $('lbPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-p]'); if (!b) return;
