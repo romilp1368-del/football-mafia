@@ -29,7 +29,7 @@
   bj:{hands:[{c:[12,22],bet:5,dbl:false,done:false,total:{t:19,soft:false}}],cur:0,over:false,dealer:[5,null],dealerTotal:{t:6,soft:false},can:{double:true,split:false}}};
  var of=window.fetch;
  window.fetch=function(u,o){u=String(u);var m=u.match(/\/rpc\/(\w+)/);if(!m)return of.apply(this,arguments);
-  var r={};if(m[1]==='fm_casino')r=st;else if(m[1]==='fm_casino_roulette')r={ok:true,n:23,net:5,state:st};
+  var r={};window.__n=(window.__n||0)+1;if(m[1]==='fm_casino'){if(window.__n>2&&!st.__x){st.__x=1;st.recent=[{id:11,m:'m6',game:'baccarat',bet:10,net:9.5,at:new Date().toISOString(),detail:{p:[2,3],b:[6,1,15],win:'banker'}},{id:10,m:'m2',game:'roulette',bet:5,net:-5,at:new Date().toISOString(),detail:{n:17,bets:[]}}].concat(st.recent);}r=st;}else if(m[1]==='fm_casino_poker'){var a=JSON.parse(o.body).p_action;if(a==='deal')r={ok:true,hand:{player:[12,25,4],ante:5,pp:0,rank:'Pair',over:false},state:st};else if(a==='play')r={ok:true,hand:{player:[12,25,4],dealer:[10,22,7],ante:5,pp:0,play:true,rank:'Pair',dealerRank:'High card',qual:true,res:'win',net:10,over:true},state:st};}else if(m[1]==='fm_casino_roulette')r={ok:true,n:23,net:5,state:st};
   return Promise.resolve(new Response(JSON.stringify(r),{status:200,headers:{'Content-Type':'application/json'}}));};
 })();
 </script>
@@ -202,6 +202,25 @@ main{padding:0 0 48px}
 .outs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
 .outs.six{grid-template-columns:repeat(6,1fr)}
 
+/* ---------- poker ---------- */
+.pkspots{display:flex;justify-content:center;align-items:flex-end;gap:16px;margin:16px 0 12px}
+.pks{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;color:#fff;cursor:pointer}
+div.pks{cursor:default}
+.ring.sm{width:74px;height:74px}
+.ring .stack{width:36px;height:36px}.ring .stack .chip{width:36px;height:36px;font-size:10px}
+.pks.won .ring{box-shadow:0 0 0 2px var(--goldhi),0 0 26px -4px rgba(212,178,94,.7)}
+.pks.lost .ring{opacity:.45}
+/* ---------- replays of other players' games ---------- */
+.rp{animation:rpin .35s ease-out both}
+.rp.out{opacity:0;transform:translateY(-6px);transition:opacity .5s,transform .5s}
+@keyframes rpin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rpw{display:flex;align-items:center;gap:16px}
+.wheel.mini{width:118px;height:118px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.rpn{font:700 30px/1 var(--serif);color:#fff;opacity:0;transition:opacity .3s}
+.rpn.on{opacity:1}
+.rpn small{display:block;font:600 13px/1.3 var(--sans);margin-top:6px}
+.rp .two{flex-wrap:wrap}
+.rp .rr{margin-top:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s}.rp .rr.on{opacity:1}
 /* ---------- side panels ---------- */
 .side{display:grid;gap:18px;align-content:start}
 .panel{background:linear-gradient(180deg,#0e1624,#0b111c);border:1px solid var(--line);border-radius:18px;padding:18px}
@@ -297,6 +316,7 @@ main{padding:0 0 48px}
     <button type="button" data-g="bj" aria-pressed="true">Blackjack</button>
     <button type="button" data-g="bac" aria-pressed="false">Baccarat</button>
     <button type="button" data-g="rl" aria-pressed="false">Roulette</button>
+    <button type="button" data-g="pk" aria-pressed="false">Poker</button>
    </div>
 
    <!-- blackjack -->
@@ -376,11 +396,41 @@ main{padding:0 0 48px}
     <div class="err" id="rlErr"></div>
     <details class="rules"><summary>Rules</summary><p>Single zero. A number pays 35 to 1, dozens and columns pay 2 to 1, and red, black, odd, even, 1 to 18 and 19 to 36 pay 1 to 1. Zero loses every outside bet.</p></details>
    </section>
+
+   <!-- three card poker -->
+   <section id="g-pk" hidden>
+    <div class="table">
+     <svg class="arc" viewBox="0 0 520 54" aria-hidden="true"><path id="arcPk" d="M20 8 Q260 70 500 8" fill="none"/><text text-anchor="middle"><textPath href="#arcPk" startOffset="50%">THREE CARD POKER · DEALER PLAYS WITH QUEEN HIGH</textPath></text></svg>
+     <div class="zone"><span class="zlab">Dealer</span><div class="hand" id="pkD"></div><span class="tot" id="pkDR"></span></div>
+     <div class="pkspots" id="pkSpots">
+      <button type="button" class="pks" data-s="pp"><span class="ring sm"><span class="ph0">PAIR+</span></span><span class="amt"></span></button>
+      <button type="button" class="pks" data-s="ante"><span class="ring"><span class="ph0">ANTE</span></span><span class="amt"></span></button>
+      <div class="pks" data-s="play"><span class="ring sm"><span class="ph0">PLAY</span></span><span class="amt"></span></div>
+     </div>
+     <div class="zone"><div class="hand" id="pkP"></div><span class="tot" id="pkPR"></span></div>
+     <div class="res" id="pkRes" aria-live="polite"><div class="r1"></div><div class="r2"></div></div>
+    </div>
+    <div id="pkBetUI">
+     <div class="tray" data-tray="pk"></div>
+     <div class="hint" id="pkHint">Pick a chip, then tap Ante. Pair Plus is optional.</div>
+     <div class="ctl">
+      <button class="ico" type="button" id="pkClear" aria-label="Clear bets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="btn gold" type="button" id="pkDeal">Deal</button>
+      <button class="ico" type="button" id="pkRebet" aria-label="Same bets as last hand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+     </div>
+    </div>
+    <div id="pkActs" hidden>
+     <div class="ctl"><button class="btn gold" type="button" data-a="play" id="pkPlay">Play</button><button class="btn" type="button" data-a="fold">Fold</button></div>
+    </div>
+    <div class="err" id="pkErr"></div>
+    <details class="rules"><summary>Rules</summary><p>Put chips on Ante and see your three cards, then Play (match your Ante) or Fold. You need chips for the Play bet before the deal. The dealer plays with queen high or better. If not, your Ante pays 1 to 1 and Play comes back. Otherwise the better hand wins Ante and Play at 1 to 1. Ante bonus: straight 1 to 1, three of a kind 4 to 1, straight flush 5 to 1. Pair Plus pays on your own hand: pair 1, flush 3, straight 6, three of a kind 30, straight flush 40 to 1. Best to worst: straight flush, three of a kind, straight, flush, pair, high card.</p></details>
+   </section>
   </div>
 
   <div class="side">
    <section class="panel" id="liveCard">
     <div class="ph2"><h2>At the tables</h2><span class="mut" style="font-size:12.5px"><span class="ldot"></span>Live</span></div>
+    <div id="replays"></div>
     <div id="live"></div>
     <p class="empty" id="liveEmpty">Nobody else is mid-hand right now.</p>
    </section>
@@ -543,7 +593,7 @@ main{padding:0 0 48px}
     $('myAll').className = al > 0 ? 'up' : al < 0 ? 'down' : '';
     var rank = (st.board || []).slice().sort(function (a, b) { return Number(b.all) - Number(a.all); }).findIndex(function (b) { return S && b.m === S.member; });
     $('myRank').textContent = rank >= 0 ? 'Rank ' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
-    paintBoard(); paintAdmin(st); paintFeed(st); paintLive(st); paintTrays();
+    paintBoard(); paintAdmin(st); replayIncoming(st); paintFeed(st); paintLive(st); paintTrays();
   }
   function ago(t) { var m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
   function paintBoard() {
@@ -569,6 +619,7 @@ main{padding:0 0 48px}
     var d = g.detail || {};
     if (g.game === 'roulette' && d.n != null) return d.n + ' ' + colorOf(d.n) + ' · ' + money(g.bet) + ' bet';
     if (g.game === 'baccarat' && d.p) return 'Player ' + bacVal(d.p) + ', Banker ' + bacVal(d.b) + ' · ' + money(g.bet) + ' bet';
+    if (g.game === 'poker' && d.pr) return d.pr + ' vs ' + (d.qual ? d.dr : 'dealer didn’t qualify') + (d.play ? '' : ' · folded') + ' · ' + money(g.bet) + ' bet';
     if (g.game === 'blackjack' && d.hands) {
       var hs = d.hands.map(function (h) { var t = bjTot(h.c); return t > 21 ? 'bust' : (t === 21 && h.c.length === 2 && d.hands.length === 1 ? 'blackjack' : t); }).join(' and ');
       var dt = bjTot(d.dealer || []);
@@ -609,7 +660,7 @@ main{padding:0 0 48px}
         (d.hands || []).map(function (y) { var t = bjTot(y.c); return '<div><div class="lab2">Hand<b>' + (t > 21 ? 'bust' : t) + '</b></div>' + miniHand(y.c) + '</div>'; }).join('') + '</div></div>';
     });
     $('live').innerHTML = html;
-    $('liveEmpty').hidden = !!html;
+    $('liveEmpty').hidden = !!html || !!$('replays').children.length;
   }
 
   /* ---------- owner: add chips ---------- */
@@ -639,7 +690,7 @@ main{padding:0 0 48px}
   function setGame(g) {
     game = g; LS.set('fm-casino-game', g);
     $$('#gamePick button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.g === g)); });
-    ['bj', 'bac', 'rl'].forEach(function (k) { $('g-' + k).hidden = k !== g; });
+    ['bj', 'bac', 'rl', 'pk'].forEach(function (k) { $('g-' + k).hidden = k !== g; });
     paintTrays();
   }
   $('gamePick').addEventListener('click', function (e) { var b = e.target.closest('button[data-g]'); if (b && !busy) setGame(b.dataset.g); });
@@ -773,7 +824,7 @@ main{padding:0 0 48px}
   /* ---------- roulette ---------- */
   var ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
   var SEG = 360 / 37, wheelA = 0, ballA = 0;
-  (function buildWheel() {
+  function wheelSvg(px) {
     var pt = function (r, a) { a = (a - 90) * Math.PI / 180; return (r * Math.cos(a)).toFixed(3) + ' ' + (r * Math.sin(a)).toFixed(3); };
     var segs = ORDER.map(function (n, i) {
       var a0 = i * SEG - SEG / 2, a1 = a0 + SEG, col = n === 0 ? '#16774c' : REDS.indexOf(n) >= 0 ? '#b42a22' : '#14171f';
@@ -781,17 +832,19 @@ main{padding:0 0 48px}
         '<text transform="rotate(' + (i * SEG).toFixed(3) + ') translate(0 -78)" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif" font-size="7.2" font-weight="600" fill="#fff">' + n + '</text>';
     }).join('');
     var spokes = [0, 1, 2, 3].map(function (k) { return '<rect x="-1.4" y="-52" width="2.8" height="104" rx="1.4" fill="url(#gg)" transform="rotate(' + (k * 45) + ')"/>'; }).join('');
-    $('wheel').innerHTML =
+    return (
       '<defs><radialGradient id="wood" r="1"><stop offset=".78" stop-color="#3a2414"/><stop offset=".92" stop-color="#5a3a20"/><stop offset="1" stop-color="#2a180c"/></radialGradient>' +
       '<radialGradient id="cone" r="1"><stop offset="0" stop-color="#1d6b4f"/><stop offset=".7" stop-color="#0d3c2c"/><stop offset="1" stop-color="#072219"/></radialGradient>' +
       '<linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#f3dc9a"/><stop offset="1" stop-color="#a47e30"/></linearGradient>' +
       '<radialGradient id="ballg" r="1" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bfc4cc"/></radialGradient></defs>' +
       '<circle r="99" fill="url(#wood)"/><circle r="91" fill="#0c0d10" stroke="url(#gg)" stroke-width="1.6"/>' +
-      '<g class="rot" id="wheelRot">' + segs + '<circle r="60" fill="url(#cone)" stroke="url(#gg)" stroke-width="1.2"/>' + spokes + '<circle r="9" fill="url(#gg)"/><circle r="4" fill="#3a2a10"/></g>' +
-      '<g class="ballg" id="ballRot"><circle cy="-67" r="4.2" fill="url(#ballg)" stroke="rgba(0,0,0,.35)" stroke-width=".5"/></g>';
-  })();
+      '<g class="rot">' + segs + '<circle r="60" fill="url(#cone)" stroke="url(#gg)" stroke-width="1.2"/>' + spokes + '<circle r="9" fill="url(#gg)"/><circle r="4" fill="#3a2a10"/></g>' +
+      '<g class="ballg"><circle cy="-67" r="4.2" fill="url(#ballg)" stroke="rgba(0,0,0,.35)" stroke-width=".5"/></g>'
+    ).replace(/id="(wood|cone|gg|ballg)"/g, 'id="' + px + '$1"').replace(/url\(#(wood|cone|gg|ballg)\)/g, 'url(#' + px + '$1)');
+  }
+  $('wheel').innerHTML = wheelSvg('mw');
   async function spinTo(n) {
-    var idx = ORDER.indexOf(n), wr = $('wheelRot'), br = $('ballRot');
+    var idx = ORDER.indexOf(n), wr = $('wheel').querySelector('.rot'), br = $('wheel').querySelector('.ballg');
     var w1 = wheelA + 360 * 2 + 40 + Math.random() * 60, b1 = w1 + idx * SEG;
     while (b1 > ballA - 360 * 4) b1 -= 360;
     wheelA = w1; ballA = b1;
@@ -845,15 +898,128 @@ main{padding:0 0 48px}
     busy = false; paint(r.state); rlPaint();
   });
 
+
+  /* ---------- three card poker ---------- */
+  var pk = { ante: 0, pp: 0 }, pkLast = null, pkOn = false;
+  function pkSpot(k, a) { var s = document.querySelector('#pkSpots [data-s=' + k + ']'); s.querySelector('.ring').innerHTML = a ? '<span class="stack">' + stackHtml(a) + '</span>' : '<span class="ph0">' + { pp: 'PAIR+', ante: 'ANTE', play: 'PLAY' }[k] + '</span>'; s.querySelector('.amt').textContent = a ? money(a) : ''; s.classList.remove('won', 'lost'); }
+  function pkPaintBet() {
+    if (pkOn) return;
+    pkSpot('ante', pk.ante); pkSpot('pp', pk.pp); pkSpot('play', 0);
+    var t = pk.ante + pk.pp;
+    $('pkDeal').disabled = pk.ante < 1; $('pkClear').disabled = !t; $('pkRebet').disabled = !pkLast || !!t;
+    $('pkHint').textContent = pk.ante ? 'You’ll need ' + money(pk.ante) + ' more to Play after you see your cards.' : 'Pick a chip, then tap Ante. Pair Plus is optional.';
+  }
+  function pkClearTable() { clearCards($('pkD')); clearCards($('pkP')); $('pkDR').textContent = ''; $('pkPR').textContent = ''; $('pkDR').className = 'tot'; $('pkPR').className = 'tot'; }
+  $('pkSpots').addEventListener('click', function (e) {
+    var b = e.target.closest('button.pks'); if (!b || busy || pkOn) return;
+    var k = b.dataset.s, need = pk.ante * 2 + pk.pp + (k === 'ante' ? chip * 2 : chip);
+    if (!ST || need > Number(ST.me.chips) + 1e-9) { $('pkErr').textContent = 'You need chips for the Ante, the Play bet and Pair Plus.'; return; }
+    $('pkErr').textContent = ''; hideResult('pkRes');
+    if (!pk.ante && !pk.pp) pkClearTable();
+    pk[k] += chip; pkPaintBet();
+  });
+  $('pkClear').addEventListener('click', function () { pk = { ante: 0, pp: 0 }; pkPaintBet(); });
+  $('pkRebet').addEventListener('click', function () { if (pkLast && ST && pkLast.ante * 2 + pkLast.pp <= Number(ST.me.chips)) { pkClearTable(); hideResult('pkRes'); pk = Object.assign({}, pkLast); pkPaintBet(); } else $('pkErr').textContent = 'You don’t have enough chips for those bets.'; });
+  async function pkShowDeal(h) {
+    pkOn = true;
+    pkSpot('ante', h.ante); pkSpot('pp', h.pp); pkSpot('play', 0);
+    $('pkBetUI').hidden = true;
+    setCards($('pkD'), [null], { fresh: true, base: 0 }); setCards($('pkP'), h.player.slice(0, 1), { fresh: true, base: 200 });
+    setCards($('pkD'), [null, null], { base: 400 }); setCards($('pkP'), h.player.slice(0, 2), { base: 600 });
+    setCards($('pkD'), [null, null, null], { base: 800 }); setCards($('pkP'), h.player, { base: 1000 });
+    await wait(1450);
+    $('pkPR').textContent = h.rank;
+    $('pkActs').hidden = false;
+    $('pkPlay').disabled = !ST || Number(ST.me.chips) < Number(h.ante);
+  }
+  $('pkDeal').addEventListener('click', async function () {
+    if (busy || pk.ante < 1) return;
+    busy = true; this.disabled = true; $('pkErr').textContent = ''; hideResult('pkRes');
+    var r = await call('fm_casino_poker', { p_action: 'deal', p_ante: pk.ante, p_pp: pk.pp });
+    if (r.error) { busy = false; $('pkErr').textContent = r.error === 'chips' && r.need ? 'You need ' + money(r.need) + ' to cover the Ante, Play and Pair Plus.' : r.error === 'house' ? 'The house has ' + money(r.house) + ' free, so it can’t cover those bets. Try smaller ones.' : errText(r); pkPaintBet(); return; }
+    pkLast = Object.assign({}, pk); pk = { ante: 0, pp: 0 };
+    paint(r.state, true);
+    pkClearTable();
+    await pkShowDeal(r.hand);
+    busy = false; paint(r.state);
+  });
+  $('pkActs').addEventListener('click', async function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b || busy) return;
+    busy = true; $$('button', this).forEach(function (x) { x.disabled = true; });
+    $('pkErr').textContent = '';
+    var r = await call('fm_casino_poker', { p_action: b.dataset.a });
+    $$('button', this).forEach(function (x) { x.disabled = false; });
+    if (r.error) { busy = false; $('pkErr').textContent = errText(r); if (r.error === 'no_hand') { pkOn = false; $('pkActs').hidden = true; $('pkBetUI').hidden = false; pkPaintBet(); } return; }
+    var h = r.hand;
+    paint(r.state, true);
+    $('pkActs').hidden = true;
+    if (h.play) pkSpot('play', h.ante);
+    await wait(200);
+    $('pkD')._cards = [null, null, null];
+    setCards($('pkD'), h.dealer.slice(0, 1).concat([null, null])); await wait(220);
+    setCards($('pkD'), h.dealer.slice(0, 2).concat([null])); await wait(220);
+    setCards($('pkD'), h.dealer); await wait(650);
+    $('pkDR').textContent = h.qual ? h.dealerRank : h.dealerRank + ' · no qualify';
+    var aw = h.res === 'win' || h.res === 'noqual';
+    document.querySelector('#pkSpots [data-s=ante]').classList.add(aw ? 'won' : h.res === 'push' ? 'x' : 'lost');
+    document.querySelector('#pkSpots [data-s=play]').classList.add(h.res === 'win' ? 'won' : h.res === 'lose' || h.res === 'fold' ? 'lost' : 'x');
+    if (h.pp > 0) document.querySelector('#pkSpots [data-s=pp]').classList.add(h.ppPay > 0 ? 'won' : 'lost');
+    var label = h.res === 'fold' ? 'Folded' : h.res === 'noqual' ? 'Dealer doesn’t qualify' : h.res === 'win' ? h.rank + ' wins' : h.res === 'push' ? 'Push' : 'Dealer wins';
+    if (h.ppPay > 0 && (h.res === 'fold' || h.res === 'lose')) label = 'Pair Plus pays';
+    showResult('pkRes', h.net, label);
+    pkOn = false; $('pkBetUI').hidden = false;
+    $('pkDeal').disabled = true; $('pkClear').disabled = true; $('pkRebet').disabled = !pkLast;
+    $('pkHint').textContent = 'Pick a chip, then tap Ante. Pair Plus is optional.';
+    busy = false; paint(r.state);
+  });
+
+  /* ---------- watch other players: roulette spins, baccarat and poker hands play out in the live panel ---------- */
+  var replayed = {}, firstFeed = true;
+  function replayIncoming(st) {
+    var fresh = (st.recent || []).filter(function (g) { return g.id && !replayed[g.id]; });
+    fresh.forEach(function (g) { replayed[g.id] = 1; });
+    if (firstFeed) { firstFeed = false; return; }
+    fresh.reverse().forEach(function (g) { if (!(S && g.m === S.member) && g.game !== 'blackjack') replay(g); });
+  }
+  function resultLine(n) { return '<span style="color:' + (n > 0 ? 'var(--goldhi)' : n < 0 ? '#ffb0a8' : '#fff') + '">' + (n > 0 ? 'Won ' + money(n) : n < 0 ? 'Lost ' + money(-n) : 'Even') + '</span>'; }
+  function replay(g) {
+    var d = g.detail || {}, n = Number(g.net), box = document.createElement('div');
+    box.className = 'lv rp';
+    var head = '<div class="who">' + esc(names[g.m] || 'Player') + '<span>' + esc(g.game.charAt(0).toUpperCase() + g.game.slice(1)) + ' · ' + money(g.bet) + '</span></div>';
+    $('replays').prepend(box);
+    $('liveEmpty').hidden = true;
+    var life = 11000;
+    if (g.game === 'roulette' && d.n != null) {
+      box.innerHTML = head + '<div class="rpw"><svg class="wheel mini" viewBox="-100 -100 200 200" aria-hidden="true">' + wheelSvg('rp' + g.id) + '</svg><div class="rpn"></div></div>';
+      var w = box.querySelector('.rot'), b = box.querySelector('.ballg'), idx = ORDER.indexOf(d.n);
+      var w1 = 720 + 40 + Math.random() * 60, b1 = w1 + idx * SEG; while (b1 > -1440) b1 -= 360;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { w.style.transform = 'rotate(' + w1 + 'deg)'; b.style.transform = 'rotate(' + b1 + 'deg)'; }); });
+      setTimeout(function () { var el = box.querySelector('.rpn'); el.innerHTML = d.n + ' <small style="color:var(--r' + colorOf(d.n) + ')">' + colorOf(d.n) + '</small><small>' + resultLine(n) + '</small>'; el.classList.add('on'); }, reduce ? 0 : 4300);
+      life = 13000;
+    } else if (g.game === 'baccarat' && d.p) {
+      box.innerHTML = head + '<div class="two"><div><div class="lab2">Player<b class="tp"></b></div><div class="hand hp"></div></div><div><div class="lab2">Banker<b class="tb"></b></div><div class="hand hb"></div></div></div><div class="rr"></div>';
+      setCards(box.querySelector('.hp'), d.p, { base: 0, step: 380 }); setCards(box.querySelector('.hb'), d.b, { base: 190, step: 380 });
+      setTimeout(function () { box.querySelector('.tp').textContent = bacVal(d.p); box.querySelector('.tb').textContent = bacVal(d.b); var r = box.querySelector('.rr'); r.innerHTML = (d.win === 'tie' ? 'Tie' : (d.win === 'player' ? 'Player' : 'Banker') + ' wins') + ' · ' + resultLine(n); r.classList.add('on'); }, reduce ? 0 : 1500);
+    } else if (g.game === 'poker' && d.p) {
+      box.innerHTML = head + '<div class="two"><div><div class="lab2">Dealer<b class="td"></b></div><div class="hand hd"></div></div><div><div class="lab2">Hand<b class="tp"></b></div><div class="hand hp"></div></div></div><div class="rr"></div>';
+      setCards(box.querySelector('.hp'), d.p, { base: 0, step: 300 }); setCards(box.querySelector('.hd'), d.d, { base: 900, step: 300 });
+      setTimeout(function () { box.querySelector('.tp').textContent = d.pr; box.querySelector('.td').textContent = d.dr; var r = box.querySelector('.rr'); r.innerHTML = (d.play ? (d.res === 'noqual' ? 'Dealer didn’t qualify' : d.res === 'win' ? 'Beat the dealer' : d.res === 'push' ? 'Push' : 'Dealer won') : 'Folded') + ' · ' + resultLine(n); r.classList.add('on'); }, reduce ? 0 : 2000);
+    } else { box.remove(); return; }
+    setTimeout(function () { box.classList.add('out'); setTimeout(function () { box.remove(); if (!$('live').children.length && !$('replays').children.length) $('liveEmpty').hidden = false; }, 500); }, life);
+    while ($('replays').children.length > 3) $('replays').lastChild.remove();
+  }
+
   /* ---------- start ---------- */
   async function refresh() {
     var r = await call('fm_casino');
     if (r.error) { if (r.error !== 'session') $('bjErr').textContent = errText(r); return; }
     paint(r);
     if (r.bj) { setGame('bj'); bjClearTable(); $('bjBetUI').hidden = true; await bjPaint(r.bj, true); }
+    var pr = await call('fm_casino_poker', { p_action: 'state' });
+    if (pr && pr.hand) { setGame('pk'); await pkShowDeal(pr.hand); }
   }
-  var g0 = LS.get('fm-casino-game'); if (g0 === 'bac' || g0 === 'rl' || g0 === 'bj') setGame(g0);
-  paintTrays(); bjPaintBet(); bacPaintBet(); rlPaint();
+  var g0 = LS.get('fm-casino-game'); if (['bj', 'bac', 'rl', 'pk'].indexOf(g0) >= 0) setGame(g0);
+  paintTrays(); bjPaintBet(); bacPaintBet(); rlPaint(); pkPaintBet();
   setInterval(function () { if (S && !busy && document.visibilityState === 'visible') call('fm_casino').then(function (r) { if (!r.error && !busy) paint(r); }); }, 3000);
   FM.onReady(function (sess) { S = sess; refresh(); });
 })();
