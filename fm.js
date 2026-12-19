@@ -354,7 +354,11 @@
   var initials = function (n) { var w = String(n || '?').trim().split(/\s+/); return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); };
   function gateHtml() {
     return '<div class="fmg-wrap">' +
-      '<div class="fmg-head"><span class="fmg-mark" aria-hidden="true">' + SHIELD + '</span><div class="fmg-name" id="fmgPool">Sharpe Syndicate</div><div class="fmg-kick">Private · Members only</div></div>' +
+      '<div class="fmg-head"><span class="fmg-mark" aria-hidden="true">' + SHIELD + '</span><div class="fmg-name" id="fmgPool">Sharpe Syndicate</div><div class="fmg-kick">Private · Members only</div>' +
+      '<svg class="fmg-art" viewBox="0 0 400 140" aria-hidden="true"><defs><linearGradient id="fmgA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c9a54c" stop-opacity=".28"/><stop offset="1" stop-color="#c9a54c" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="M0 120 L40 112 L80 116 L120 96 L160 100 L200 78 L240 84 L280 58 L320 64 L360 36 L400 24 L400 140 L0 140Z" fill="url(#fmgA)"/>' +
+      '<path d="M0 120 L40 112 L80 116 L120 96 L160 100 L200 78 L240 84 L280 58 L320 64 L360 36 L400 24" fill="none" stroke="#c9a54c" stroke-width="2" stroke-linejoin="round"/>' +
+      '<g stroke="rgba(255,255,255,.07)"><path d="M0 35H400M0 70H400M0 105H400"/></g></svg></div>' +
       '<div class="fmg-card">' +
       '<button type="button" class="fmg-back" data-k="back" id="fmgBack" hidden aria-label="Choose another account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '<div class="fmg-who" id="fmgWho" hidden></div>' +
@@ -410,6 +414,16 @@
       '.fmg-keys button:active{background:rgba(201,165,76,.3);transform:scale(.95)}.fmg-keys button.fmg-alt{border-color:transparent;background:transparent;color:#9fb0c6;display:grid;place-items:center}' +
       '.fmg-keys button:disabled{opacity:.45}' +
       '.fmg-msg:empty{display:none}.fmg-msg{min-height:20px;margin:16px 0 0;color:#ff9a92;font-weight:600;font-size:14px;text-align:center}.fmg-msg.ok{color:#7fe0aa}' +
+      '.fmg-art{display:none}' +
+      '@media (min-width:960px){' +
+        '.fmg-wrap{width:min(1020px,100%);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;column-gap:64px}' +
+        '.fmg-head{align-items:flex-start;text-align:left;margin:0;grid-row:1/3}' +
+        '.fmg-mark svg{width:84px}.fmg-name{font-size:44px;margin-top:22px}.fmg-kick{font-size:12px;margin-top:10px}' +
+        '.fmg-art{display:block;width:100%;max-width:420px;margin-top:40px}' +
+        '.fmg-card{padding:34px 30px 28px;grid-column:2}.fmg-foot{grid-column:2}' +
+        '.fmgate h1{font-size:19px}' +
+        '.fmg-names .fmg-av{width:64px;height:64px;font-size:20px}' +
+      '}' +
       '.fmg-foot:empty{display:none}.fmg-foot{margin:16px 4px 0;color:#7d8aa0;font-size:12.5px;text-align:center}.fmg-foot button{background:none;border:0;color:#c9a54c;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}' +
       '.fm-off{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:900;background:#3a1512;color:#ffd9d4;border:1px solid #7a2a22;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}' +
       '.fm-noimg{min-height:60px;border:1px dashed var(--line);border-radius:10px;padding:10px}' +
