@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sharpe Money · Football Mafia</title>
+<title>Sharpe Money · Sharpe Syndicate</title>
+<meta name="apple-mobile-web-app-title" content="Syndicate">
 <meta name="theme-color" content="#0e6a39">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
@@ -138,7 +139,7 @@ h3{margin:16px 0 6px;font-size:20px}
 }
 @media (max-width:420px){ .big{font-size:40px} td.sym b{font-size:18px} table{font-size:14px} }
 .nav{flex-wrap:wrap}
-#appsSlot{display:block;min-width:0}
+#appsSlot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-width:0}
 @media (max-width:560px){#appsSlot{flex:1 1 100%}}
 /* trade filters */
 .flt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 12px}
@@ -263,7 +264,7 @@ h3{margin:16px 0 6px;font-size:20px}
   shown = PAGE_N;
 
   // the Football Mafia | Sharpe Money switch at the top
-  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = FM.appSwitch('sharpe'); } catch (e) {}
+  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = '<span class="fm-brand">Sharpe Syndicate</span>' + FM.appSwitch('sharpe'); } catch (e) {}
 
   function state(title, text) {
     $('state').hidden = false; $('content').hidden = true; $('board').hidden = true; $('jump').hidden = true; $('foot').hidden = true;

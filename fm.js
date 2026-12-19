@@ -342,7 +342,7 @@
   function gateHtml() {
     return '<div class="fmg-bg" aria-hidden="true"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-width="2"><line x1="200" y1="0" x2="200" y2="260"/><circle cx="200" cy="130" r="58"/><circle cx="200" cy="130" r="4" fill="#fff"/><rect x="-2" y="70" width="58" height="120"/><rect x="344" y="70" width="58" height="120"/></g></svg></div>' +
       '<div class="fmg-card">' +
-      '<div class="fmg-tag"><span class="fmg-dot"></span><span id="fmgPool">Football Mafia</span></div>' +
+      '<div class="fmg-tag"><span class="fmg-dot"></span><span id="fmgPool">Sharpe Syndicate</span></div>' +
       '<h1 id="fmgT">Who’s this?</h1>' +
       '<p class="fmg-sub" id="fmgSub">Tap your name.</p>' +
       '<div class="fmg-names" id="fmgNames"><p class="fmg-load">Loading…</p></div>' +
@@ -383,7 +383,9 @@
       '.fm-off{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:900;background:#3a1512;color:#ffd9d4;border:1px solid #7a2a22;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}' +
       '.fm-noimg{min-height:60px;border:1px dashed var(--line);border-radius:10px;padding:10px}' +
       '#proofDlg{padding:20px}' +
-      '.fm-apps-row{padding-bottom:12px}body[data-layout=phone] .fm-apps-row{padding-bottom:8px}' +
+      '.fm-apps-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding-bottom:12px}body[data-layout=phone] .fm-apps-row{padding-bottom:8px;gap:6px}' +
+      '.fm-brand{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#cfe3d4;white-space:nowrap}' +
+      '.fm-brand::before{content:"";width:8px;height:8px;border-radius:2px;background:#ffd21f;transform:rotate(45deg)}' +
       '.fm-apps{display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);width:max-content;max-width:100%}' +
       '.fm-apps a{flex:0 0 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;color:#dcebe1;text-decoration:none;font:700 17px/1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.03em;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
       '.fm-apps a span{overflow:hidden;text-overflow:ellipsis}.fm-apps a svg{width:18px;height:18px;flex:none}' +
@@ -412,7 +414,7 @@
       $('fmgRetry').onclick = function () { $('fmgNames').innerHTML = '<p class="fmg-load">Loading…</p>'; loadRoster(); };
       return;
     }
-    $('fmgPool').textContent = roster.name || 'Football Mafia';
+    $('fmgPool').textContent = 'Sharpe Syndicate';
     showNames();
   }
   function showNames() {
@@ -673,17 +675,19 @@
     var on = !!(S && S.sharpe);
     document.body.classList.toggle('fm-has-sharpe', on);
     var row = $('fmAppsRow');
-    if (on && !row) {
+    if (!row) {
       var band = document.querySelector('.topbar .tbband') || document.querySelector('.topbar');
       if (band) {
         row = document.createElement('div');
         row.id = 'fmAppsRow'; row.className = 'wrap fm-apps-row';
-        row.innerHTML = appSwitch('board');
         band.insertBefore(row, band.firstChild);
-        try { window.dispatchEvent(new Event('resize')); } catch (e) {}
       }
     }
-    if (row) row.hidden = !on;
+    if (row && row.dataset.on !== String(on)) {
+      row.dataset.on = String(on);
+      row.innerHTML = '<span class="fm-brand">Sharpe Syndicate</span>' + (on ? appSwitch('board') : '');
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    }
     if (!on && LS.get('fm-app') === 'sharpe') LS.set('fm-app', 'board');
     var acct = $('acctSharpe'); if (acct) acct.hidden = !on;
   }

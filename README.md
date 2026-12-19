@@ -1,4 +1,4 @@
-# Football Mafia
+# Sharpe Syndicate: Football Mafia + Sharpe Money
 
 The pool's app: standings, picks, the worth chart and the group chat, open to the group without Claude.
 
