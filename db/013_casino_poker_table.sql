@@ -156,7 +156,7 @@ begin
   w := fm.cas_wallet(p_member);
   if p_amount > w.chips then return jsonb_build_object('error', 'chips', 'chips', w.chips); end if;
   update fm.casino_wallets set chips = chips - p_amount, updated_at = now() where member_id = p_member;
-  update fm.casino_house set chips = chips + p_amount where id = 1;
+  -- take-backs remove the chips entirely (they used to go to the house)
   insert into fm.casino_topups (by_member, target, amount) values (s->>'m', p_member, -p_amount);
   return jsonb_build_object('ok', true) || jsonb_build_object('state', fm.cas_state(s->>'m', true));
 end $$;
