@@ -2644,9 +2644,9 @@ function renderUcl(){
  if(mine.some(k=>!UCL_T.slice(0,UCL_FAV).some(t=>t[0]===k)))$('uclAll').open=true;
  $('uclDots').innerHTML=Array.from({length:UCL_MAX},(_,i)=>`<i class="${i<mine.length?'on':''}"></i>`).join('');
  $('uclMine').textContent=uclMsg||(!chatReady?'':!myId?'Sign in to vote.':!me?'Pick your name first to vote.':!canChat?'Your login can’t save picks right now. Text Romil your 4 teams.':full?`Your 4: ${mine.map(k=>UCLN[k]).join(', ')}. Tap one to remove it, then add another.`:`${mine.length} of 4 picked. Tap a team to add it.`);
- const counts=UCL_T.map(([k,n],i)=>({k,n,i,who:ms.filter(m=>tally[m.id]&&tally[m.id].c.includes(k)).map(m=>m.name)})).filter(t=>t.i<UCL_FAV||t.who.length).sort((a,b)=>b.who.length-a.who.length||a.i-b.i);
+ const counts=UCL_T.map(([k,n],i)=>({k,n,i,who:ms.filter(m=>tally[m.id]&&tally[m.id].c.includes(k)).map(m=>m.name)})).filter(t=>t.who.length).sort((a,b)=>b.who.length-a.who.length||a.i-b.i);
  const max=Math.max(1,ms.length);
- $('uclTally').innerHTML=counts.map(t=>`<div class="trow"><span class="tn">${esc(t.n)}</span><span class="tb"><i style="width:${Math.round(t.who.length/max*100)}%"></i></span><span class="tc num">${t.who.length}</span>${t.who.length?`<span class="tw">${esc(t.who.join(', '))}</span>`:''}</div>`).join('');
+ $('uclTally').innerHTML=counts.length?counts.map(t=>`<div class="trow"><span class="tn">${esc(t.n)}</span><span class="tb"><i style="width:${Math.round(t.who.length/max*100)}%"></i></span><span class="tc num">${t.who.length}</span><span class="tw">${esc(t.who.join(', '))}</span></div>`).join(''):'<p class="sm">No picks yet.</p>';
  const left=ms.filter(m=>!tally[m.id]).map(m=>m.name);
  $('uclLeft').textContent=ms.length?(left.length?`Still to pick: ${left.join(', ')}.`:'Everyone has picked.'):'';
  $('uclRec').hidden=!owner||!db;
