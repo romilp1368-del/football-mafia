@@ -1646,8 +1646,9 @@ th.r,td.r{text-align:right}
     mw.push({ t: dd / 365, a: -v1 }); var ir = irr(mw);
     var simple = (v0 + inFlow) > 1 ? pl / (v0 + inFlow) * 100 : null, tw = okT ? (twr - 1) * 100 : null;
     var basis = tw != null ? tw : simple, s0 = spyOn(startD), s1 = spyOn(TODAY);
-    var lab = { '1D': 'Today', '1W': 'Past week', '1M': 'Past month', 'YTD': 'This year', '1Y': 'Past 12 months', 'ALL': 'Since the first upload row, ' + shortDate(acc.first) }[r];
-    if (clipped && r !== 'ALL') lab = 'Since ' + shortDate(acc.first) + ', the first row uploaded';
+    var lab = { '1D': 'Today', '1W': 'Past week', '1M': 'Past month', 'YTD': 'This year', '1Y': 'Past 12 months', 'ALL': (acc.paper ? 'Since the account started, ' : 'Since the first upload row, ') + shortDate(acc.first) }[r];
+    if (clipped && r !== 'ALL') lab = 'Since ' + shortDate(acc.first) + (acc.paper ? ', when the account started' : ', the first row uploaded');
+    if (acc.paper && clipped && pts.length > 2) pts.shift();
     return { g: pl, pct: basis, label: lab, pts: pts, m: { pl: pl, twr: tw, mwr: ir == null ? null : (Math.pow(1 + ir, dd / 365) - 1) * 100, simple: simple, days: dd, ann: basis != null && dd >= 365 ? (Math.pow(1 + basis / 100, 365 / dd) - 1) * 100 : null }, spy: s0 && s1 ? (s1 / s0 - 1) * 100 : null };
   }
   var mRange = 'ALL', mf = { q: '', type: 'all', sym: '' }, mShown = 40;
@@ -1721,7 +1722,7 @@ th.r,td.r{text-align:right}
   function shareCard(page) {
     var viewers = page.viewers || [], others = (ACCT.roster || []).filter(function (m) { return m.id !== S.member; });
     return '<section class="card" id="shareCard"><div class="hd"><h2>Who can see your page</h2><span class="sm mut">' + esc(viewers.length ? viewers.length + ' member' + (viewers.length === 1 ? '' : 's') : 'Only you') + '</span></div>' +
-      '<p class="cnote" style="margin-top:0">Your page is private until you tick someone. You can change this any time.' + (page.paper ? ' ' + esc(nameOf(page.paper.manager)) + ' can always see it because he manages the money.' : '') + '</p><div class="shl">' +
+      '<p class="cnote" style="margin-top:0">Your page is private until you tick someone. You can change this any time.' + (page.paper ? ' ' + esc(nameOf(page.paper.manager)) + ' can always see it as the manager.' : '') + '</p><div class="shl">' +
       others.map(function (m) { return '<label class="shm"><input type="checkbox" data-share="' + esc(m.id) + '"' + (viewers.indexOf(m.id) >= 0 ? ' checked' : '') + '><span class="av">' + esc(m.name.charAt(0)) + '</span>' + esc(m.name) + '</label>'; }).join('') + '</div>' +
       (page.paper ? '' : '<div class="danger"><button class="lnk" type="button" id="mClear">Delete everything I uploaded</button><span id="mClearMsg" class="sm mut"></span></div>') + '</section>';
   }
@@ -1791,12 +1792,13 @@ th.r,td.r{text-align:right}
       return { sym: s, qty: held[s], cost: cost[s] || 0, px: px, live: !!q, prev: q && q.prev != null ? Number(q.prev) : null, value: val, pl: val - (cost[s] || 0) };
     }).sort(function (a, b) { return b.value - a.value; });
     var hv = holds.reduce(function (a, h) { return a + h.value; }, 0), unreal = holds.reduce(function (a, h) { return a + h.pl; }, 0);
-    return { days: days, first: first, holds: holds, cash: cash, dep: dep, realized: realized, unreal: unreal, bal: cash + hv, trades: trades.reverse(), held: held, qAt: qAt, P: P };
+    return { paper: true, days: days, first: first, holds: holds, cash: cash, dep: dep, realized: realized, unreal: unreal, bal: cash + hv, trades: trades.reverse(), held: held, qAt: qAt, P: P };
   }
   function keepForm(ids) { var o = {}; ids.forEach(function (id) { var el = $(id); if (el) o[id] = el.value; }); return o; }
   function renderPaper(page, own) {
     var v = ACCT.view, P = page.paper, acc = buildPaper(page), who = own ? 'you' : nameOf(v);
     var kept = keepForm(['pxSym', 'pxAmt', 'pxPx', 'pxAt', 'pxNote', 'pfDate', 'pfAmt', 'pfNote']), hadPx = $('pxPx') && $('pxPx').dataset.auto;
+    if ($('pxAt') && $('pxAt').dataset.auto) delete kept.pxAt;
     var mgr = P.manager === S.member ? 'your account' : nameOf(P.manager) + '’s account';
     $('mHero').innerHTML = '<div class="panel"><div class="lab">Balance, at the latest prices</div><div class="big" id="mBal">' + esc(usd(acc.bal)) + '</div><div><span class="chg" id="mChg"></span></div><div class="hchart" id="mChart"></div>' +
       '<div class="rng" id="mRng" role="group" aria-label="Return over">' + ['1D', '1W', '1M', 'YTD', '1Y', 'ALL'].map(function (r) { return '<button type="button" data-r="' + r + '" aria-pressed="' + (r === mRange) + '">' + (r === 'ALL' ? 'All' : r) + '</button>'; }).join('') + '</div>' +
@@ -1861,7 +1863,8 @@ th.r,td.r{text-align:right}
     var P = page.paper, f = $('pxForm');
     if (f) {
       var sym = $('pxSym'), amt = $('pxAmt'), px = $('pxPx'), at = $('pxAt'), sum = $('pxSum'), hint = $('pxHint'), msg = $('pxMsg');
-      if (!at.value) at.value = localDT(Date.now());
+      if (!at.value) { at.value = localDT(Date.now()); at.dataset.auto = '1'; }
+      at.oninput = function () { delete at.dataset.auto; };
       at.max = localDT(Date.now() + 6e4);
       var calc = function () {
         var s = sym.value.trim().toUpperCase(), a = numIn(amt.value), p = numIn(px.value), bad = '', txt = '';
@@ -1899,7 +1902,7 @@ th.r,td.r{text-align:right}
       var cancel = $('pxCancel'); if (cancel) cancel.onclick = function () { pxEdit = null; ['pxSym', 'pxAmt', 'pxPx', 'pxNote', 'pxAt'].forEach(function (id) { $(id).value = ''; }); renderMine(); };
       f.onsubmit = async function (e) {
         e.preventDefault();
-        var c = calc(), t = at.value ? new Date(at.value) : new Date();
+        var c = calc(), t = at.value && !at.dataset.auto ? new Date(at.value) : new Date();
         var show = function (x, isBad) { msg.textContent = x; msg.className = 'upmsg' + (isBad ? ' bad' : ''); };
         if (!c.s) return show('Type a ticker.', true);
         if (!c.q || !c.p) return show('Type the amount and the price per share.', true);
@@ -1924,7 +1927,7 @@ th.r,td.r{text-align:right}
       if (ed) {
         var t = (P.trades || []).find(function (x) { return String(x.id) === ed.dataset.pxedit; }); if (!t) return;
         pxEdit = t.id; pxSide = t.side; pxUnit = 'sh'; renderMine();
-        $('pxSym').value = t.sym; $('pxAmt').value = fmtQty(t.qty); $('pxPx').value = String(+Number(t.price).toFixed(4)); $('pxAt').value = localDT(Date.parse(t.at)); $('pxNote').value = t.note || '';
+        $('pxSym').value = t.sym; $('pxAmt').value = fmtQty(t.qty); $('pxPx').value = String(+Number(t.price).toFixed(4)); $('pxAt').value = localDT(Date.parse(t.at)); delete $('pxAt').dataset.auto; $('pxNote').value = t.note || '';
         $('pxSym').dispatchEvent(new Event('input')); $('pxCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       if (dl) {
@@ -1932,7 +1935,7 @@ th.r,td.r{text-align:right}
         dl.disabled = true;
         try {
           var r = await FM.rpc('fm_paper_del', { p_token: S.token, p_member: ACCT.view, p_id: Number(dl.dataset.pxdel) });
-          if (!r || r.error) { dl.disabled = false; dl.dataset.sure = ''; dl.textContent = 'Remove'; var m = $('pxMsg') || null; alertLine(dl, PERR[r && r.error] || 'That didn’t go through.'); return; }
+          if (!r || r.error) { dl.disabled = false; dl.dataset.sure = ''; dl.textContent = 'Remove'; alertLine(dl, PERR[r && r.error] || 'That didn’t go through.'); return; }
           await reloadPaper('Trade removed.');
         } catch (er) { dl.disabled = false; alertLine(dl, 'That didn’t go through. Try again.'); }
       }
