@@ -1,4 +1,4 @@
--- Not applied yet: waiting for the owner's approval.
+-- Applied Dec 19, 2026 after the owner approved it.
 -- Shared poker table, hidden from people who aren't seated, plus an owner tool to take chips back.
 -- Applies after 012_casino_tables.sql.
 -- 1) Poker table "pk" (Three Card Poker, up to 6 seats). Everyone seated puts down an Ante (and an optional Pair Plus),

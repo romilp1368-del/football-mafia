@@ -1,3 +1,4 @@
+-- Applied Dec 19, 2026 after the owner approved it.
 -- The casino's own chat, separate from the Football Mafia chat. Members sign in the same way (PIN session).
 -- New table and functions only; nothing existing changes.
 create table if not exists fm.casino_chat (

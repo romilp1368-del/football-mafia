@@ -1,3 +1,4 @@
+-- Applied Dec 19, 2026 after the owner approved it.
 -- Shared tables: several members sit at one table and play the same round, and everyone sees every seat's cards.
 -- Two tables: Blackjack (5 seats, one dealer hand for everyone, players act in seat order) and
 -- Baccarat (8 seats, everyone bets on the same deal). Same play chips, house bank and rules as the solo games.
