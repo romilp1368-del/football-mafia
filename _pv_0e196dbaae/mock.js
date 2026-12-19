@@ -5,9 +5,9 @@
   var q = new URLSearchParams(location.search);
   try {
     if (q.has('signed')) {
-      localStorage.setItem('fm-token', 'a'.repeat(48));
-      localStorage.setItem('fm-me', JSON.stringify({ m: 'm1', u: 'u_m1', r: 'owner', n: 'Alex', s: true }));
-    } else if (q.has('gate')) { localStorage.removeItem('fm-token'); localStorage.removeItem('fm-me'); }
+      sessionStorage.setItem('fm-token', 'a'.repeat(48));
+      sessionStorage.setItem('fm-me', JSON.stringify({ m: 'm1', u: 'u_m1', r: 'owner', n: 'Alex', s: true }));
+    } else if (q.has('gate')) { sessionStorage.removeItem('fm-token'); sessionStorage.removeItem('fm-me'); }
     if (q.has('dark')) localStorage.setItem('fm-theme', 'dark'); else if (q.has('light')) localStorage.setItem('fm-theme', 'light');
   } catch (e) {}
   var names = ['Alex', 'Blake', 'Casey', 'Drew', 'Evan', 'Finn', 'Gray', 'Harper'];
