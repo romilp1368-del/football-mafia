@@ -16,6 +16,10 @@ The input dir holds the raw JSON results of the Robinhood connector, one file ea
   orders_crypto.json  get_crypto_orders  (recent)   (optional)
   earnings_*.json     get_earnings_calendar windows (optional)
   pnl_*.json          get_pnl_trade_history pages: span=all, asset_classes equity/option/crypto (optional)
+  orders_opt_all.json get_option_orders, every page (all history; for the wheel tracker) (optional)
+  fundamentals.json   get_equity_fundamentals for held symbols (sectors, dividends) (optional)
+  spy_hist.json       get_equity_historicals SPY, interval month, from 2024-11-01 (optional)
+  quotes.json may also hold the watchlist and copied-trade symbols (select fm.sharpe_extra_symbols())
 
 Prints one SQL statement for the Supabase project: it replaces sharpe/summary, sharpe/holdings, sharpe/options and
 sharpe/dates, merges new trades into sharpe/activity and adds today's point to sharpe/history.
@@ -157,6 +161,39 @@ for c in (load('crypto.json') or {}).get('results', []):
 for s in stocks:
     s['weight'] = round(s['value'] / total * 100, 2) if total else None
 
+# ---------- sectors and dividends (fundamentals.json) ----------
+FUND_LABEL = {'VOO': 'S&P 500 fund', 'SPY': 'S&P 500 fund', 'VTI': 'Total US market fund', 'EWZ': 'Brazil fund', 'QQQ': 'Nasdaq-100 fund',
+              'QQQM': 'Nasdaq-100 fund', 'SCHD': 'Dividend fund', 'SCHG': 'Growth fund', 'VUG': 'Growth fund', 'IBB': 'Biotech fund',
+              'INDA': 'India fund', 'FXI': 'China fund', 'XLE': 'Energy fund', 'EWZS': 'Brazil small-cap fund'}
+fund = {f.get('symbol'): f for f in (load('fundamentals.json') or {}).get('results', [])}
+for st in stocks:
+    f = fund.get(st['sym']) or {}
+    sec = f.get('sector') or ''
+    if st['sym'] in FUND_LABEL or sec == 'Miscellaneous' or 'Fund' in (f.get('industry') or ''):
+        sec = 'Funds'
+    st['sector'] = sec or 'Other'
+    if st['sym'] in FUND_LABEL:
+        st['fund'] = FUND_LABEL[st['sym']]
+    dy = num(f.get('dividend_yield'), None)
+    freq = f.get('distribution_frequency') or ''
+    if dy and dy > 0 and freq and freq != 'No Frequency':
+        st['div'] = {'yield': round(dy, 3), 'perShare': num(f.get('dividend_per_share'), None), 'freq': freq,
+                     'ex': f.get('ex_dividend_date'), 'pay': f.get('payable_date'), 'annual': r2(st['value'] * dy / 100)}
+
+# ---------- S&P 500 month by month (spy_hist.json), for the monthly report card ----------
+bench = None
+sh = load('spy_hist.json')
+if sh:
+    bars = next((r.get('bars') or [] for r in sh.get('results', []) if r.get('symbol') == 'SPY'), [])
+    bm = [{'m': b['begins_at'][:7], 'close': round(num(b.get('close_price')), 2)} for b in bars if b.get('begins_at')]
+    spy_now = quotes.get('SPY', (None, None))[0]
+    if spy_now and (not bm or bm[-1]['m'] < today[:7]):
+        bm.append({'m': today[:7], 'close': round(spy_now, 2), 'partial': True})
+    bench = {'at': now_ms, 'months': bm}
+
+# ---------- last prices for the watchlist and copied trades ----------
+quotes_doc = {'at': now_ms, 'q': {k: {'p': r2(v[0]), 'prev': r2(v[1])} for k, v in quotes.items() if v[0]}}
+
 summary = {
     'at': now_ms, 'asOf': now.strftime('%Y-%m-%dT%H:%M'), 'total': r2(total), 'cash': r2(cash), 'buyingPower': r2(bp),
     'stocks': r2(num(pf.get('equity_value'))), 'options': r2(num(pf.get('options_value'))),
@@ -173,6 +210,11 @@ for o in options:
         dates.append({'date': o['exp'], 'kind': 'expiry', 'sym': o['sym'],
                       'text': f"{o['sym']} ${strike} {o['type']} ({o['side']}) expires"})
 held = {s['sym'] for s in stocks} | {o['sym'] for o in options}
+for st in stocks:
+    dv = st.get('div')
+    if dv and dv.get('ex') and dv['ex'] >= today:
+        dates.append({'date': dv['ex'], 'kind': 'dividend', 'sym': st['sym'],
+                      'text': f"{st['sym']} goes ex-dividend" + (f" (about ${dv['perShare'] * st['qty']:,.2f} for this account)" if dv.get('perShare') else '')})
 for f in sorted(glob.glob(os.path.join(SRC, 'earnings_*.json'))):
     j = json.load(open(f, encoding='utf-8'))
     for e in (j.get('data', j) or {}).get('results', []):
@@ -288,15 +330,26 @@ if pnl_rows:
     pnl_rows.sort()
     by_month = {}
     for tm, sym, g in pnl_rows:
-        b = by_month.setdefault(dt.datetime.fromtimestamp(tm / 1000, ET).strftime('%Y-%m'), [0.0, 0])
-        b[0] += g
-        b[1] += 1
+        b = by_month.setdefault(dt.datetime.fromtimestamp(tm / 1000, ET).strftime('%Y-%m'), {'g': 0.0, 'n': 0, 'w': 0, 'best': None, 'worst': None})
+        b['g'] += g
+        b['n'] += 1
+        b['w'] += 1 if g > 0 else 0
+        if b['best'] is None or g > b['best'][2]:
+            b['best'] = (tm, sym, g)
+        if b['worst'] is None or g < b['worst'][2]:
+            b['worst'] = (tm, sym, g)
     y, mo = map(int, dt.datetime.fromtimestamp(pnl_rows[0][0] / 1000, ET).strftime('%Y-%m').split('-'))
     end_m, months = now.strftime('%Y-%m'), []
     while True:
         key = f"{y:04d}-{mo:02d}"
-        b = by_month.get(key, [0.0, 0])
-        months.append({'m': key, 'g': r2(b[0]), 'n': b[1]})
+        b = by_month.get(key)
+        row = {'m': key, 'g': r2(b['g']) if b else 0.0, 'n': b['n'] if b else 0}
+        if b:
+            row['w'] = b['w']
+            row['best'] = {'sym': b['best'][1], 'g': r2(b['best'][2])}
+            if b['worst'][2] < 0:
+                row['worst'] = {'sym': b['worst'][1], 'g': r2(b['worst'][2])}
+        months.append(row)
         if key >= end_m:
             break
         y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
@@ -310,6 +363,108 @@ if pnl_rows:
                'best': {'sym': best[1], 'd': et_day(best[0]), 'g': r2(best[2])},
                'worst': {'sym': worst[1], 'd': et_day(worst[0]), 'g': r2(worst[2])},
                'months': months}
+
+# ---------- wheel tracker: every option sold, how it ended and the premium kept (orders_opt_all.json + pnl_*.json) ----------
+wheel_doc = None
+allopt = (load('orders_opt_all.json') or {}).get('orders', [])
+if allopt:
+    def leg_cash(lg):
+        ex = lg.get('executions') or []
+        return (sum(num(e.get('price')) * num(e.get('quantity')) for e in ex) * 100, sum(num(e.get('quantity')) for e in ex),
+                max((ms(e.get('timestamp')) or 0 for e in ex), default=0))
+    shorts, closes = [], []
+    for o in allopt:
+        if o.get('state') not in ('filled', 'partially_filled'):
+            continue
+        for lg in o.get('legs') or []:
+            amt, q, t = leg_cash(lg)
+            if q <= 0:
+                continue
+            key = (o.get('chain_symbol'), lg.get('option_type'), num(lg.get('strike_price')), lg.get('expiration_date'))
+            t = t or ms(o.get('created_at'))
+            if lg.get('side') == 'sell' and lg.get('position_effect') == 'open':
+                shorts.append({'key': key, 'q': q, 'left': q, 'credit': amt, 'at': t, 'debit': 0.0})
+            elif lg.get('side') == 'buy' and lg.get('position_effect') == 'close':
+                closes.append({'key': key, 'q': q, 'debit': amt, 'at': t})
+    shorts.sort(key=lambda x: x['at'])
+    closes.sort(key=lambda x: x['at'])
+    for c in closes:
+        rem = c['q']
+        for sh_ in shorts:
+            if rem <= 1e-9:
+                break
+            if sh_['key'] != c['key'] or sh_['left'] <= 1e-9 or sh_['at'] > c['at']:
+                continue
+            take = min(sh_['left'], rem)
+            sh_['left'] -= take
+            rem -= take
+            sh_['debit'] += c['debit'] * take / c['q']
+            sh_['closedAt'] = c['at']
+    prow = []
+    for pth in sorted(glob.glob(os.path.join(SRC, 'pnl_*.json'))):
+        try:
+            jj = json.load(open(pth, encoding='utf-8'))
+        except Exception:
+            continue
+        for t in (jj.get('data', jj) if isinstance(jj, dict) else {}).get('trades') or []:
+            if (t.get('side') or '') == '':
+                prow.append({'sym': t.get('symbol'), 'd': (t.get('timestamp') or '')[:10], 'q': num(t.get('quantity')), 'p': num(t.get('price'), None)})
+
+    def near(sym, exp, pred):
+        e = dt.date.fromisoformat(exp)
+        for r in prow:
+            try:
+                dd = dt.date.fromisoformat(r['d'])
+            except ValueError:
+                continue
+            if r['sym'] == sym and 0 <= (dd - e).days <= 4 and pred(r):
+                return True
+        return False
+    witems = []
+    for sh_ in shorts:
+        sym, typ, k, exp = sh_['key']
+        kept = sh_['credit'] - sh_['debit']
+        if sh_['left'] <= 1e-9:
+            outcome, end = 'closed', sh_.get('closedAt')
+        elif exp and exp >= today:
+            outcome, end = 'open', None
+        else:
+            end = ms(exp + 'T21:00:00Z')
+            if near(sym, exp, lambda r: r['p'] == 0 and abs(r['q'] - sh_['left']) < 1e-6):
+                outcome = 'expired'
+            elif typ == 'call' and near(sym, exp, lambda r: abs(r['q'] - 100 * sh_['left']) < 1e-6):
+                outcome = 'called'
+            elif typ == 'put':
+                outcome = 'assigned'
+            else:
+                outcome = 'expired'
+        coll = k * 100 * sh_['q']
+        witems.append({'sym': sym, 'type': typ, 'strike': k, 'exp': exp, 'q': sh_['q'], 'opened': et_day(sh_['at']),
+                       'end': et_day(end) if end else None, 'credit': r2(sh_['credit']), 'debit': r2(sh_['debit']), 'kept': r2(kept),
+                       'ret': round(kept / coll * 100, 2) if coll else None, 'outcome': outcome,
+                       'days': max(1, round((end - sh_['at']) / 86400000)) if end else None})
+    by_m, by_w, by_sym = {}, {}, {}
+    for t, amt, sym in [(x['at'], x['credit'], x['key'][0]) for x in shorts] + [(c['at'], -c['debit'], c['key'][0]) for c in closes]:
+        d = dt.datetime.fromtimestamp(t / 1000, ET)
+        mk, wk = d.strftime('%Y-%m'), (d - dt.timedelta(days=d.weekday())).strftime('%Y-%m-%d')
+        by_m[mk] = by_m.get(mk, 0) + amt
+        by_w[wk] = by_w.get(wk, 0) + amt
+        by_sym[sym] = by_sym.get(sym, 0) + amt
+    held_pos = {x['sym']: x for x in stocks}
+    wsyms = []
+    for sym in sorted(by_sym, key=lambda z: -by_sym[z]):
+        its = [i for i in witems if i['sym'] == sym]
+        done = [i for i in its if i['outcome'] != 'open']
+        row = {'sym': sym, 'net': r2(by_sym[sym]), 'trades': len(its), 'done': len(done), 'wins': sum(1 for i in done if i['kept'] > 0),
+               'assigned': sum(1 for i in its if i['outcome'] == 'assigned'), 'called': sum(1 for i in its if i['outcome'] == 'called'),
+               'avgRet': round(sum(i['ret'] or 0 for i in done) / len(done), 2) if done else None}
+        h = held_pos.get(sym)
+        if h and h['qty'] >= 1:
+            row.update({'shares': h['qty'], 'avg': h['avg'], 'adj': r2(h['avg'] - by_sym[sym] / h['qty'])})
+        wsyms.append(row)
+    wheel_doc = {'at': now_ms, 'total': r2(sum(by_sym.values())), 'months': [{'m': k2, 'net': r2(v)} for k2, v in sorted(by_m.items())],
+                 'weeks': [{'w': k2, 'net': r2(v)} for k2, v in sorted(by_w.items())][-26:], 'symbols': wsyms,
+                 'items': sorted(witems, key=lambda i: (i['opened'], i['exp'] or ''), reverse=True)}
 
 point = {'d': today, 'v': r2(total), 'dayPL': r2(day_pl), 'spy': quotes.get('SPY', (None, None))[0]}
 
@@ -327,6 +482,9 @@ print('select '
       f"fm.put('sharpe/dates', {lit({'at': now_ms, 'items': dates})}) as dates_v, "
       f"fm.sharpe_activity_add({lit(activity)}) as new_trades, "
       f"fm.sharpe_history_add({lit(point)}) as history_point"
-      + (f", fm.put('sharpe/pnl', {lit(pnl_doc)}) as pnl_v" if pnl_doc else '') + ';')
+      + (f", fm.put('sharpe/pnl', {lit(pnl_doc)}) as pnl_v" if pnl_doc else '')
+      + (f", fm.put('sharpe/wheel', {lit(wheel_doc)}) as wheel_v" if wheel_doc else '')
+      + (f", fm.put('sharpe/bench', {lit(bench)}) as bench_v" if bench else '')
+      + f", fm.put('sharpe/quotes', {lit(quotes_doc)}) as quotes_v" + ';')
 print(f"-- total {money(total)}, day {money(day_pl)}, {len(stocks)} stocks, {len(options)} options, "
       f"{len(crypto)} crypto, {len(activity)} trades in window", file=sys.stderr)
