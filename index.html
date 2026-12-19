@@ -56,6 +56,7 @@ body[data-layout=phone] .wrap{max-width:560px}body[data-layout=phone] .band{padd
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 body[data-layout=phone] table{font-size:14px}body[data-layout=phone] .stack thead{display:none}body[data-layout=phone] .stack tr{display:grid;padding-block:10px}body[data-layout=phone] .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}body[data-layout=phone] .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}body[data-layout=phone] .stack td:empty{display:none}
+.coll,#titles,.ttlhelp{display:none!important}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table')?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body data-layout="desktop" data-tab="board">
@@ -308,12 +309,12 @@ body[data-layout=phone] .money input{flex:1 1 100%;width:auto}body[data-layout=p
  <style>#titles{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;gap:12px;margin:0 0 18px}.bhd{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px}.bhd h3{margin:0;font-size:24px}.bgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.btl{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.btl .be{font-size:26px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:light-dark(#f6eed8,#2a2414);flex:none}.btl.roast .be{background:light-dark(#fdeaea,#2b1d1d)}.btl .bn{display:grid;min-width:0;line-height:1.3}.btl b{font-size:15px}.btl small{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bsub{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin-bottom:-4px}</style>
  <style>.prz{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:14px;padding:14px 16px;margin:0 0 22px;display:grid;gap:10px}.prz h3{margin:0;font-size:24px}.przr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.przr .cl{font-size:12px;color:var(--mut);min-width:84px;text-transform:uppercase;letter-spacing:.04em}</style>
  <div class="prz" id="prizes" hidden></div>
- <div class="hd"><h2>Standings</h2><span class="cnt">Tap a player for their full record</span></div>
+ <div class="hd"><h2>Standings</h2></div>
  <div class="titles" id="titles" hidden></div>
  <div class="tbl" id="stand" hidden></div>
  <div class="empty" id="standEmpty">Loading standings…</div>
  <p class="cnt" id="unassigned" hidden></p>
- <div class="rivals"><div class="hd"><h2 style="font-size:26px">Rivalries</h2><span class="cnt">Head to head when you back opposite sides</span></div><div id="rivals"></div></div>
+ <div class="rivals"><div class="hd"><h2 style="font-size:26px">Rivalries</h2></div><div id="rivals"></div></div>
 </div>
 </section>
 
@@ -385,7 +386,7 @@ body[data-layout=phone] .rooms svg{display:none}
 body[data-layout=phone] .msgs{padding:6px 12px 12px}
 </style>
 <div class="wrap">
- <div class="hd"><h2>Group chat</h2><span class="cnt">Three rooms, saved for everyone, updates live</span></div>
+ <div class="hd"><h2>Group chat</h2></div>
  <div class="chat">
   <div class="rooms" role="tablist" aria-label="Chat rooms">
    <button type="button" role="tab" data-room="news" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/></svg>Results<span class="rb" id="rb-news" hidden></span></button>
@@ -502,7 +503,7 @@ body[data-layout=phone] .rtiles{grid-template-columns:1fr 1fr}
 .mlist{margin:0 0 10px 6px;padding-left:12px;border-left:3px solid var(--line)}
 </style>
 <div class="wrap">
- <div class="hd"><div><h2>Monthly winners</h2><span class="cnt">Whoever makes the most from picks settled in a month wins it</span></div></div>
+ <div class="hd"><div><h2>Monthly winners</h2></div></div>
  <div class="month"><div id="monthNow"></div><div class="mpast" id="monthPast"></div></div>
 </div>
 </section>
@@ -537,7 +538,6 @@ body[data-layout=phone] .stack td.act{padding-inline-start:0;text-align:start}
  <div class="mgrid">
   <div class="cardx" id="settleCard">
    <div class="hd"><h3>Settle up</h3><button class="btn" type="button" data-action="copySettle">Copy</button></div>
-   <p class="sm" style="margin:0 0 10px">What each player would get back right now. Cash is ready; money in open picks comes back after their games.</p>
    <table class="stack only-desk" id="settleTbl"></table><div class="clist only-phone" id="settleList"></div>
    <p class="sm" id="settleNote" style="margin:10px 0 0"></p>
   </div>
@@ -552,14 +552,11 @@ body[data-layout=phone] .stack td.act{padding-inline-start:0;text-align:start}
    <p class="sm" id="acctTip" style="margin:10px 0 0" hidden></p>
   </div>
   <div class="cardx">
-   <a class="oddslink" href="https://robinhood.com/us/en/prediction-markets/soccer/"><span><b>Live odds on Robinhood</b><small>Every soccer market with live prices. Anyone can watch without logging in.</small></span><span class="arr" aria-hidden="true">↗</span></a>
-   <p class="sm" style="margin:10px 0 0">Board prices change when someone uses Update prices or when results get posted after a game.</p>
+   <a class="oddslink" href="https://robinhood.com/us/en/prediction-markets/soccer/"><span><b>Live odds on Robinhood</b><small>Live prices for every soccer market</small></span><span class="arr" aria-hidden="true">↗</span></a>
   </div>
  </div>
  <textarea class="copybox" id="copyBox" hidden readonly aria-label="Text to copy"></textarea>
  <div class="ft">
-  <p id="shareHelp" hidden><b>Sharing:</b> send your friends this app’s link. The first time, each one taps their name and picks a 4-digit PIN. Under You → Logins you can reset a PIN or switch someone between “Can edit” and “View + chat”. Editors can vote, add and join picks, chat, update prices and change balances. “+ Add pick” puts a pending pick in the Picks room; it goes live once you buy it. Only you see the bonus, payout and slush fund buttons.</p>
-  <p>Every contract pays $1 if the pick hits. A pick's cost and payout are split evenly among its backers. Fees count when you enter the total paid or received from Robinhood; otherwise cost is contracts × price. This board isn't affiliated with Robinhood.</p>
   <p id="finePrint" hidden></p>
  </div>
 </div>
@@ -1099,7 +1096,7 @@ function renderWeekly(){
  {const rw=Number(pool?.releasedWeek);if(Number.isFinite(rw)&&rw===nyWeekStart(cur+7*DAY+3*36e5))cur=rw}
  const prev=nyWeekStart(cur-1),next=nyWeekStart(cur+7*DAY+3*36e5),nextRel=next-36e5;
  const pd=prizesPaid(prev),pz=pd&&Array.isArray(pd.paid)?pd.paid:weekPrizes(prev,cur);
- const prH=pz.length?`<div class="ttls"><span class="ttlc">💵 Prizes for ${esc(nyDay(prev))} – ${esc(nyDay(cur-DAY))}: <b>${esc(pz.map(x=>`${nameOf(x.id)} ${usd(x.c)}`).join(' · '))}</b>${pd?' <span class="sm">· paid</span>':''}</span>${owner&&!pd?`<button class="btn edit pri" type="button" data-prizes="${prev}">Pay prizes from slush</button>`:''}</div>`:'';
+ const prH=pz.length?`<div class="ttls"><span class="ttlc">Prizes for ${esc(nyDay(prev))} – ${esc(nyDay(cur-DAY))}: <b>${esc(pz.map(x=>`${nameOf(x.id)} ${usd(x.c)}`).join(' · '))}</b>${pd?' <span class="sm">· paid</span>':''}</span>${owner&&!pd?`<button class="btn edit pri" type="button" data-prizes="${prev}">Pay prizes from slush</button>`:''}</div>`:'';
  weekMap=weekAwards(prev,cur);monthStack=monthAwards();weekHist=weekHistory(cur);
  earlyMap=new Map(members().map(m=>[m.id,[]]));
  for(const a of handAwards())if(Number(a.week)===cur){const ks=earlyMap.get(String(a.member));if(ks&&!ks.includes(a.k))ks.push(a.k)}
@@ -1114,7 +1111,7 @@ function renderWeekly(){
   return `<div class="bcard${MROAST.has(k)?' roast':''}"><span class="be" aria-hidden="true">${e}</span><b>${esc(nm)}</b><span class="bw">${esc(why)}</span><span class="bh">Earned by: <strong>${all.length?all.map(([n,ks])=>esc(n)+(ks.length>1?' ×'+ks.length:'')).join(', '):'nobody yet'}</strong>${now.length?` · ${k==='trophy'?'leading':'got it'} this month: <strong>${esc(andJoin(now))}</strong>`:''}</span></div>`};
  {const lead=weekPrizes(cur,now+DAY),tot=members().map(m=>[m.name,bonusIn(m)]).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]),pc=x=>`<span class="ttlc"><b>${esc(nameOf(x.id))}</b> ${usd(x.c)}</span>`;
   $('prizes').hidden=!bets.some(b=>!unbought(b)&&!isVote(b));
-  $('prizes').innerHTML=`<div class="hd" style="margin:0"><h3>💵 Weekly prizes</h3><span class="cnt">$3, $2 and $1 to the top 3 by profit each week, only if up, ties split. Counts in their return.</span></div>
+  $('prizes').innerHTML=`<div class="hd" style="margin:0"><h3>Weekly prizes</h3><span class="cnt">$3 · $2 · $1 to the week’s top 3</span></div>
   <div class="przr"><span class="cl">${esc(nyDay(prev))} – ${esc(nyDay(cur-DAY))}</span>${pz.length?pz.map(pc).join('')+(pd?' <span class="sm">· paid</span>':''):'<span class="sm">Nobody finished that week up</span>'}${owner&&!pd&&pz.length?`<button class="btn edit pri" type="button" data-prizes="${prev}">Pay prizes from slush</button>`:''}</div>
   <div class="przr"><span class="cl">This week</span>${lead.length?lead.map(pc).join('')+' <span class="sm">· leading so far</span>':'<span class="sm">Nobody up yet</span>'}</div>
   ${tot.length?`<div class="przr"><span class="cl">All-time</span>${tot.map(([n,c])=>`<span class="ttlc"><b>${esc(n)}</b> ${usd(c)}</span>`).join('')}</div>`:''}`}
@@ -1269,7 +1266,7 @@ function personHTML({m,s},i,rv){
  const box=owner?`<div class="money" data-mid="${id}"><input type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount for ${esc(m.name)}"><button class="btn" type="button" data-act="add">Put in</button><button class="btn" type="button" data-act="out">Take out</button>${owner?'<button class="btn" type="button" data-act="bonus">Bonus from slush</button>':''}<span class="merr" role="alert"></span></div>`:'';
  return `<details class="p${i===0?' lead':''}" data-mid="${id}"${openSet.has(m.id)?' open':''}><summary><div class="row">
   <span class="pos">${i+1}</span>
-  <span><span class="nm">${esc(m.name)}</span><span class="sm mb"> · ${money(s.now)}</span>${badgeBox(m.id)}<span class="form">${s.form.map(f=>`<i class="${f}">${f}</i>`).join('')}</span></span>
+  <span><span class="nm">${esc(m.name)}</span><span class="sm mb"> · ${money(s.now)}</span><span class="form">${s.form.map(f=>`<i class="${f}">${f}</i>`).join('')}</span></span>
   <span class="rec dk">${rec}${spark}</span><span class="wn dk">${money(s.now)}</span><span class="pl ${cls(s.pl)}">${signed(s.pl)}${roiTag(m.id)}</span><span class="chev" aria-hidden="true">›</span>
  </div></summary>
  <div class="panel">${collHTML(m.id)}<div class="tiles">${tiles}</div>${chart}${box}
@@ -1394,7 +1391,7 @@ const myPlayer=()=>{const d=chatDocs.find(x=>x.uid===myId),p=d&&d.player;return 
 function sideHTML(b,ms,me){
  const bs=backersOf(b),names=bs.map(id=>ms.find(m=>m.id===id)?.name||'?'),l=safeLink(b.link),open=b.status==='open',vote=isVote(b),k=bs.length,c=cost(b),p=value(b)-c,ws=weightsOf(b),un=uneven(ws);
  const st=vote?'Voting · not bought yet':open?`Open · now ${fin(b.now)?b.now:(b.price|0)}¢`:b.status==='won'?'Won':b.status==='lost'?'Lost':`Sold at ${b.exit|0}¢`;
- const odds=vote?(fin(b.now)&&b.now>0&&b.now<100?`<span class="odds">${b.now}% chance · pays ${mult(b.now)}</span>`:''):(b.price?`<span${open?' class="odds"':''}>bought at ${b.price|0}% · pays ${mult(b.price|0)}</span>`:'');
+ const odds=vote?(fin(b.now)&&b.now>0&&b.now<100?`<span class="odds">${b.now}% chance · pays ${mult(b.now)}</span>`:''):'';
  const meta=vote?odds:`<span>${n(b)} × ${b.price|0}¢ = ${money(c)}${fin(b.paidC)?' with fees':''}</span>${k>1?(un?`<span>${splitW(c,ws).map((x,i)=>`${esc(names[i])} ${money(x)}`).join(' · ')}</span>`:`<span>${money(Math.round(c/k))} each</span>`):''}${open?`<span>pays ${money(n(b)*100)} if it hits (${signed(n(b)*100-c)} profit${k>1&&!un?`, ${signed(Math.round((n(b)*100-c)/k))} each`:''})</span>`:''}${odds}${b.parent?'<span>partial sell</span>':''}`;
  let vbtn='';
  if(open){
@@ -1411,7 +1408,7 @@ function sideHTML(b,ms,me){
 function personSideHTML(b,mid,ms,me,o){
  const nm=ms.find(m=>m.id===mid)?.name||nameOf(mid),l=safeLink(b.link),open=b.status==='open',sh=shareOf(b,mid),mine=!!me&&me===mid,ni=ownN(b,mid),p=sh.v-sh.c;
  const st=open?`Open · now ${fin(b.now)?b.now:(b.price|0)}¢`:b.status==='won'?'Won':b.status==='lost'?'Lost':`Sold at ${b.exit|0}¢`;
- const odds=b.price?`<span${open?' class="odds"':''}>bought at ${b.price|0}% · pays ${mult(b.price|0)}</span>`:'';
+ const odds='';
  const others=backersOf(b).filter(x=>x!==mid).map(nameOf);
  const meta=`<span>${ni} × ${b.price|0}¢ = ${money(sh.c)}${fin(b.paidC)?' with fees':''}</span>${open?`<span>pays ${money(sh.pay)} if it hits (${signed(sh.pay-sh.c)} profit)</span>`:''}${odds}${others.length?`<span>bought together with ${esc(andJoin(others))}</span>`:''}${b.parent?'<span>partial sell</span>':''}`;
  let vbtn='';
@@ -1462,7 +1459,7 @@ function renderOnLine(ms){
  $('olAmt').textContent=money(tot);
  $('olSub').textContent=`${open.length} open pick${open.length===1?'':'s'} · pays ${money(pay)} if ${open.length===1?'it hits':'they all hit'}`;
  $('olPpl').innerHTML=(rows.length?`<button type="button" class="op" data-f="" aria-pressed="${!whoF}"><b>All</b></button>`:'')+rows.map(([id,c])=>`<button type="button" class="op${id===me?' me':''}" data-f="${esc(id)}" aria-pressed="${whoF===id}"><b>${esc(nameOf(id))}${id===me?' <span class="sm">· you</span>':''}</b><span class="num">${money(c)}</span></button>`).join('');
- $('olHint').textContent=!rows.length?'':whoF?`Showing only ${nameOf(whoF)}’s bets. Tap All to see everyone’s.`:'Tap a name to see just their bets.';
+ $('olHint').textContent=!rows.length?'':whoF?`Showing only ${nameOf(whoF)}’s bets. Tap All to see everyone’s.`:'';
  box.hidden=false;
 }
 function renderList(){const ms=members();renderOnLine(ms);$('list').innerHTML=renderMatches(ms);renderDoneNote();tick()}
@@ -1517,7 +1514,7 @@ function renderSettle(st){
  $('settleList').innerHTML=st.map(({m,s})=>`<div class="crow"><div><b>${esc(m.name)}</b><span class="sm"><span class="${cls(s.pl)}">${signed(s.pl)}</span> · ${money(s.cash)} cash${s.openV?` · ${money(s.openV)} in picks`:''}${s.out?` · ${money(s.out)} paid out`:''}</span></div><div class="amt">${money(s.now)}${owner&&s.cash>0?`<button class="btn" type="button" data-payout="${esc(m.id)}">Pay ${money(s.cash)}</button>`:'<small>owed now</small>'}</div></div>`).join('')||'<p class="sm">No players yet.</p>';
  $('settleTbl').innerHTML=`<thead><tr><th>Player</th><th class="r">Put in</th>${anyOut?'<th class="r">Paid out</th>':''}<th class="r">Cash now</th><th class="r">In open picks</th><th class="r">Owed now</th><th class="r">Up / down</th><th></th></tr></thead><tbody>${st.map(({m,s})=>`<tr><td>${esc(m.name)}</td><td class="r">${money(s.own)}</td>${anyOut?`<td class="r">${money(s.out)}</td>`:''}<td class="r">${money(s.cash)}</td><td class="r">${money(s.openV)}</td><td class="r"><b>${money(s.now)}</b></td><td class="r ${cls(s.pl)}">${signed(s.pl)}</td><td class="act">${owner&&s.cash>0?`<button class="btn edit" type="button" data-payout="${esc(m.id)}">Pay out ${money(s.cash)}</button>`:''}</td></tr>`).join('')||`<tr><td colspan="${anyOut?8:7}">No players yet.</td></tr>`}</tbody>`;
  const t=totals();
- $('settleNote').textContent=`The slush fund (${money(slushBal())}) is kept separate from the pot. ${t.openN?`${t.openN} open pick${t.openN===1?' is':'s are'} still to settle.`:'Every pick is settled.'}${owner?' Paying someone records the money you sent them and takes it off their balance.':''}`;
+ $('settleNote').textContent=`Slush fund ${money(slushBal())} kept separately${t.openN?` · ${t.openN} open pick${t.openN===1?'':'s'} to settle`:''}`;
 }
 function settleText(){
  const st=standings();
@@ -2714,7 +2711,7 @@ applyLayout();
   const user=await C.use('user');userNS=user;
   admin=(await user?.canEdit())??false;
   try{owner=(await user?.isOwner?.())??false}catch(x){owner=false}
-  $('adminTools').hidden=!admin;$('shareHelp').hidden=!owner;
+  $('adminTools').hidden=!admin;
   if(owner)C.use('assets').then(a=>{assetsNS=a||null;if(ready)render()}).catch(()=>{});
   if(owner)C.use('sample').then(async sm=>{if(!sm)return;try{const l=await sm.limits();if(l&&l.images){sampleNS=sm;syncStatus()}}catch(x){}}).catch(()=>{});
   try{myId=String((await user?.id?.())||'')}catch(x){myId=''}

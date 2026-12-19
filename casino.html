@@ -365,8 +365,8 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
  <div class="wrap grid">
   <div>
    <div class="modes" role="group" aria-label="Casino" id="modePick">
-    <button type="button" data-mode="ranked" aria-pressed="true"><b>Ranked</b><span>$25 · counts on the leaderboard</span></button>
-    <button type="button" data-mode="practice" aria-pressed="false"><b>Practice</b><span>$10,000 · unranked, just for fun</span></button>
+    <button type="button" data-mode="ranked" aria-pressed="true"><b>Ranked</b><span>$25 · leaderboard</span></button>
+    <button type="button" data-mode="practice" aria-pressed="false"><b>Practice</b><span>$10,000 · for fun</span></button>
    </div>
    <div class="games" role="group" aria-label="Game" id="gamePick">
     <button type="button" data-g="bj" aria-pressed="true">Blackjack</button>
@@ -555,7 +555,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
      <div class="seg" role="group" aria-label="Leaderboard period" id="lbPick"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button><button type="button" data-p="with" aria-pressed="false">Incl. taken out</button></div>
     </div>
     <ul class="lb" id="lb"></ul>
-    <p class="lbnote" id="lbNote">P/L counts from the $25 everyone starts with. Chips added count as profit and chips taken back come off it.</p>
+    <p class="lbnote" id="lbNote">P/L from the $25 start</p>
    </section>
    <section class="panel" id="admin" hidden>
     <div class="ph2"><h2>Chips</h2><span class="mut" style="font-size:12.5px">Only you see this</span></div>
@@ -701,8 +701,8 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     document.body.classList.add('practice');
     $$('#modePick button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === 'practice')); });
     $('balLab').textContent = 'Practice balance';
-    $('balNote').innerHTML = 'Unranked · just for fun · <button type="button" class="pxreset" id="pxReset">Reset to $10,000</button>' +
-      '<span class="pxrow"><button type="button" class="pxclaim" id="pxClaim" hidden>Claim today’s $500</button><span class="pxnext" id="pxNext" hidden>Today’s $500 is claimed. Next one tomorrow.</span></span>';
+    $('balNote').innerHTML = 'Unranked · <button type="button" class="pxreset" id="pxReset">Reset to $10,000</button>' +
+      '<span class="pxrow"><button type="button" class="pxclaim" id="pxClaim" hidden>Claim today’s $500</button><span class="pxnext" id="pxNext" hidden>Next $500 tomorrow</span></span>';
     $('pxClaim').addEventListener('click', function () {
       if (busy) return;
       this.disabled = true; var b = this;
@@ -768,7 +768,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
       return '<li class="' + (S && r.m === S.member ? 'me' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.name) + '</span>' +
         '<span class="r"><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : '') + '">' + (n ? signed(n) : '$0') + '</b><small>' + money(r.chips) + ' balance' + (out > 0 ? ' · ' + money(out) + ' taken out' : '') + '</small></span></li>';
     }).join('');
-    $('lbNote').textContent = PRACTICE ? 'Practice chips, unranked. Everyone starts with $10,000 and can claim $500 a day.' : period === 'with' ? 'P/L from the $25 start, plus any chips taken back.' : 'P/L counts from the $25 everyone starts with. Chips added count as profit and chips taken back come off it.';
+    $('lbNote').textContent = PRACTICE ? 'Everyone starts at $10,000 · $500 a day' : period === 'with' ? 'P/L plus chips taken out' : 'P/L from the $25 start';
   }
   $('lbPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-p]'); if (!b) return;

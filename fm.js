@@ -774,7 +774,7 @@
     var who = $('acctWho');
     if (!who || !S) return;
     var roleTxt = S.role === 'owner' ? 'You run the pool.' : S.role === 'editor' ? 'You can vote, add and join picks, chat, update prices and change balances.' : 'You can follow the pool and chat.';
-    who.textContent = 'Signed in as ' + S.name + ' on this device. ' + roleTxt;
+    who.textContent = 'Signed in as ' + S.name + (S.role === 'owner' ? ' · pool owner' : '');
     var inst = $('acctInstall'); if (inst) { inst.hidden = !showGet(); inst.textContent = 'Get the app'; }
     var lg = $('acctLogins'); if (lg) lg.hidden = S.role !== 'owner';
     var tip = $('acctTip'); if (tip) tip.hidden = true; // the Get the app sheet explains each phone and browser
