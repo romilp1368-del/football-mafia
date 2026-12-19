@@ -282,7 +282,12 @@ body[data-layout=phone] .foot{flex-direction:column;align-items:flex-start;gap:4
 .money{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .money input{width:9em;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
 .merr{color:var(--red);font-size:14px}
-.hist{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.hist{border:1px solid var(--line);border-radius:10px;overflow-x:auto;overflow-y:hidden}
+.hist table{width:100%}
+.hist td b{font-weight:600}
+.hist .hsub{display:block;font-size:13px;color:var(--mut);margin-top:2px;font-weight:400}
+.hist td.nw{white-space:nowrap}
+.hist td .pfchip{margin-top:6px}
 tr.o td{color:var(--mut)}
 .rivals{margin-top:18px}
 .rvl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(15em,1fr))}
@@ -1250,13 +1255,13 @@ function personHTML({m,s},i,rv){
  const h2h=rv.filter(r=>r.x===m.id||r.y===m.id).map(r=>{const me=r.x===m.id,mw=me?r.xw:r.yw,ow=me?r.yw:r.xw,o=me?r.y:r.x;return `<span class="${mw>ow?'up':mw<ow?'down':''}">vs ${esc(nameOf(o))} ${mw}–${ow}</span>`}).join('');
  const rows=s.all.map(b=>{
   const k=fmtKo(b.kickoff);
-  if(isVote(b))return `<tr class="o"><td>${esc(k.d)}</td><td>${esc(b.match)}</td><td>${esc(b.pick||'—')}</td><td class="r">—</td><td class="r">—</td><td>Voting</td><td class="r">—</td></tr>`;
+  if(isVote(b))return `<tr class="o"><td><b>${esc(b.pick||'—')}</b><span class="hsub">${esc(b.match)} · ${esc(k.d)}</span></td><td class="r">—</td><td class="r">—</td><td>Voting</td><td class="r">—</td></tr>`;
   const sh=shareOf(b,m.id),p=sh.v-sh.c,hc=covered(b)?houseShare(b,m.id):0;
   const res=b.status==='open'?`Open · ${fin(b.now)?b.now:(b.price|0)}¢`:b.status==='won'?(donated(b)?'Won · profit donated'+dstar():'Won'):b.status==='lost'?(hc?(donated(b)?'Lost · covered by donated profit'+dstar():`Lost · the house covered ${money(hc)}`):'Lost'):`Sold at ${b.exit|0}¢`;
-  return `<tr${b.status==='open'?' class="o"':''}><td>${esc(k.d)}</td><td>${esc(b.match)}${b.parent?' <span class="sm">(partial)</span>':''}</td><td>${esc(b.pick||'—')}</td><td class="r">${n(b)} × ${b.price|0}¢${sh.k>1?(sh.uneven?` · ${Math.round(100*sh.w/sh.W)}% theirs`:' · 1/'+sh.k):''}</td><td class="r">${money(hc||sh.c)}</td><td>${esc(res)}${proofLink(b)}</td><td class="r ${cls(p)}">${signed(p)}</td></tr>`;
+  return `<tr${b.status==='open'?' class="o"':''}><td><b>${esc(b.pick||'—')}</b><span class="hsub">${esc(b.match)}${b.parent?' (partial)':''} · ${esc(k.d)}</span></td><td class="r nw">${n(b)} × ${b.price|0}¢${sh.k>1?`<span class="hsub">${sh.uneven?Math.round(100*sh.w/sh.W)+'% theirs':'1/'+sh.k+' theirs'}</span>`:''}</td><td class="r nw">${money(hc||sh.c)}</td><td>${esc(res)}${proofLink(b)}</td><td class="r nw ${cls(p)}">${signed(p)}</td></tr>`;
  }).join('');
  const crows=s.all.map(b=>{const k=fmtKo(b.kickoff);if(isVote(b))return `<div class="crow"><div><b>${esc(b.pick||'—')}</b> · ${esc(b.match)}<span class="sm">${esc(k.d)} · voting, not bought yet</span></div><div class="amt">—</div></div>`;const sh=shareOf(b,m.id),p=sh.v-sh.c,hc=covered(b)?houseShare(b,m.id):0,res=b.status==='open'?`open, now ${fin(b.now)?b.now:(b.price|0)}¢`:b.status==='won'?(donated(b)?'won, profit donated'+dstar():'won'):b.status==='lost'?(hc?(donated(b)?'lost, covered by donated profit'+dstar():`lost, the house covered ${money(hc)}`):'lost'):`sold at ${b.exit|0}¢`;return `<div class="crow"><div><b>${esc(b.pick||'—')}</b> · ${esc(b.match)}${b.parent?' (partial)':''}<span class="sm">${esc(k.d)} · ${n(b)} × ${b.price|0}¢${sh.k>1?(sh.uneven?` · ${Math.round(100*sh.w/sh.W)}% theirs`:' split '+sh.k+' ways'):''} · their cost ${money(hc||sh.c)} · ${esc(res)}</span>${proofLink(b)}</div><div class="amt ${cls(p)}">${signed(p)}</div></div>`}).join('');
- const histT=s.all.length?`<div class="clist only-phone">${crows}</div><div class="hist only-desk"><table class="stack"><thead><tr><th>Date</th><th>Match</th><th>Pick</th><th class="r">Size</th><th class="r">Their cost</th><th>Result</th><th class="r">Their P/L</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="sm" style="margin:0">No picks yet.</p>';
+ const histT=s.all.length?`<div class="clist only-phone">${crows}</div><div class="hist only-desk"><table class="stack"><thead><tr><th>Pick</th><th class="r">Size</th><th class="r">Their cost</th><th>Result</th><th class="r">Their P/L</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="sm" style="margin:0">No picks yet.</p>';
  const box=owner?`<div class="money" data-mid="${id}"><input type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount for ${esc(m.name)}"><button class="btn" type="button" data-act="add">Put in</button><button class="btn" type="button" data-act="out">Take out</button>${owner?'<button class="btn" type="button" data-act="bonus">Bonus from slush</button>':''}<span class="merr" role="alert"></span></div>`:'';
  return `<details class="p${i===0?' lead':''}" data-mid="${id}"${openSet.has(m.id)?' open':''}><summary><div class="row">
   <span class="pos">${i+1}</span>
