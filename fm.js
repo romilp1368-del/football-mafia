@@ -28,9 +28,10 @@
     try {
       var nav0 = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
       var me0 = JSON.parse(SS.get(MEK) || 'null');
-      if (LS.get('fm-app') === 'sharpe' && SS.get(TK) && me0 && me0.s && (!nav0 || nav0.type === 'navigate') &&
-          !/sharpe\.html/.test(document.referrer || '') && !/[?&]board(=|&|$)/.test(location.search)) {
-        location.replace('sharpe.html');
+      var app0 = LS.get('fm-app');
+      if (((app0 === 'sharpe' && me0 && me0.s) || (app0 === 'casino' && me0)) && SS.get(TK) && (!nav0 || nav0.type === 'navigate') &&
+          !/(sharpe|casino)\.html/.test(document.referrer || '') && !/[?&]board(=|&|$)/.test(location.search)) {
+        location.replace(app0 + '.html');
       }
     } catch (e) {}
   }
@@ -439,6 +440,7 @@
       '.fm-apps a:not([aria-current]):hover{background:rgba(255,255,255,.1);color:#fff}.fm-apps a:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
       '.fm-nb:not([hidden]){display:inline-block}.fm-nb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff5a4e;color:#fff;font:700 11px/20px Inter,sans-serif;text-align:center;letter-spacing:0}' +
       '@media (max-width:560px){.fm-apps{width:100%}.fm-apps a{flex:1 1 0;padding:0 10px;font-size:14px}}' +
+      '@media (max-width:480px){.fm-apps a{gap:5px;padding:0 6px;font-size:13px}.fm-apps a svg{width:16px;height:16px}}@media (max-width:380px){.fm-apps a svg{display:none}}' +
       'body[data-layout=phone] .fm-apps{width:100%}body[data-layout=phone] .fm-apps a{flex:1 1 0;min-height:38px;font-size:14px;padding:0 10px}' +
       '#acctSharpe:not([hidden]){display:inline-flex;align-items:center;text-decoration:none}' +
       '.fm-chk input{width:20px;height:20px;accent-color:#0f213b}' +
@@ -719,9 +721,11 @@
       return '<a href="' + href + '" data-app="' + app + '"' + (active === app ? ' aria-current="page"' : '') + '>' + icon +
         '<span>' + label + '</span>' + (extra || '') + '</a>';
     };
-    return '<nav class="fm-apps" aria-label="Switch between Football Mafia and Sharpe Money">' +
+    var chipIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3v3.6M12 17.4V21M3 12h3.6M17.4 12H21M5.6 5.6l2.6 2.6M15.8 15.8l2.6 2.6M18.4 5.6l-2.6 2.6M8.2 15.8l-2.6 2.6"/></svg>';
+    return '<nav class="fm-apps" aria-label="Switch between Football Mafia, Sharpe Money and Casino">' +
       tab('board', './', ball, 'Football Mafia') +
       tab('sharpe', 'sharpe.html', up, 'Sharpe Money', active === 'sharpe' ? '' : '<span class="fm-nb" id="fmAppBadge" hidden></span>') +
+      tab('casino', 'casino.html', chipIc, 'Casino') +
       '</nav>';
   }
   function paintSharpe() {
@@ -778,6 +782,8 @@
       if (Date.now() - t0 > 700 || Math.abs(dx) < 80 || Math.abs(dy) > 50 || Math.abs(dx) < Math.abs(dy) * 2) return;
       if (PAGE === 'board' && dx < 0) { LS.set('fm-app', 'sharpe'); location.href = 'sharpe.html'; }
       else if (PAGE === 'sharpe' && dx > 0) { LS.set('fm-app', 'board'); location.href = './'; }
+      else if (PAGE === 'sharpe' && dx < 0) { LS.set('fm-app', 'casino'); location.href = 'casino.html'; }
+      else if (PAGE === 'casino' && dx > 0) { LS.set('fm-app', 'sharpe'); location.href = 'sharpe.html'; }
     }, { passive: true });
   }
   function boot() {
