@@ -2,7 +2,7 @@
 
 The pool's app: standings, picks, the worth chart and the group chat, open to the group without Claude.
 
-**Link:** https://romilp1368-del.github.io/football-mafia/
+**Link:** https://sharpesyn.com/
 
 ## For players
 
