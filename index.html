@@ -467,6 +467,7 @@ body[data-layout=phone] .youare{width:100%}body[data-layout=phone] .youare selec
 <div class="wrap">
  <div class="hd"><div><h2>Matches</h2><span class="cnt" id="pickCount"></span></div><label class="youare" id="meWrap" hidden>You are<select id="meSel"></select></label></div>
  <div class="otl" id="onLine" hidden><div class="otlh"><span class="otll">On the line</span><b class="num otlv" id="olAmt"></b><span class="sm" id="olSub"></span></div><div class="otlp" id="olPpl" role="group" aria-label="Show bets for"></div><p class="sm otlhint" id="olHint"></p></div>
+ <div class="otl spk" id="slushPicks" hidden></div>
  <div class="pact only-phone" id="phoneActs" hidden><button class="btn pri" type="button" data-action="add">+ Add pick</button><button class="btn" type="button" data-action="vote">New vote</button><button class="btn" type="button" data-action="px">Update prices</button></div>
  <p class="pmsg" id="pickMsg" role="alert"></p>
  <ul class="list" id="list"></ul>
@@ -663,6 +664,11 @@ body[data-layout=desktop]:not(.more-open) .tab[data-tab=more]{display:none}
 .btn.in{border-color:var(--ink);color:var(--ink)}
 .tabbar button[aria-current=page] svg{color:var(--yel)}
 .form .W{background:var(--up)}
+/* slush fund picks card in Matches */
+.spk .spr{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.spk .spr:first-of-type{margin-top:10px}.spk .spr .meta{margin:0}
+/* the Champions League vote is done */
+#sec-ucl{display:none!important}
 </style>
 <form class="dlg" id="betForm" novalidate>
  <h3 id="betTitle">Add a pick</h3>
@@ -836,7 +842,7 @@ const mult=c=>c>0&&c<100?(100/c).toFixed(2)+'×':'';
 const LEAGUES=['Premier League','Champions League','La Liga','Serie A','Bundesliga','Ligue 1','MLS','Europa League','World Cup','Other'];
 $('fLeague').innerHTML=$('vLeague').innerHTML=LEAGUES.map(l=>`<option>${esc(l)}</option>`).join('');
 
-let db=null,admin=false,owner=false,pool=null,poolCached=false,bets=[],backs=[],sells=[],hist=[],ready=false,editing=null,selling=null,busy=false,delArm=false,overArm=false,lastUpd=0,lastMe=null,nextLock=Infinity;
+let db=null,admin=false,owner=false,pool=null,poolCached=false,bets=[],slushBets=[],backs=[],sells=[],hist=[],ready=false,editing=null,selling=null,busy=false,delArm=false,overArm=false,lastUpd=0,lastMe=null,nextLock=Infinity;
 const openSet=new Set();
 let userNS=null,myId='',canPost=null,chatDocs=[],chatReady=false,chatCached=false,sending=false,justSent=false;
 const profCache={};
@@ -1509,7 +1515,16 @@ function rowsFor(sides,ms,me,who){
    Only people with money in an open pick are listed; everyone else shows up once a pick is bought for them.
    Tapping a name shows just that person's bought picks below; All (the default on every visit) shows everyone */
 let whoF='';
+/* picks the slush fund holds: kept apart from everyone's money until they're divided */
+function renderSlushPicks(){
+ const box=$('slushPicks');if(!box)return;
+ const L=slushBets.filter(b=>b.status==='open');box.hidden=!L.length;if(!L.length){box.innerHTML='';return}
+ const tot=L.reduce((t,b)=>t+cost(b),0);
+ box.innerHTML=`<div class="otlh"><span class="otll">Slush fund picks</span><b class="num otlv">${money(tot)}</b><span class="sm">${esc(L[0].match)}</span></div>`+
+  L.map(b=>`<div class="spr"><b>${esc(b.pick)}</b><span class="meta"><span>Stake <b>${money(cost(b))}</b></span><span>Entry <b>${b.price|0}¢</b></span><span>To win <b class="up">${signed(n(b)*100-cost(b))}</b></span></span></div>`).join('');
+}
 function renderOnLine(ms){
+ renderSlushPicks();
  const open=bets.filter(b=>b.status==='open'&&!covered(b)),box=$('onLine');
  if(!open.length){box.hidden=true;whoF='';return}
  const per=new Map();let tot=0,pay=0;
@@ -1803,7 +1818,7 @@ $('settleCard').addEventListener('click',async e=>{
 /* ---------- slush fund (owner only) ---------- */
 function renderSlush(){
  $('slBal').textContent=money(slushBal());
- $('slLog').innerHTML=slushLog().map((e,j)=>{const a=Math.round((Number(e.amount)||0)*100);const lab=e.to?`Bonus to ${esc(nameOf(e.to))} −${usd(a)}`:e.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${e.at?' · '+esc(short(e.at)):''}</span>`}).join('')||'<span>Nothing yet</span>';
+ $('slLog').innerHTML=slushLog().map((e,j)=>{const a=Math.round((Number(e.amount)||0)*100);const lab=e.to?`Bonus to ${esc(nameOf(e.to))} −${usd(a)}`:e.note==='Carried over'?'Carried over '+money(a):e.note&&e.note!=='bonus'?`${esc(e.note)} ${a<0?'−':'+'}${usd(Math.abs(a))}`:j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${e.at?' · '+esc(short(e.at)):''}</span>`}).join('')||'<span>Nothing yet</span>';
 }
 function openSlush(){if(!owner)return;$('slErr').textContent='';$('slAmt').value='';renderSlush();$('slushDlg').showModal()}
 async function slushMove(sign){
@@ -2786,7 +2801,7 @@ applyLayout();
   let gp=false,gb=false,gk=false;
   const got=()=>{if(gp&&gb&&gk){if(!ready){ready=true;clearTimeout(timer);note('')}render()}};
   db.doc('pool/main').onSnapshot(s=>{gp=true;pool=s.exists?s.data():null;poolCached=!!(s.metadata&&s.metadata.fromCache);got()},()=>{clearTimeout(timer);note('Couldn’t load the pool right now. Reopen the link to try again.')});
-  db.collection('bets').onSnapshot(s=>{gb=true;bets=s.docs.map(d=>{const x=d.data()||{};return{...x,id:x.id||d.id}});got()},()=>{clearTimeout(timer);note('Couldn’t load the picks right now. Reopen the link to try again.')});
+  db.collection('bets').onSnapshot(s=>{gb=true;const all=s.docs.map(d=>{const x=d.data()||{};return{...x,id:x.id||d.id}});slushBets=all.filter(b=>b.fund==='slush');bets=all.filter(b=>b.fund!=='slush');got()},()=>{clearTimeout(timer);note('Couldn’t load the picks right now. Reopen the link to try again.')});
   db.collection('backs').onSnapshot(s=>{gk=true;backs=s.docs.map(d=>d.data()||{}).filter(x=>x.pick&&x.member);got()},()=>{gk=true;got()});
   db.collection('sells').onSnapshot(s=>{sells=s.docs.map(d=>d.data()||{}).filter(x=>x.pick&&x.member);if(ready)render()},()=>{});
   db.collection('hist').onSnapshot(s=>{hist=s.docs.map(d=>({...(d.data()||{}),id:d.id})).filter(h=>fin(h.at)&&fin(h.total)).sort((a,b)=>a.at-b.at);if(ready)render()},()=>{});

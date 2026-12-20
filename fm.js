@@ -738,8 +738,18 @@
     setTimeout(function () { el.classList.add('out'); }, 3800);
     setTimeout(function () { el.remove(); }, 4300);
   }
+  /* ---------- a banner across the top of every page until a set time ---------- */
+  var BANNER = { text: 'FUCK U JIYAN', until: Date.UTC(2026, 11, 27, 19, 52) }; // until Dec 27, 2026, 2:52 PM New York time
+  function paintBanner() {
+    if (!BANNER.text || Date.now() > BANNER.until || $('fmBanner') || !document.body) return;
+    var el = document.createElement('div');
+    el.id = 'fmBanner'; el.className = 'fm-banner'; el.setAttribute('role', 'note');
+    el.textContent = BANNER.text;
+    document.body.insertBefore(el, document.body.firstChild);
+  }
   function getAppCss() {
-    return '.fm-get:not([hidden]){display:inline-flex}' +
+    return '.fm-banner{position:relative;z-index:5;background:#07090d;color:#fff;text-align:center;font:900 clamp(30px,8.5vw,68px)/1.05 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.05em;padding:16px 14px 14px;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.12)}' +
+      '.fm-get:not([hidden]){display:inline-flex}' +
       '.fm-get{align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;margin-left:auto;border-radius:999px;border:1px solid rgba(201,165,76,.6);background:rgba(201,165,76,.14);color:#f0d998;font:600 14px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}' +
       '.fm-get svg{width:17px;height:17px;flex:none}.fm-get:hover{background:rgba(201,165,76,.26);color:#fff}.fm-get:active{transform:scale(.97)}.fm-get:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
       '@media (max-width:560px){.fm-apps-row>.fm-get,#appsSlot>.fm-get{order:2}.fm-apps-row>.fm-apps,#appsSlot>.fm-apps{order:3}}' +
@@ -878,6 +888,7 @@
     if (started) return;
     started = true;
     loginDone();
+    paintBanner();
     if (PAGE === 'board') {
       wireAccount();
       paintSharpe();
