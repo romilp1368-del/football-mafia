@@ -341,6 +341,12 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
  .panel{padding:16px 14px}
 }
 @media (prefers-reduced-motion:reduce){.cd.deal,.cd.reveal .in,.stack .chip,.cell .chip,.ldot,.feed li.new,.flash{animation:none}.wheel .rot,.wheel .ballg{transition:none}.res{transition:none}}
+
+/* strict colors outside the game itself: labels and chat in neutral tones */
+.bal .lab{color:var(--mut)}
+.chat .m b{color:var(--ink)}
+.chat .m.me{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.tstat{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -366,7 +372,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
   <div>
    <div class="modes" role="group" aria-label="Casino" id="modePick">
     <button type="button" data-mode="ranked" aria-pressed="true"><b>Ranked</b><span>$25 · leaderboard</span></button>
-    <button type="button" data-mode="practice" aria-pressed="false"><b>Practice</b><span>$10,000 · for fun</span></button>
+    <button type="button" data-mode="practice" aria-pressed="false"><b>Fun</b><span>$10,000 · unranked</span></button>
    </div>
    <div class="games" role="group" aria-label="Game" id="gamePick">
     <button type="button" data-g="bj" aria-pressed="true">Blackjack</button>
@@ -700,7 +706,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
   if (PRACTICE) {
     document.body.classList.add('practice');
     $$('#modePick button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === 'practice')); });
-    $('balLab').textContent = 'Practice balance';
+    $('balLab').textContent = 'Fun balance';
     $('balNote').innerHTML = 'Unranked · <button type="button" class="pxreset" id="pxReset">Reset to $10,000</button>' +
       '<span class="pxrow"><button type="button" class="pxclaim" id="pxClaim" hidden>Claim today’s $500</button><span class="pxnext" id="pxNext" hidden>Next $500 tomorrow</span></span>';
     $('pxClaim').addEventListener('click', function () {
@@ -708,9 +714,9 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
       this.disabled = true; var b = this;
       call('fm_px_claim').then(function (r) { b.disabled = false; if (r && r.state) paint(r.state); });
     });
-    $('allLab').textContent = 'Practice P/L';
-    $('feedTitle').textContent = 'Your practice games';
-    $('lbTitle').textContent = 'Practice leaderboard';
+    $('allLab').textContent = 'Fun P/L';
+    $('feedTitle').textContent = 'Your games';
+    $('lbTitle').textContent = 'Fun leaderboard';
     $('pxReset').addEventListener('click', function () {
       var b = this;
       if (busy) return;
@@ -748,7 +754,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     (st.board || []).forEach(function (b) { names[b.m] = b.name; });
     if (!holdChips) countTo($('myChips'), Number(st.me.chips));
     $('house').textContent = PRACTICE ? 'Unlimited' : money(st.house.chips);
-    $('houseNote').textContent = PRACTICE ? 'Practice table' : Number(st.house.free) < 20 ? 'Running low' : 'Bank';
+    $('houseNote').textContent = PRACTICE ? 'Fun table' : Number(st.house.free) < 20 ? 'Running low' : 'Bank';
     var al = Number(st.me.all) || 0;
     $('myAll').textContent = al ? signed(al) : '$0';
     $('myAll').className = al > 0 ? 'up' : al < 0 ? 'down' : '';

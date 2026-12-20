@@ -345,6 +345,24 @@ th.r,td.r{text-align:right}
   section.card{padding:16px 14px}
   .hd h2{font-size:22px}
 }
+
+/* glossary as a small ? at the end of the tabs */
+.jump .gq{margin-left:auto;width:36px;padding:7px 0;text-align:center;font-weight:700}
+/* strict colors: gold only on buttons, green and red only for money up and down */
+.top::before{background:radial-gradient(1200px 400px at 85% -20%,rgba(255,255,255,.05),transparent 60%)}
+.upd .dot{background:currentColor;opacity:.7}
+.kick{color:rgba(238,241,246,.6)}
+.tag.gold,.pill.short{background:var(--soft);color:var(--ink)}
+.life i{background:var(--mut)}
+.totw{border-color:var(--line);background:var(--card)}.totw .k{color:var(--mut)}
+.otag{color:var(--mut);border-color:var(--line)}
+.remind{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.note{border-left-color:var(--line)}
+.addwhy{border-color:var(--line);color:var(--mut)}
+.roll li span:first-child::before{color:var(--mut)}
+.asw .av,.shm .av{border-color:rgba(255,255,255,.25)}
+.k-buy,.k-sell,.k-sellput,.k-sellcall,.k-buyopt,.k-close,.k-roll,.k-assigned,.k-expired,.k-div,.k-auto,.k-crypto{--k:var(--mut)}
+.new{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -388,13 +406,11 @@ th.r,td.r{text-align:right}
 
 <nav class="jump" id="jump" hidden aria-label="Sections">
  <div class="wrap">
-  <a href="#perf">Performance</a>
+  <a href="#perf">Overview</a>
   <a href="#holdings">Holdings</a>
   <a href="#options">Options</a>
-  <a href="#dates">Coming up</a>
-  <a href="#wheel">Puts &amp; rolls</a>
   <a href="#trades">Trades<span class="n" id="newN" hidden></span></a>
-  <button type="button" id="glossBtn">Glossary</button>
+  <button type="button" id="glossBtn" class="gq" aria-label="Glossary" title="Glossary">?</button>
  </div>
 </nav>
 
