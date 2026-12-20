@@ -441,7 +441,7 @@
       '.fm-word{font:700 17px/1 "Source Serif 4",Georgia,serif;letter-spacing:.01em}' +
       '.fm-apps{display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);width:max-content;max-width:100%}' +
       '.fm-apps a{flex:0 0 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;color:#c7d1df;text-decoration:none;font:600 14px/1 Inter,system-ui,sans-serif;letter-spacing:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
-      '.fm-apps a span{overflow:hidden;text-overflow:ellipsis}.fm-apps a svg{width:18px;height:18px;flex:none}' +
+      '@media (max-width:560px){.fm-apps .fm-l2{display:none}}body[data-layout=phone] .fm-apps .fm-l2{display:none}.fm-apps a span{overflow:hidden;text-overflow:ellipsis}.fm-apps a svg{width:18px;height:18px;flex:none}' +
       '.fm-apps a[aria-current=page]{background:#c9a54c;color:#1a1405;box-shadow:0 2px 8px -2px rgba(0,0,0,.45)}' +
       '.fm-apps a:not([aria-current]):hover{background:rgba(255,255,255,.1);color:#fff}.fm-apps a:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
       '.fm-nb:not([hidden]){display:inline-block}.fm-nb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff5a4e;color:#fff;font:700 11px/20px Inter,sans-serif;text-align:center;letter-spacing:0}' +
@@ -903,8 +903,8 @@
     };
     var chipIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3v3.6M12 17.4V21M3 12h3.6M17.4 12H21M5.6 5.6l2.6 2.6M15.8 15.8l2.6 2.6M18.4 5.6l-2.6 2.6M8.2 15.8l-2.6 2.6"/></svg>';
     return '<nav class="fm-apps" aria-label="Switch between Football Mafia, Sharpe Money and Casino">' +
-      tab('board', './', ball, 'Football Mafia') +
-      tab('sharpe', 'sharpe.html', up, 'Sharpe Money', active === 'sharpe' ? '' : '<span class="fm-nb" id="fmAppBadge" hidden></span>') +
+      tab('board', './', ball, 'Football<span class="fm-l2"> Mafia</span>') +
+      tab('sharpe', 'sharpe.html', up, 'Sharpe<span class="fm-l2"> Money</span>', active === 'sharpe' ? '' : '<span class="fm-nb" id="fmAppBadge" hidden></span>') +
       tab('casino', 'casino.html', chipIc, 'Casino') +
       '</nav>';
   }

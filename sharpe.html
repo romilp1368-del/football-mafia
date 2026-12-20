@@ -110,6 +110,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- layout ---------- */
 main{padding:16px 0 calc(40px + env(safe-area-inset-bottom))}
+.grid>*,.pgrid>*,.hero>*{min-width:0}
 .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;scroll-margin-top:64px;min-width:0}
 .col > section.card + section.card{margin-top:16px}
@@ -358,7 +359,7 @@ th.r,td.r{text-align:right}
   </div>
   <div class="acct" id="acct" hidden></div>
   <div class="title">
-   <div><p class="kick">Private · friends only</p><h1>Sharpe Money</h1><p>Every trade since the account started, plus what it holds now.</p></div>
+   <div><p class="kick">Private · friends only</p><h1>Sharpe Money</h1><p></p></div>
   </div>
   <div class="hero" id="board">
    <div class="panel">
@@ -471,7 +472,7 @@ th.r,td.r{text-align:right}
      <div id="mainReview"></div>
    </div>
   </div>
-  <p class="foot" id="foot" hidden>Updated automatically after each trading day’s close. Shared only with the friends the owner picks. Not financial advice: anything you copy is your own call. On a phone, swipe right to go to Football Mafia.</p>
+  <p class="foot" id="foot" hidden>Not financial advice · updated after each trading day</p>
  </div>
 </main>
 
@@ -967,7 +968,7 @@ th.r,td.r{text-align:right}
     $('split').innerHTML = '<div class="lab" style="color:var(--mut);margin-bottom:6px">Where the profit came from</div>' +
       '<div class="bar">' + rows.filter(function (r) { return r[1] > 0; }).map(function (r) { return '<i style="width:' + (r[1] / tot * 100).toFixed(2) + '%;background:' + r[2] + '"></i>'; }).join('') + '</div>' +
       '<div class="legend">' + rows.map(function (r) { return '<span style="--c:' + r[2] + '">' + esc(r[0]) + ' <b class="' + cls(r[1]) + '">' + esc(sgn(r[1], 0)) + '</b></span>'; }).join('') + '</div>' +
-      (by ? '' : '<p class="cnote">Options ' + gl('premium') + ' is worked out from the option trades on this page. The split between stocks, crypto and dividends shows after the next daily update.</p>');
+      (by ? '' : '<p class="cnote">Options ' + gl('premium') + ' · from the option trades on this page</p>');
   }
   $('perfTabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-v]'); if (!b) return;
@@ -997,7 +998,7 @@ th.r,td.r{text-align:right}
     var open = (h.stocks || []).concat(h.crypto || [], o).reduce(function (a, s) { return a + (s.pl || 0); }, 0);
     var nowV = run + open;
     $('cSum').innerHTML = 'Made <b class="' + cls(run) + '">' + esc(sgn(run, 0)) + '</b> on sold trades since ' + esc(monthLong(p.months[0].m)) + '; <b class="' + cls(nowV) + '">' + esc(sgn(nowV, 0)) + '</b> counting what it holds today.';
-    $('cNote').textContent = 'Each point is the total gain from every position sold up to that month. Deposits don’t count, so this is money made, not money put in.';
+    $('cNote').textContent = 'Total gain from positions sold, by month';
     var W = box.clientWidth || 600, H = box.clientHeight || 240, padT = 12, padB = 22, n = pts.length, R = 58;
     var vals = pts.map(function (x) { return x.v; }).concat([0, nowV]);
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi - lo < 1) hi = lo + 1;
@@ -1055,7 +1056,7 @@ th.r,td.r{text-align:right}
     var path = function (arr) { var d = ''; arr.forEach(function (v, i) { if (v == null) return; d += (d ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); }); return d; };
     var last = mineA[n - 1], ls = spyA[n - 1];
     $('cSum').innerHTML = 'Since ' + esc(monthLong(si.start)) + ': Sharpe Money <b class="' + cls(last) + '">' + esc(pct(last)) + '</b> vs S&amp;P 500 <b class="' + cls(ls) + '">' + esc(pct(ls)) + '</b>' + (last != null && ls != null ? ', ' + (last >= ls ? 'ahead by ' : 'behind by ') + esc(Math.abs(last - ls).toFixed(1)) + ' points' : '');
-    $('cNote').textContent = hasB ? 'Time-weighted return from your statements, so deposits and withdrawals don’t move the line.' : 'Sharpe Money is profit as a share of the money in the account; past months count sold trades. The time-weighted line arrives once statement balances are loaded.' + (ms.length ? '' : ' The S&P line fills in after the next update.');
+    $('cNote').textContent = hasB ? 'Time-weighted, so deposits and withdrawals don’t move the line.' : '';
     box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Return since ' + esc(monthLong(si.start)) + ', compared with the S&amp;P 500">' +
       grid(lo, hi, Y, function (v) { return v.toFixed(hi - lo < 4 ? 1 : 0) + '%'; }, W) +
       '<path d="' + path(spyA) + '" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 5"/>' +
@@ -1074,7 +1075,7 @@ th.r,td.r{text-align:right}
   function drawMonths() {
     var box = $('ch'), p = get('pnl'), ms = p && p.months;
     $('cKey').innerHTML = '';
-    $('cNote').textContent = 'Profit or loss on the stock, option and crypto trades closed each month. Positions still held count once they’re sold.';
+    $('cNote').textContent = 'Profit or loss on trades closed each month';
     if (!ms || !ms.length) { box.innerHTML = '<p class="empty" style="padding-top:90px;text-align:center">Fills in after the first sync.</p>'; $('cSum').textContent = ''; return; }
     var pos = ms.filter(function (m) { return m.g > 0; }).length;
     $('cSum').textContent = pos + ' of ' + ms.length + ' months finished up. Tap or hover over a bar.';
@@ -1129,7 +1130,7 @@ th.r,td.r{text-align:right}
     var nodes = (h.stocks || []).map(function (s) { return { sym: s.sym, v: Math.max(0.01, s.value), d: s.dayPct }; })
       .concat((h.crypto || []).map(function (c) { return { sym: c.sym, v: Math.max(0.01, c.value), d: cDay(c) }; }));
     if (nodes.length < 2) { wrap.innerHTML = ''; return; }
-    wrap.innerHTML = '<div class="tmap" id="tmap"></div><p class="tkey">Box size is each holding’s share of the money in stocks and crypto; color is today’s move. Tap a box to jump to it.</p>';
+    wrap.innerHTML = '<div class="tmap" id="tmap"></div><p class="tkey">Size = share of account · color = today’s move</p>';
     var box = $('tmap'), W = box.clientWidth || 500, H = box.clientHeight || 230;
     box.innerHTML = squarify(nodes, W, H).map(function (r) {
       var d = r.n.d || 0, k = Math.min(1, Math.abs(d) / 3), mixp = Math.round(16 + k * 44);
@@ -1489,7 +1490,7 @@ th.r,td.r{text-align:right}
     $('mHero').hidden = main; $('mine').hidden = main;
     $('state').hidden = true; $('foot').hidden = !main;
     var h1 = document.querySelector('.title h1'), sub = document.querySelector('.title p:not(.kick)'), kick = document.querySelector('.title .kick');
-    if (main) { h1.textContent = 'Sharpe Money'; sub.textContent = 'Every trade since the account started, plus what it holds now.'; kick.textContent = 'Private · friends only'; }
+    if (main) { h1.textContent = 'Sharpe Money'; sub.textContent = ''; kick.textContent = 'Private · friends only'; }
     else {
       var pp = ACCT.pages[v] && ACCT.pages[v].paper, mg = pp ? (pp.manager === S.member ? 'your account' : nameOf(pp.manager) + '’s account') : '';
       if (v === S.member) { h1.textContent = ACCT.hasMain ? 'My uploads' : 'My account'; sub.textContent = pp ? 'Managed in ' + mg + '. Log your trades below and the page does the math. Private unless you share it.' : 'Built from the Robinhood activity files you upload. Private unless you share it.'; kick.textContent = 'Your page'; }

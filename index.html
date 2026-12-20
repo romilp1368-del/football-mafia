@@ -148,7 +148,7 @@ body[data-layout=phone] .ucl .trow{grid-template-columns:96px 1fr 24px}
     </ol>
    </div>
    <div class="card2">
-    <table class="stack"><thead><tr><th>Team</th><th class="num">Price</th><th class="num">$25 buys</th><th class="num">Profit if they win</th></tr></thead><tbody>
+    <table><thead><tr><th>Team</th><th class="num">Price</th><th class="num">$25 buys</th><th class="num">If they win</th></tr></thead><tbody>
      <tr><td>Barcelona</td><td class="num">24¢</td><td class="num">104</td><td class="num up">+$79</td></tr>
      <tr><td>Real Madrid</td><td class="num">22¢</td><td class="num">113</td><td class="num up">+$88</td></tr>
      <tr><td>Arsenal</td><td class="num">12¢</td><td class="num">208</td><td class="num up">+$183</td></tr>
@@ -1470,7 +1470,7 @@ function renderDoneNote(){
  el.hidden=!(n&&$('list').children.length);
  if(el.hidden){el.innerHTML='';return}
  const nm=whoF?nameOf(whoF):'';
- el.innerHTML=whoF?`${n} of ${esc(nm)}’s picks ${n===1?'is':'are'} finished and in their history. <button class="linkbtn" type="button" data-openp="${esc(whoF)}">See ${esc(nm)}’s history</button>`:`${n} finished pick${n===1?'':'s'} moved off this list into each player’s history. <button class="linkbtn" type="button" data-go="board">Go to Standings</button>`;
+ el.innerHTML=whoF?`${n} of ${esc(nm)}’s picks ${n===1?'is':'are'} finished and in their history. <button class="linkbtn" type="button" data-openp="${esc(whoF)}">See ${esc(nm)}’s history</button>`:`${n} finished pick${n===1?'':'s'} in player histories. <button class="linkbtn" type="button" data-go="board">Standings</button>`;
 }
 function openPlayer(mid){
  try{showTab('board',true)}catch(x){}

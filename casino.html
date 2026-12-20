@@ -373,7 +373,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     <button type="button" data-g="bac" aria-pressed="false">Baccarat</button>
     <button type="button" data-g="rl" aria-pressed="false">Roulette</button>
     <button type="button" data-g="pk" aria-pressed="false">Poker</button>
-    <button type="button" data-g="tb" aria-pressed="false">With friends</button>
+    <button type="button" data-g="tb" aria-pressed="false">Friends</button>
    </div>
 
    <!-- blackjack -->
@@ -565,7 +565,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
      <input id="addAmt" type="number" inputmode="numeric" min="1" max="10000" step="1" value="25" aria-label="Chips to add">
      <button class="btn gold" type="button" id="addGo">Add</button>
     </div>
-    <div class="hint" id="addHint" style="text-align:left">Adds chips to a player or the house bank.</div>
+    <div class="hint" id="addHint" style="text-align:left"></div>
     <div class="err" id="addErr" aria-live="polite" style="text-align:left"></div>
     <ul class="feed" id="addLog"></ul>
    </section>
@@ -576,7 +576,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
    </section>
   </div>
  </div>
- <div class="wrap"><p class="foot">Play money only. No cash value. Balances can’t be bought, cashed out or traded. Cards and spins are dealt on the server at real casino odds.</p></div>
+ <div class="wrap"><p class="foot">Play money only · no cash value</p></div>
 </main>
 
 <script>
@@ -848,7 +848,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     addMode = b.dataset.m;
     $$('button', this).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     $('addGo').textContent = addMode === 'take' ? 'Take back' : 'Add';
-    $('addHint').textContent = addMode === 'take' ? 'Takes chips from a player, for example when they pay back a loan. The chips go to the house bank.' : 'Adds chips to a player or the house bank.';
+    $('addHint').textContent = '';
     $('addErr').textContent = ''; $('addTo').value = '';
     if (ST) paintAdmin(ST);
   });
