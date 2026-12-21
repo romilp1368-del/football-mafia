@@ -385,7 +385,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
    <!-- blackjack -->
    <section id="g-bj">
     <div class="table">
-     <svg class="arc" viewBox="0 0 520 54" aria-hidden="true"><path id="arcBj" d="M20 8 Q260 70 500 8" fill="none"/><text text-anchor="middle"><textPath href="#arcBj" startOffset="50%">BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17</textPath></text></svg>
+     <svg class="arc" viewBox="0 0 520 54" aria-hidden="true"><path id="arcBj" d="M20 8 Q260 70 500 8" fill="none"/><text text-anchor="middle"><textPath href="#arcBj" startOffset="50%" id="bjArc">BLACKJACK · SIX DECKS</textPath></text></svg>
      <div class="zone"><span class="zlab">Dealer</span><div class="hand" id="bjDealer"></div><span class="tot" id="bjDT"></span></div>
      <div class="zone" style="margin:16px 0 12px"><div class="spot"><div class="ring" id="bjRing"><span class="ph0">BET</span></div><span class="amt" id="bjAmt"></span></div></div>
      <div class="hands" id="bjHands"></div>
@@ -405,7 +405,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
      <div class="ctl2"><button class="btn sm" type="button" data-a="double">Double</button><button class="btn sm" type="button" data-a="split">Split</button></div>
     </div>
     <div class="err" id="bjErr"></div>
-    <details class="rules"><summary>Rules</summary><p>Blackjack pays 3 to 2. The dealer checks for blackjack and stands on all 17s. You can double on your first two cards and split one pair. Six decks, shuffled every hand.</p></details>
+    <details class="rules"><summary>Rules</summary><p><span id="bjRule">Blackjack pays 6 to 5. The dealer checks for blackjack, hits soft 17 and stands on hard 17.</span> You can double on your first two cards and split one pair. Six decks, shuffled every hand.</p></details>
    </section>
 
    <!-- baccarat -->
@@ -703,6 +703,8 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     location.replace('casino.html?' + m);
   }
   $('modePick').addEventListener('click', function (e) { var b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });
+  // Fun plays standard blackjack (3 to 2, dealer stands on all 17s); ranked pays 6 to 5 and the dealer hits soft 17
+  if (PRACTICE) { $('bjArc').textContent = 'BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17'; $('bjRule').textContent = 'Blackjack pays 3 to 2. The dealer checks for blackjack and stands on all 17s.'; }
   if (PRACTICE) {
     document.body.classList.add('practice');
     $$('#modePick button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === 'practice')); });
@@ -736,7 +738,8 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     bad_bet: function () { return 'Put a chip down first.'; },
     in_hand: function () { return 'You already have a hand going.'; },
     no_hand: function () { return 'That hand is already over.'; },
-    not_allowed: function () { return 'That move isn’t allowed on this hand.'; }
+    not_allowed: function () { return 'That move isn’t allowed on this hand.'; },
+    daily_limit: function () { return 'That’s your 10 ranked rounds for today. More at midnight, or play Fun.'; }
   };
   async function call(fn, args) {
     if (PRACTICE && PXMAP[fn]) fn = PXMAP[fn];
@@ -760,6 +763,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     $('myAll').className = al > 0 ? 'up' : al < 0 ? 'down' : '';
     var rank = (st.board || []).slice().sort(function (a, b) { return Number(b.all) - Number(a.all); }).findIndex(function (b) { return S && b.m === S.member; });
     if (PRACTICE) { $('pxClaim').hidden = !st.claim; $('pxNext').hidden = !!st.claim; }
+    if (!PRACTICE && st.me.left != null) { var lf = Number(st.me.left); $('balNote').textContent = lf > 0 ? lf + ' of ' + (st.me.limit || 10) + ' ranked rounds left today' : 'No ranked rounds left today · resets at midnight'; }
     $('myRank').textContent = PRACTICE ? 'From $10,000' : rank >= 0 ? 'Rank ' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
     paintBoard(); paintAdmin(st); replayIncoming(st); paintFeed(st); paintLive(st); paintTrays();
   }

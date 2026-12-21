@@ -930,7 +930,10 @@ const nameOf=id=>members().find(m=>m.id===id)?.name||'Someone';
    timezone a viewer's phone is set to, so Live, countdowns and Back work the same for everyone */
 const NYF=(()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return null}})();
 function nyOff(t){const p=NYF.formatToParts(new Date(t)),g=k=>Number((p.find(x=>x.type===k)||{}).value);return Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'))-Math.floor(t/6e4)*6e4}
+/* a date with no time yet (e.g. a final whose kickoff isn't announced) counts as 3 PM New York for timing */
+const koDateOnly=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||'').trim());
 function koMs(s){
+ if(koDateOnly(s))s=String(s).trim()+'T15:00';
  const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(s||''));
  if(!m)return NaN;
  if(!NYF)return Date.parse(s);
@@ -1242,8 +1245,9 @@ function rivalries(){
 function fmtKo(s){
  const t=koMs(s);
  if(!fin(t))return{d:'TBD',t:''};
- const o=NYF?{timeZone:'America/New_York'}:{},d=new Date(t);
- return{d:d.toLocaleDateString('en-US',{...o,weekday:'short',month:'short',day:'numeric'}),t:d.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'})+(sameAsNY?'':' ET')};
+ const o=NYF?{timeZone:'America/New_York'}:{},d=new Date(t),yr=d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{};
+ if(koDateOnly(s))return{d:d.toLocaleDateString('en-US',{...o,weekday:'short',month:'short',day:'numeric',...yr}),t:'time TBA'};
+ return{d:d.toLocaleDateString('en-US',{...o,weekday:'short',month:'short',day:'numeric',...yr}),t:d.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'})+(sameAsNY?'':' ET')};
 }
 function ago(ms){
  if(!ms)return'';
@@ -1932,7 +1936,7 @@ $('betForm').addEventListener('submit',async e=>{
  }
  if(warn&&!overArm){overArm=true;return err(warn+' Tap Save again to log it anyway.')}
  const id=editing?.id||'b'+rid();
- const doc={id,member:who[0]||'',match,league:$('fLeague').value,kickoff:$('fKo').value,pick:$('fPick').value.trim(),contracts:vote?0:cn,price:vote?0:price,paidC:fin(paidC)?paidC:null,status,
+ const doc={id,member:who[0]||'',match,league:$('fLeague').value,kickoff:$('fKo').value||(editing&&koDateOnly(editing.kickoff)?editing.kickoff:''),pick:$('fPick').value.trim(),contracts:vote?0:cn,price:vote?0:price,paidC:fin(paidC)?paidC:null,status,
   now:(status==='open'||vote)&&fin(nowV)?nowV:null,exit:status==='sold'?exit:null,gotC:fin(gotC)?gotC:null,link,parent:editing?.parent||null,createdAt:editing?.createdAt||Date.now(),updatedAt:Date.now()};
  const prevOrder=Object.fromEntries(backs.filter(x=>x.pick===id).map(x=>[String(x.member),Number(x.at)||0]));
  busy=true;$('saveBet').disabled=true;
