@@ -114,7 +114,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
 
  <section class="panel rules">
   <div class="ph"><h2>How it works</h2></div>
-  <p><b>Football Mafia:</b> on every pick bought from Dec 21, 2026, half of your profit goes here when it wins or sells for more than it cost. Losses aren’t touched.</p>
+  <p><b>Football Mafia:</b> from Dec 21, 2026, half of your profit goes here whenever a pick wins or sells for more than it cost, including picks bought earlier that were still open. Losses aren’t touched.</p>
   <p><b>Casino:</b> half of every ranked win goes here straight away. Fun mode isn’t included.</p>
   <p><b>Catch-up:</b> on Dec 21, 25% of everyone’s net profit from before the rule (the first 3 weeks) moved here once. Anyone who was down overall paid nothing.</p>
   <p>It happens automatically for everyone, and moving money here doesn’t change anyone’s P/L. It shows up in your weekly statement as a move to the Family Office.</p>
@@ -173,7 +173,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
       }).join('') + '</tbody></table>';
     feed.sort(function (a, b) { return a.key < b.key ? 1 : a.key > b.key ? -1 : b.t - a.t; });
     $('wFeed').innerHTML = feed.length ? feed.slice(0, 40).map(function (f) { return '<li>' + f.html + '</li>'; }).join('')
-      : '<li><span class="empty">Nothing yet. The first win on a pick bought from Dec 21, or any ranked casino win, starts the fund.</span></li>';
+      : '<li><span class="empty">Nothing yet. The next winning pick or ranked casino win starts the fund.</span></li>';
     $('ownBox').hidden = !r.owner;
     if (r.owner) $('ownTxt').textContent = tot > 0
       ? money(tot) + ' has gone to the Family Office so far (' + money(fmT) + ' from Football Mafia, ' + money(casT) + ' from the casino). That real cash is still in the betting money: move it into the Family Office account, then decide what to buy.'
