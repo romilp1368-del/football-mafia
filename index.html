@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sharpe Syndicate</title>
-<meta name="theme-color" content="#0f213b">
+<meta name="theme-color" content="#0b1628">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <meta name="description" content="A private members club: the Football Mafia prediction pool and the Sharpe Money trading desk.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -24,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script src="config.js"></script>
 <script src="fm.js"></script>
-<script>try{var t=localStorage.getItem('fm-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>/* one look everywhere: navy by default (one-time reset on 2026-12-21); light only if chosen after that */try{var t=localStorage.getItem('fm-theme');if(localStorage.getItem('fm-theme-v2')!=='1'){t='dark';localStorage.setItem('fm-theme','dark');localStorage.setItem('fm-theme-v2','1')}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
 <style>
@@ -33,7 +33,7 @@
    PICTURE: big value panel (worth now, pot, up/down) with the pool's worth line, then standings rows that open into each record
    COLOUR+TYPE: navy and cream with brass accents; green and red only for gains and losses; Source Serif headlines, Inter text and figures
    LAYOUT: desktop = long page (standings beside chat); phone = sticky top bar, one tab at a time, bottom tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#f5f2ea,#0a0f17);--ink:light-dark(#151a22,#ebe7dd);--mut:light-dark(#5e6572,#97a1b0);--card:light-dark(#fffdf8,#111926);--line:light-dark(#e4ded1,#222d3f);--pitch:light-dark(#0f213b,#0c1a30);--yel:#c9a54c;--red:light-dark(#b3261e,#ff6f66);--up:light-dark(#127a46,#4fc58b)}
+:root{color-scheme:dark;--bg:light-dark(#f5f2ea,#080d16);--ink:light-dark(#151a22,#efe9dc);--mut:light-dark(#5e6572,#929cab);--card:light-dark(#fffdf8,#0e1624);--line:light-dark(#e4ded1,#1e2a3d);--pitch:light-dark(#0f213b,#0b1628);--yel:#c9a54c;--red:light-dark(#b3261e,#ff6f66);--up:light-dark(#127a46,#4fc58b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-feature-settings:"cv11" 1}
@@ -59,6 +59,14 @@ body[data-layout=phone] table{font-size:14px}body[data-layout=phone] .stack thea
 .coll,#titles,.ttlhelp{display:none!important}
 
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table')?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="polish2">
+.skel i{display:block;height:13px;margin:10px 0;border-radius:7px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--mut)),var(--line));background-size:200% 100%;animation:skel 1.3s ease-in-out infinite}
+@keyframes skel{0%{background-position:100% 0}100%{background-position:-100% 0}}
+html:not(.fm-ready) .card,html:not(.fm-ready) .panel{animation:fmfade .45s ease both}
+@keyframes fmfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.skel i,.card,.panel{animation:none}}
+</style>
+<script>setTimeout(function(){document.documentElement.classList.add('fm-ready')},1600)</script>
 </head>
 <body data-layout="desktop" data-tab="board">
 <script>{try{localStorage.removeItem('ss-layout')}catch(e){}document.body.dataset.layout=window.matchMedia&&matchMedia('(max-width: 700px)').matches?'phone':'desktop'}</script>
@@ -191,7 +199,7 @@ body[data-layout=phone] .ucl .trow{grid-template-columns:96px 1fr 24px}
 .board{background:#0a1729;border-radius:16px;padding:clamp(16px,3vw,28px);display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px 18px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.07),0 22px 44px -24px rgba(0,0,0,.7)}
 .cell{border-right:1px solid rgba(255,255,255,.1);padding-right:18px}.cell:nth-child(3){border:0;padding:0}
 .lab{font-size:14px;color:#9fb0c6}
-.big{font-size:clamp(30px,5.6vw,54px);color:#fff;white-space:nowrap;letter-spacing:-.025em}
+.big{font-size:clamp(30px,5.6vw,54px);color:#fff;white-space:nowrap;letter-spacing:-.01em;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
 .board .big.up{color:#7fe0aa}.board .big.down{color:#ff6f66}.cell.pl .big:not(.up):not(.down){color:var(--yel)}
 .chart{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
 .chart .lab{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
@@ -425,7 +433,7 @@ body[data-layout=phone] .msgs{padding:6px 12px 12px}
 .mstate.voting{background:var(--yel);color:#1a1405}.mstate.lv::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#d3322a;margin-right:6px;vertical-align:1px}.mstate.live{background:#d3322a;color:#fff}.mstate.bought{background:var(--pitch);color:#fff}
 .cd{color:var(--ink);font-weight:600}
 .ticker{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--bg);gap:2px}
-.seg2{min-width:4px}.s0{background:#1e3a66}.s1{background:#2f6fd6}.s2{background:#98a0ab}.s3{background:#d97706}
+.seg2{min-width:4px}.s0{background:#1e3a66}.s1{background:#c9a54c}.s2{background:#98a0ab}.s3{background:#a8794a}
 .tickl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}.tickl b{color:var(--ink)}.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .sides{display:grid;gap:8px}
 .side{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;background:var(--bg);border-radius:12px;padding:10px 12px}
@@ -524,29 +532,40 @@ body[data-layout=phone] .rtiles{grid-template-columns:1fr 1fr}
 <style>
 .stmt-ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .stmt-ctl select{flex:1 1 160px;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);font:600 15px/1 Inter,system-ui,sans-serif}
-.stmt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.stmt .sh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.stmt .sh>div:last-child{margin-left:auto;text-align:right}
-.stmt .sh b{display:block;font:700 18px/1.2 Inter,system-ui,sans-serif}
-.stmt .sh span{display:block;color:var(--mut);font-size:13.5px}
-.stmt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.stmt{--sf:"Source Serif 4",Georgia,serif;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 16px;position:relative}
+/* bank-style statement: crest, firm, period and member number; ruled lines; serif figures; footer */
+.stmt .sh{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding-bottom:14px;border-bottom:3px double var(--yel);margin-bottom:14px}
+.stmt .crest{width:40px;height:49px;display:block}
+.stmt .firm b{display:block;font:700 15px/1.2 var(--sf);letter-spacing:.14em;text-transform:uppercase}
+.stmt .firm span,.stmt .meta span{display:block;color:var(--mut);font-size:12px;letter-spacing:.04em}
+.stmt .meta{text-align:right}.stmt .meta b{display:block;font:600 14px/1.3 var(--sf)}
+.stmt .to{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stmt .to span{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.stmt .to b{display:block;font:600 22px/1.2 var(--sf)}
+.stmt .to small{color:var(--mut);font-size:12.5px}
+.stmt table{width:100%;border-collapse:collapse}
 .stmt td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
-.stmt td.r{text-align:right;white-space:nowrap;padding-left:12px}
+.stmt td.r{text-align:right;white-space:nowrap;padding-left:12px;font:600 16px/1.3 var(--sf);font-variant-numeric:tabular-nums lining-nums}
 .stmt td small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
-.stmt tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.stmt tr.tot td{font-weight:700;border-top:2px solid var(--ink)}.stmt tr.tot td.r{font-weight:700}
 .stmt tr.pl td{font-weight:700}
 .stmt .ok{margin:12px 0 0;font-size:13px;color:var(--mut)}
+.stmt .sfoot{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:560px){.stmt{padding:18px 16px 14px}.stmt .sh{grid-template-columns:auto 1fr}.stmt .meta{grid-column:1/-1;text-align:left;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}}
 #printBox{display:none}
 @media print{
+ @page{margin:14mm}
  body.printing-stmt>*:not(#printBox){display:none!important}
+ html:has(body.printing-stmt){background:#fff!important;color-scheme:light!important}
  body.printing-stmt{background:#fff!important;padding:0!important;margin:0!important}
  body.printing-stmt #printBox{display:block!important}
- #printBox .stmt{border:0;padding:0;background:#fff}
+ #printBox .stmt{--ink:#14181f;--mut:#5f6673;--line:#ddd5c4;--yel:#a8862f;--up:#127a46;--red:#b3261e;color:#14181f;border:0;padding:0;background:#fff}
 }
 </style>
 <div class="wrap">
  <div class="hd"><div><h2>Statements</h2><span class="cnt">Weekly · Mon–Sun</span></div><button class="btn" type="button" data-action="stmtPdf">Download PDF</button></div>
  <div class="stmt-ctl"><select id="stmtWho" aria-label="Player"></select><select id="stmtWk" aria-label="Week"></select></div>
- <div class="stmt" id="stmtDoc"><p class="empty" style="margin:0">Loading…</p></div>
+ <div class="stmt" id="stmtDoc"><div class="skel"><i></i><i></i><i style="width:62%"></i><i></i><i style="width:40%"></i></div></div>
 </div>
 </section>
 <section class="band tab" data-tab="more" id="sec-more">
@@ -632,9 +651,9 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
 .whos{border:0;padding:0;margin:0}.whos legend{font-size:14px;color:var(--mut);font-weight:600;margin-bottom:6px;padding:0}
 .whogrid{display:flex;flex-wrap:wrap;gap:6px}
 .whogrid label{display:inline-flex;flex-direction:row;align-items:center;gap:7px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-weight:500;cursor:pointer}
-.dlg .whogrid input{width:18px;height:18px;min-height:0;padding:0;accent-color:#1e3a66}
+.dlg .whogrid input{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--yel)}
 .dlg .whogrid input.wn{width:4.6em;height:32px;min-height:32px;padding:0 6px;margin-left:2px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-.whogrid label:has(input[type=radio]:checked){border-color:#1e3a66;box-shadow:inset 0 0 0 1px #1e3a66}
+.whogrid label:has(input[type=radio]:checked){border-color:var(--yel);box-shadow:inset 0 0 0 1px var(--yel)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px}
 .acts .del{margin-right:auto;color:var(--red)}
 .err{color:var(--red);font-size:14px;min-height:1.3em;margin:0}
@@ -853,6 +872,16 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const usd=c=>'$'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const money=c=>(c<0?'−':'')+usd(c);
+/* big totals: no cents from $100 up (cents only where they matter) */
+const moneyBig=c=>Math.abs(c)>=10000?(c<0?'−':'')+'$'+Math.round(Math.abs(c)/100).toLocaleString('en-US'):money(c);
+/* totals count up to their new value (skipped when the person asks for less motion) */
+function countTo(el,to,fmt){
+ if(!el)return;const from=el.dataset.v!=null?Number(el.dataset.v):0;el.dataset.v=to;
+ const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(still||!Number.isFinite(from)||from===to||document.hidden){el.textContent=fmt(to);return}
+ const t0=performance.now(),d=650,run=now=>{if(el.dataset.v!=String(to))return;const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(run)};
+ requestAnimationFrame(run);
+}
 const signed=c=>(c>0?'+':c<0?'−':'')+usd(c);
 const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
 const cls=c=>c>0?'up':c<0?'down':'';
@@ -1408,7 +1437,7 @@ function personHTML({m,s},i,rv){
 }
 /* the live rivalry card: each side's backers, stake, payout or live P/L, and a chance bar from the current prices */
 const RVX_CSS=`<style>.rvxl{display:grid;gap:12px;margin-bottom:14px}.rvx{border:1px solid rgba(127,127,127,.25);border-radius:16px;padding:14px;background:rgba(127,127,127,.06)}.rvx-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.rvx-st{font-weight:700;font-size:11px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.18)}.rvx-st.on{background:#e5484d;color:#fff;animation:rvxp 1.6s ease-in-out infinite}@keyframes rvxp{50%{opacity:.6}}.rvx-m{font-weight:600}.rvx-k{opacity:.7}.rvx-cd{font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}.rvx-b{display:flex;align-items:stretch;gap:10px;margin-top:12px}.rvx-s{flex:1 1 0;min-width:0;overflow:hidden;border-radius:12px;padding:10px;border-top:3px solid var(--c);background:rgba(127,127,127,.05)}.rvx-w,.rvx-n,.rvx-g{overflow-wrap:anywhere}@media(max-width:560px){.rvx-b{flex-wrap:wrap;gap:8px}.rvx-s{flex:1 1 calc(50% - 4px)}.rvx-vs{display:none}}.rvx-s.r{text-align:right}.rvx-p{font-weight:800;font-size:18px;color:var(--c);overflow-wrap:anywhere}.rvx-w{font-weight:600;margin-top:2px}.rvx-n{font-size:12px;opacity:.75;margin-top:4px}.rvx-g{font-size:13px;font-weight:600;margin-top:4px}.rvx-vs{align-self:center;font-weight:900;font-size:13px;opacity:.5}.rvx-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:12px;gap:2px}.rvx-bar span{background:var(--c)}.rvx-ft{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:6px}@media(prefers-reduced-motion:reduce){.rvx-st.on{animation:none}}</style>`;
-const RVX_C=['#3b82f6','#e5484d','#f5a524','#8b5cf6'];
+const RVX_C=['#c9a54c','#d8d2c4','#7f8fa8','#a8794a'];/* calm: brass, ivory, slate, bronze */
 function rivalCard(r){
  const on=started(r.f),k=r.f.kickoff?fmtKo(r.f.kickoff):null;
  const sides=r.teams.map((t,i)=>{const open=t.bs.filter(b=>b.status==='open'),N=open.reduce((a,b)=>a+n(b),0),C=open.reduce((a,b)=>a+cost(b),0),V=open.reduce((a,b)=>a+value(b),0),pb=t.bs.find(b=>fin(b.now))||open[0],ch=pb?(fin(pb.now)?Math.round(pb.now):(pb.price|0)):0;return{t,c:RVX_C[i%4],N,C,V,ch}});
@@ -1547,7 +1576,7 @@ function statementFor(m,wk){
 function renderStatements(){
  const doc=$('stmtDoc');if(!doc)return;
  const ms=members();if(!ms.length){doc.innerHTML='<p class="empty" style="margin:0">No players yet.</p>';return}
- if(!STM){doc.innerHTML='<p class="empty" style="margin:0">Loading…</p>';loadStatements();return}
+ if(!STM){doc.innerHTML='<div class="skel"><i></i><i></i><i style="width:62%"></i><i></i><i style="width:40%"></i></div>';loadStatements();return}
  const who=$('stmtWho'),wkSel=$('stmtWk'),me=(window.FM&&FM.session()?.member)||'';
  const wantWho=who.value||(ms.some(m=>m.id===me)?me:ms[0].id);
  if(document.activeElement!==who){who.innerHTML=ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');who.value=wantWho}
@@ -1577,7 +1606,11 @@ function renderStatements(){
   note+=okB&&okC?' Matches the balances right now.':!okC&&okB?' Casino differs from the live balance while a hand is still being played.':' Differs from the live balance; refresh in a moment.';
   if(s.openCost)note+=` Open picks are counted at cost (${money(s.openCost)}); they’re worth ${money(s.openV)} right now.`;
  }
- doc.innerHTML=`<div class="sh"><div><b>${esc(m.name)}</b><span>Weekly statement · ${esc(wkLabel(s.wk))}${s.cur?' · so far':''}</span></div><div style="text-align:right"><span>${esc(pool?.name||'Sharpe Syndicate')}</span><span>Made ${esc(new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</span></div></div><table>${rows.join('')}</table><p class="ok">${esc(note)}</p>`;
+ const mno='SS-'+String((String(m.id).match(/\d+/)||[ms.indexOf(m)+1])[0]).padStart(4,'0'),made=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ doc.innerHTML=`<div class="sh"><img class="crest" src="logo.svg" alt=""><div class="firm"><b>Sharpe Syndicate</b><span>Family Office · Member statement</span></div><div class="meta"><span>Statement period</span><b>${esc(wkLabel(s.wk))}</b><span>Member No. ${esc(mno)}</span></div></div>
+ <div class="to"><div><span>Prepared for</span><b>${esc(m.name)}</b></div><small>Issued ${esc(made)}${s.cur?' · week in progress':''}</small></div>
+ <table>${rows.join('')}</table><p class="ok">${esc(note)}</p>
+ <div class="sfoot"><span>Sharpe Syndicate · Family Office</span><span>Private and confidential</span></div>`;
 }
 function stmtPdf(){
  const m=members().find(x=>x.id===$('stmtWho').value),old=document.title;
@@ -1831,9 +1864,8 @@ function render(){
  $('poolName').textContent=pool?.name||'Soccer Syndicate';
  $('potLab').textContent=ms.length?`Pot · ${ms.length} players`:'Pot';
  const pl=t.now-t.potC;
- $('sPot').textContent=pool?money(t.potC):'—';
- $('sNow').textContent=pool?money(t.now):'—';
- const p=$('sPl');p.textContent=pool?signed(pl):'—';p.className='big num '+(pool?cls(pl):'');
+ if(pool){countTo($('sPot'),t.potC,moneyBig);countTo($('sNow'),t.now,moneyBig)}else{$('sPot').textContent='—';$('sNow').textContent='—'}
+ const p=$('sPl');if(pool)countTo(p,pl,signed);else p.textContent='—';p.className='big num '+(pool?cls(pl):'');
  {const fp=finePrint(),fe=$('finePrint');fe.hidden=!fp.length;fe.innerHTML=fp.map(x=>'* '+esc(x)).join('<br>')}
  $('sSlush').textContent='Slush fund: '+(pool?money(slushBal()):'—');$('slushBtn').hidden=$('phoneSlush').hidden=$('mngSlush').hidden=!owner;
  $('sCash').textContent='Cash not in a pick: '+(pool?money(t.cash):'—');

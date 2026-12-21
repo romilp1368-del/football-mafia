@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sharpe Syndicate</title>
 <meta name="apple-mobile-web-app-title" content="Sharpe Syndicate">
-<meta name="theme-color" content="#0f213b">
+<meta name="theme-color" content="#0b1628">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-<script>try{var t=localStorage.getItem('fm-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>/* one look everywhere: navy by default (one-time reset on 2026-12-21); light only if chosen after that */try{var t=localStorage.getItem('fm-theme');if(localStorage.getItem('fm-theme-v2')!=='1'){t='dark';localStorage.setItem('fm-theme','dark');localStorage.setItem('fm-theme-v2','1')}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
 <script>window.FM_PAGE = 'sharpe';</script>
 <script src="config.js"></script>
 <script src="fm.js"></script>
@@ -28,7 +28,7 @@
  --navy:#0f213b;--navy2:#0a1729;--gold:light-dark(#9a7628,#d4b25e);--brass:#c9a54c;--onbrass:#1a1405;
  --up:light-dark(#127a46,#4fc58b);--red:light-dark(#b3261e,#ff6f66);
  --upbg:light-dark(#e1f1e7,#12301f);--downbg:light-dark(#f8e3e1,#3a1b19);
- --c-stock:#4f7cc4;--c-opt:#c9a54c;--c-crypto:#8d7bd6;--c-ev:#3fa3a6;--c-cash:#8b93a1;
+ --c-stock:light-dark(#2b3e5c,#e2d8c3);--c-opt:#c9a54c;--c-crypto:light-dark(#5d6d88,#7f8fa8);--c-ev:#a8794a;--c-cash:light-dark(#9aa1ad,#4f5868);
  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
@@ -105,7 +105,7 @@ button{font:inherit;color:inherit}
 .jump a,.jump button{flex:none;text-decoration:none;font-weight:600;font-size:14px;padding:7px 14px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer}
 .jump a.on{background:var(--navy);border-color:var(--navy);color:#fff}
 :root[data-theme=dark] .jump a.on{background:var(--brass);border-color:var(--brass);color:var(--onbrass)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .jump a.on{background:var(--brass);border-color:var(--brass);color:var(--onbrass)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .jump a.on{background:var(--brass);border-color:var(--brass);color:var(--onbrass)}}:root[data-theme=dark] .jump a.on{background:var(--brass);border-color:var(--brass);color:var(--onbrass)}
 .jump .n{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;text-align:center;padding:0 5px;margin-left:6px}
 
 /* ---------- layout ---------- */
@@ -272,8 +272,8 @@ h3{margin:18px 0 8px;font-size:18px}
   .full .tr .amt small{order:-1}
   .full .day{margin-top:14px}
 }
-.k-buy{--k:var(--up)}.k-sell{--k:var(--red)}.k-sellput,.k-sellcall{--k:var(--c-opt)}.k-buyopt{--k:var(--c-stock)}.k-close{--k:light-dark(#5a6b85,#9aabc4)}.k-roll{--k:#7d6fd0}
-.k-assigned{--k:light-dark(#b8661a,#f0a35c)}.k-expired{--k:var(--c-cash)}.k-div{--k:var(--c-ev)}.k-auto{--k:var(--c-cash)}.k-crypto{--k:var(--c-crypto)}
+.k-buy{--k:var(--up)}.k-sell{--k:var(--red)}.k-sellput,.k-sellcall{--k:var(--c-opt)}.k-buyopt{--k:var(--c-stock)}.k-close{--k:light-dark(#5a6b85,#9aabc4)}.k-roll{--k:light-dark(#5d6d88,#9aa8bf)}
+.k-assigned{--k:#a8794a}.k-expired{--k:var(--c-cash)}.k-div{--k:var(--c-ev)}.k-auto{--k:var(--c-cash)}.k-crypto{--k:var(--c-crypto)}
 .new{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
 .note{grid-column:2/-1;margin-top:6px;background:var(--soft);border-left:3px solid var(--brass);border-radius:0 8px 8px 0;padding:7px 10px;font-size:14px}
 .note b{font-weight:600}
@@ -712,7 +712,7 @@ th.r,td.r{text-align:right}
     var asOf = sm.at ? new Date(sm.at) : null;
     $('upd').innerHTML = '<span class="dot"></span>Updated ' + esc(asOf ? asOf.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : '—');
 
-    countTo($('vTotal'), sm.total, function (v) { return usd(v); });
+    countTo($('vTotal'), sm.total, function (v) { return Math.abs(v) >= 100 ? (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US') : usd(v); }); // big totals: no cents from $100 up
     renderRange();
     renderGoal();
     countTo($('vCash'), sm.cash, function (v) { return usd(v, 0); });

@@ -638,6 +638,8 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     else mid = PIPS[ri + 1].map(function (p) { return '<span class="pp' + (p[1] > 50 ? ' v' : '') + '" style="left:' + p[0] + '%;top:' + p[1] + '%">' + s + '</span>'; }).join('');
     return '<span class="cn tl"><b>' + r + '</b><i>' + s + '</i></span>' + mid + '<span class="cn br"><b>' + r + '</b><i>' + s + '</i></span>';
   }
+  // phones: a short tap of vibration when chips land, cards are dealt and a hand is won (Android; iPhones ignore it)
+  var buzz = function (p) { try { if (navigator.vibrate && !reduce) navigator.vibrate(p); } catch (e) {} };
   function cardEl(c, cls, delay) {
     var d = document.createElement('div');
     var red = c != null && (Math.floor(c / 13) % 4 === 1 || Math.floor(c / 13) % 4 === 2);
@@ -658,6 +660,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     for (var j = 0; j < cards.length; j++) {
       if (j < old.length && old[j] === cards[j]) continue;
       if (j < old.length && old[j] === null) { el.replaceChild(cardEl(cards[j], reduce ? '' : 'reveal'), el.children[j]); continue; }
+      (function (dly) { setTimeout(function () { buzz(8); }, dly); })(base + step * n);
       el.appendChild(cardEl(cards[j], reduce ? '' : 'deal', base + step * n++));
     }
     el._cards = cards.slice();
@@ -679,7 +682,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.tray button[data-v]'); if (!b || b.disabled || busy) return;
-    chip = Number(b.dataset.v);
+    chip = Number(b.dataset.v); buzz(12);
     if (b.parentNode.dataset.tray === 'bj') bjAdd(chip);
     if (b.parentNode.dataset.tray === 'tb' && TB && TB.game === 'blackjack') tAct('bet', chip);
     paintTrays();
@@ -693,6 +696,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     var el = $(id); clearTimeout(resT[id]);
     var n = Number(net) || 0;
     el.className = 'res show ' + (n > 0 ? 'win' : n < 0 ? 'lose' : 'push');
+    if (n > 0) buzz([18, 60, 28]);
     el.querySelector('.r1').textContent = label || (n > 0 ? 'You win' : n < 0 ? 'House wins' : 'Push');
     el.querySelector('.r2').textContent = n ? signed(n) : money(0);
     resT[id] = setTimeout(function () { el.className = 'res'; }, 2600);

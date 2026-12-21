@@ -18,23 +18,31 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
-  // The sign-in lives only in this tab: opening the site again, in a new tab or after a reload, asks for the PIN.
+  // The sign-in is kept on this device and stays through reloads and new tabs; the PIN is asked again only after
+  // 30 minutes with no activity (taps, keys, scrolling) on any of the site's pages.
   var SS = {
     get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} }
   };
-  LS.del(TK); LS.del(MEK); // sign-ins kept by older versions of the site
-  try { var navT = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type; if (navT === 'reload') { SS.del(TK); SS.del(MEK); } } catch (e) {}
+  var IDLE = 30 * 60 * 1000, LAST = 'fm-last';
+  var fresh = function () { var t = Number(LS.get(LAST)) || 0; return Date.now() - t < IDLE; };
+  (function () { // move a sign-in from this tab's storage (older versions) to the device, if it's still recent
+    var t = SS.get(TK), m = SS.get(MEK);
+    if (t && m && !LS.get(TK)) { LS.set(TK, t); LS.set(MEK, m); LS.set(LAST, String(Date.now())); }
+    SS.del(TK); SS.del(MEK);
+  })();
+  var staleTok = null;
+  if (LS.get(TK) && !fresh()) { staleTok = LS.get(TK); LS.del(TK); LS.del(MEK); }
 
   /* Open the side of the app (Football Mafia or Sharpe Money) the person used last. Only on a fresh open:
      going back, reloading, or arriving from Sharpe Money keeps them on the board. */
   if ((window.FM_PAGE || 'board') === 'board') {
     try {
       var nav0 = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-      var me0 = JSON.parse(SS.get(MEK) || 'null');
+      var me0 = JSON.parse(LS.get(MEK) || 'null');
       var app0 = LS.get('fm-app');
-      if (((app0 === 'sharpe' && me0 && me0.s) || ((app0 === 'casino' || app0 === 'wealth') && me0)) && SS.get(TK) && (!nav0 || nav0.type === 'navigate') &&
+      if (((app0 === 'sharpe' && me0 && me0.s) || ((app0 === 'casino' || app0 === 'wealth') && me0)) && LS.get(TK) && (!nav0 || nav0.type === 'navigate') &&
           !/(sharpe|casino|wealth)\.html/.test(document.referrer || '') && !/[?&]board(=|&|$)/.test(location.search)) {
         location.replace(app0 + '.html');
       }
@@ -47,7 +55,7 @@
     if (a.getAttribute('aria-current') === 'page') e.preventDefault();
   }, true);
   // light or dark mode, picked on the Sharpe Money page; both tabs follow it
-  try { var th = LS.get('fm-theme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+  try { var th = LS.get('fm-theme'); if (LS.get('fm-theme-v2') !== '1') { th = 'dark'; LS.set('fm-theme', 'dark'); LS.set('fm-theme-v2', '1'); } document.documentElement.setAttribute('data-theme', th === 'light' ? 'light' : 'dark'); } catch (e) {}
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var clone = function (o) { return o == null ? o : JSON.parse(JSON.stringify(o)); };
   var $ = function (id) { return document.getElementById(id); };
@@ -85,11 +93,26 @@
 
   function saveSession(tok, me) {
     S = { token: tok, uid: me.u, member: me.m, role: me.r, name: me.n, sharpe: !!me.s };
-    SS.set(TK, tok);
-    SS.set(MEK, JSON.stringify(me));
+    LS.set(TK, tok);
+    LS.set(MEK, JSON.stringify(me));
+    touch(true);
   }
+  var lastTouch = 0;
+  function touch(force) {
+    var n = Date.now();
+    if (!force && n - lastTouch < 10000) return;
+    lastTouch = n; LS.set(LAST, String(n));
+  }
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (ev) {
+    window.addEventListener(ev, function () { if (S) touch(); }, { passive: true, capture: true });
+  });
+  // 30 minutes without activity anywhere on the site: sign out and ask for the PIN again
+  function idleCheck() { if (S && !fresh()) logout(); }
+  setInterval(idleCheck, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) idleCheck(); });
+  window.addEventListener('storage', function (e) { if (e.key === TK && !e.newValue && S) location.reload(); }); // signed out in another tab
   function lost() {
-    SS.del(TK); SS.del(MEK); S = null;
+    LS.del(TK); LS.del(MEK); S = null;
     clearTimeout(timer);
     location.reload();
   }
@@ -102,7 +125,7 @@
     if (!S || !me || !me.m) return;
     var roleChanged = me.r !== S.role || me.m !== S.member;
     if (me.n !== S.name || roleChanged || !!me.s !== S.sharpe) {
-      SS.set(MEK, JSON.stringify(me));
+      LS.set(MEK, JSON.stringify(me));
       S.name = me.n;
       S.sharpe = !!me.s;
       paintAccount();
@@ -739,6 +762,27 @@
     setTimeout(function () { el.remove(); }, 4300);
   }
   /* ---------- a banner across the top of every page until a set time ---------- */
+  // Splash: when the site is opened as an installed app, show the crest for a moment (once per session).
+  (function () {
+    try {
+      var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      if (!app || SS.get('fm-splash')) return;
+      SS.set('fm-splash', '1');
+      var st = document.createElement('style');
+      st.textContent = '#fmSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#080d16;transition:opacity .45s ease}' +
+        '#fmSplash.out{opacity:0;pointer-events:none}#fmSplash div{text-align:center;animation:fmSp .6s ease both}' +
+        '#fmSplash img{width:84px;height:84px;display:block;margin:0 auto 14px}' +
+        '#fmSplash b{display:block;font:600 22px/1.2 "Source Serif 4",Georgia,serif;color:#efe9dc;letter-spacing:.01em}' +
+        '#fmSplash small{display:block;margin-top:6px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.22em;color:#c9a54c;text-transform:uppercase}' +
+        '@keyframes fmSp{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}' +
+        '@media (prefers-reduced-motion:reduce){#fmSplash div{animation:none}}';
+      document.head.appendChild(st);
+      var el = document.createElement('div'); el.id = 'fmSplash'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<div><img src="logo.svg" alt=""><b>Sharpe Syndicate</b><small>Est. 2026</small></div>';
+      var put = function () { document.body.appendChild(el); setTimeout(function () { el.className = 'out'; setTimeout(function () { el.remove(); }, 500); }, 900); };
+      if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
+    } catch (e) {}
+  })();
   var BANNER = { text: 'FUCK U JIYAN', until: Date.UTC(2026, 11, 27, 19, 52) }; // until Dec 27, 2026, 2:52 PM New York time
   function paintBanner() {
     if (!BANNER.text || Date.now() > BANNER.until || $('fmBanner') || !document.body) return;
@@ -985,8 +1029,9 @@
     var st = document.createElement('style');
     st.textContent = gateCss();
     document.head.appendChild(st);
-    var tok = SS.get(TK), me = null;
-    try { me = JSON.parse(SS.get(MEK) || 'null'); } catch (e) { me = null; }
+    if (staleTok) { var st0 = staleTok; staleTok = null; rpc('fm_logout', { p_token: st0 }, 0).catch(function () {}); }
+    var tok = fresh() ? LS.get(TK) : null, me = null;
+    try { me = JSON.parse(LS.get(MEK) || 'null'); } catch (e) { me = null; }
     if (tok && me && me.m && me.u) { saveSession(tok, me); start(); }
     else showGate();
     wireSwipe();
