@@ -1093,9 +1093,10 @@ function weekAwards(from,to){
  for(const a of hand){const ks=got.get(String(a.member));if(ks&&!ks.includes(a.k))ks.push(a.k)}
  return got;
 }
-/* ---------- weekly prizes: the top 3 by profit that week get $3, $2 and $1 from the slush fund. Only people who
-   finished up count; ties split the prizes of the places they share. The owner pays them with one tap,
-   and pool.prizes = [{week, at, paid:[{id,c}]}] records each paid week ---------- */
+/* ---------- monthly prizes (weekly until Dec 21, 2026): the top 3 by profit that calendar month (New York time, by game date)
+   get $3, $2 and $1 from the slush fund. Only people who finished up count; ties split the prizes of the places they share.
+   The owner pays them with one tap; pool.prizes records each paid month as {month:'YYYY-MM', at, paid:[{id,c}]}
+   (older entries are paid weeks, {week, at, paid}) ---------- */
 const PRIZE_C=[300,200,100];
 function weekPL(from,to){
  const r=new Map();
@@ -1111,6 +1112,9 @@ function weekPrizes(from,to){
  return out;
 }
 const prizesPaid=wk=>(Array.isArray(pool?.prizes)?pool.prizes:[]).find(x=>x&&Number(x.week)===wk)||null;
+const prizesPaidM=k=>(Array.isArray(pool?.prizes)?pool.prizes:[]).find(x=>x&&x.month===k)||null;
+const monthStartMs=k=>koMs(k+'-01T00:00');
+const monthAdd=(k,n)=>{const [y,m]=k.split('-').map(Number),d=new Date(Date.UTC(y,m-1+n,1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')};
 /* ---------- monthly badges: earned within a calendar month (New York time, by game date). Each month a
    player earns one counts once, and they stack: ×2, ×3… The current month counts as soon as it's earned;
    Monthly Winner is decided when the month ends ---------- */
@@ -1196,8 +1200,8 @@ function renderWeekly(){
  const now=Date.now();let cur=nyWeekStart(now+36e5);
  {const rw=Number(pool?.releasedWeek);if(Number.isFinite(rw)&&rw===nyWeekStart(cur+7*DAY+3*36e5))cur=rw}
  const prev=nyWeekStart(cur-1),next=nyWeekStart(cur+7*DAY+3*36e5),nextRel=next-36e5;
- const pd=prizesPaid(prev),pz=pd&&Array.isArray(pd.paid)?pd.paid:weekPrizes(prev,cur);
- const prH=pz.length?`<div class="ttls"><span class="ttlc">Prizes for ${esc(nyDay(prev))} – ${esc(nyDay(cur-DAY))}: <b>${esc(pz.map(x=>`${nameOf(x.id)} ${usd(x.c)}`).join(' · '))}</b>${pd?' <span class="sm">· paid</span>':''}</span>${owner&&!pd?`<button class="btn edit pri" type="button" data-prizes="${prev}">Pay prizes from slush</button>`:''}</div>`:'';
+ const mNow=monthOf(now),mPrev=monthAdd(mNow,-1),pd=prizesPaidM(mPrev),pz=pd&&Array.isArray(pd.paid)?pd.paid:weekPrizes(monthStartMs(mPrev),monthStartMs(mNow));
+ const prH=pz.length?`<div class="ttls"><span class="ttlc">Prizes for ${esc(monthName(mPrev,true))}: <b>${esc(pz.map(x=>`${nameOf(x.id)} ${usd(x.c)}`).join(' · '))}</b>${pd?' <span class="sm">· paid</span>':''}</span>${owner&&!pd?`<button class="btn edit pri" type="button" data-prizes-month="${mPrev}">Pay prizes from slush</button>`:''}</div>`:'';
  weekMap=weekAwards(prev,cur);monthStack=monthAwards();weekHist=weekHistory(cur);
  earlyMap=new Map(members().map(m=>[m.id,[]]));
  for(const a of handAwards())if(Number(a.week)===cur){const ks=earlyMap.get(String(a.member));if(ks&&!ks.includes(a.k))ks.push(a.k)}
@@ -1210,11 +1214,11 @@ function renderWeekly(){
  const mcard=k=>{const [e,nm,why]=MONTHLY[k],all=members().map(m=>[m.name,(monthStack.get(m.id)||{})[k]||[]]).filter(([,ks])=>ks.length).sort((a,b)=>b[1].length-a[1].length);
   const now=k==='trophy'?lead:all.filter(([,ks])=>ks.includes(mc)).map(([n])=>n);
   return `<div class="bcard${MROAST.has(k)?' roast':''}"><span class="be" aria-hidden="true">${e}</span><b>${esc(nm)}</b><span class="bw">${esc(why)}</span><span class="bh">Earned by: <strong>${all.length?all.map(([n,ks])=>esc(n)+(ks.length>1?' ×'+ks.length:'')).join(', '):'nobody yet'}</strong>${now.length?` · ${k==='trophy'?'leading':'got it'} this month: <strong>${esc(andJoin(now))}</strong>`:''}</span></div>`};
- {const lead=weekPrizes(cur,now+DAY),tot=members().map(m=>[m.name,bonusIn(m)]).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]),pc=x=>`<span class="ttlc"><b>${esc(nameOf(x.id))}</b> ${usd(x.c)}</span>`;
+ {const lead=weekPrizes(monthStartMs(mNow),now+DAY),tot=members().map(m=>[m.name,bonusIn(m)]).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]),pc=x=>`<span class="ttlc"><b>${esc(nameOf(x.id))}</b> ${usd(x.c)}</span>`;
   $('prizes').hidden=!bets.some(b=>!unbought(b)&&!isVote(b));
-  $('prizes').innerHTML=`<div class="hd" style="margin:0"><h3>Weekly prizes</h3><span class="cnt">$3 · $2 · $1 to the week’s top 3</span></div>
-  <div class="przr"><span class="cl">${esc(nyDay(prev))} – ${esc(nyDay(cur-DAY))}</span>${pz.length?pz.map(pc).join('')+(pd?' <span class="sm">· paid</span>':''):'<span class="sm">Nobody finished that week up</span>'}${owner&&!pd&&pz.length?`<button class="btn edit pri" type="button" data-prizes="${prev}">Pay prizes from slush</button>`:''}</div>
-  <div class="przr"><span class="cl">This week</span>${lead.length?lead.map(pc).join('')+' <span class="sm">· leading so far</span>':'<span class="sm">Nobody up yet</span>'}</div>
+  $('prizes').innerHTML=`<div class="hd" style="margin:0"><h3>Monthly prizes</h3><span class="cnt">$3 · $2 · $1 to the month’s top 3</span></div>
+  ${monthStartMs(mNow)<=poolStart()?'':`<div class="przr"><span class="cl">${esc(monthName(mPrev))}</span>${pz.length?pz.map(pc).join('')+(pd?' <span class="sm">· paid</span>':''):'<span class="sm">Nobody finished that month up</span>'}${owner&&!pd&&pz.length?`<button class="btn edit pri" type="button" data-prizes-month="${mPrev}">Pay prizes from slush</button>`:''}</div>`}
+  <div class="przr"><span class="cl">This month</span>${lead.length?lead.map(pc).join('')+' <span class="sm">· leading so far</span>':'<span class="sm">Nobody up yet</span>'}</div>
   ${tot.length?`<div class="przr"><span class="cl">All-time</span>${tot.map(([n,c])=>`<span class="ttlc"><b>${esc(n)}</b> ${usd(c)}</span>`).join('')}</div>`:''}`}
  $('titles').hidden=!bets.some(b=>!unbought(b)&&!isVote(b));
  const allB=[...won.map(x=>[...x,false]),...early.map(x=>[...x,true])],hon=allB.filter(x=>!ROAST.has(x[0])),rst=allB.filter(x=>ROAST.has(x[0]));
@@ -1909,18 +1913,18 @@ $('stand').addEventListener('click',async e=>{
  }catch(x){er.textContent='Couldn’t save that. Only the pool owner can move money.';bt.disabled=false}
  finally{busy=false}
 });
-/* weekly prizes: owner pays the week's top 3 from the slush fund */
+/* monthly prizes: owner pays the month's top 3 from the slush fund */
 $('prizes').addEventListener('click',async e=>{
- const bt=e.target.closest('[data-prizes]');if(!bt||!owner||busy||!db)return;
- const wk=Number(bt.dataset.prizes);if(!Number.isFinite(wk)||prizesPaid(wk))return;
+ const bt=e.target.closest('[data-prizes-month]');if(!bt||!owner||busy||!db)return;
+ const mk=bt.dataset.prizesMonth;if(!/^\d{4}-\d{2}$/.test(mk||'')||prizesPaidM(mk))return;
  if(bt.dataset.arm!=='1'){bt.dataset.arm='1';bt.textContent='Tap again to pay';setTimeout(()=>{if(bt.isConnected){bt.dataset.arm='';bt.textContent='Pay prizes from slush'}},4000);return}
  if(poolCached)return;
- const pz=weekPrizes(wk,nyWeekStart(wk+7*DAY+3*36e5));if(!pz.length)return;
+ const pz=weekPrizes(monthStartMs(mk),monthStartMs(monthAdd(mk,1)));if(!pz.length)return;
  const tot=pz.reduce((a,x)=>a+x.c,0);if(tot>slushBal()){bt.textContent=`The slush fund only has ${money(slushBal())}`;return}
  const t=Date.now(),by=new Map(pz.map(x=>[x.id,x.c]));busy=true;bt.disabled=true;
  try{
-  await db.doc('pool/main').update({members:members().map(m=>by.has(m.id)?{...m,deposits:[...deps(m),{amount:by.get(m.id)/100,at:t,kind:'bonus'}]}:{...m,deposits:deps(m)}),slush:[...slushLog(),...pz.map(x=>({amount:-x.c/100,at:t,to:x.id,note:'bonus'}))],prizes:[...(Array.isArray(pool?.prizes)?pool.prizes:[]),{week:wk,at:t,paid:pz.map(x=>({id:x.id,c:x.c}))}],updatedAt:t});
-  postBot([{text:`Weekly prizes for ${nyDay(wk)} – ${nyDay(wk+6*DAY)}: ${pz.map(x=>`${nameOf(x.id)} ${usd(x.c)}`).join(', ')}.`,t:'bonus'}]);queuePoint();
+  await db.doc('pool/main').update({members:members().map(m=>by.has(m.id)?{...m,deposits:[...deps(m),{amount:by.get(m.id)/100,at:t,kind:'bonus'}]}:{...m,deposits:deps(m)}),slush:[...slushLog(),...pz.map(x=>({amount:-x.c/100,at:t,to:x.id,note:'bonus'}))],prizes:[...(Array.isArray(pool?.prizes)?pool.prizes:[]),{month:mk,at:t,paid:pz.map(x=>({id:x.id,c:x.c}))}],updatedAt:t});
+  postBot([{text:`Monthly prizes for ${monthName(mk,true)}: ${pz.map(x=>`${nameOf(x.id)} ${usd(x.c)}`).join(', ')}.`,t:'bonus'}]);queuePoint();
  }catch(x){bt.disabled=false;bt.textContent='Couldn’t save'}
  finally{busy=false}
 });
