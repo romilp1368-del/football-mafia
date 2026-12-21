@@ -116,6 +116,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   <div class="ph"><h2>How it works</h2></div>
   <p><b>Football Mafia:</b> on every pick bought from Dec 21, 2026, half of your profit goes here when it wins or sells for more than it cost. Losses aren’t touched.</p>
   <p><b>Casino:</b> half of every ranked win goes here straight away. Fun mode isn’t included.</p>
+  <p><b>Catch-up:</b> on Dec 21, 25% of everyone’s net profit from before the rule (the first 3 weeks) moved here once. Anyone who was down overall paid nothing.</p>
   <p>It happens automatically for everyone, and moving money here doesn’t change anyone’s P/L. It shows up in your weekly statement as a move to the Family Office.</p>
  </section>
 </main>
@@ -146,6 +147,12 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     (r.casino || []).forEach(function (x) {
       var a = Math.round((Number(x.amt) || 0) * 100), w = Number(x.wins) || 0, p = row(x.m); p.cas += a; p.casN += w; casT += a; casN += w;
       feed.push({ key: String(x.day), t: 0, html: '<span><b>' + esc(names[x.m] || 'Someone') + '</b> · casino<small>' + w + ' winning round' + (w === 1 ? '' : 's') + ' · ' + esc(dayLab(String(x.day))) + '</small></span><span class="amt">+' + usd(a) + '</span>' });
+    });
+    // one-time catch-ups (25% of profit from before the 50% rule), already in cents
+    (r.catchup || []).forEach(function (x) {
+      var a = Number(x.amt) || 0, p = row(x.m), isFm = x.src === 'fm';
+      if (isFm) { p.fm += a; fmT += a; } else { p.cas += a; casT += a; }
+      feed.push({ key: ymdNY(Number(x.at)), t: Number(x.at), html: '<span><b>' + esc(names[x.m] || 'Someone') + '</b> · catch-up<small>25% of ' + (isFm ? 'Football Mafia' : 'casino') + ' profit before the 50% rule · ' + esc(day(Number(x.at))) + '</small></span><span class="amt">+' + usd(a) + '</span>' });
     });
     var tot = fmT + casT;
     $('wTotal').textContent = money(tot);

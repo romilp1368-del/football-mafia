@@ -1562,7 +1562,7 @@ function renderStatements(){
  if(s.out)rows.push(row('Taken out','',-s.out));
  const moved=s.toCas+s.fromCas+s.xin+s.xout;
  if(moved)rows.push(row('Transfers',[s.toCas&&'To casino '+usd(s.toCas),s.fromCas&&'To Football Mafia '+usd(s.fromCas)].filter(Boolean).join(' · ')+' · moved, not counted',s.xNet));
- if(s.wB||s.wC)rows.push(row('To Family Office',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · half of profits, moved, not counted',0));
+ if(s.wB||s.wC)rows.push(row('To Family Office',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · moved, not counted',0));
  rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas,s.wClose),s.close,'tot',false));
  rows.push(row('Week profit','Picks + casino + bonuses and money added',s.profit,'pl '+cls(s.profit)));
  const adds=s.sum===s.close;
