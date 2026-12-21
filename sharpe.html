@@ -895,8 +895,8 @@ th.r,td.r{text-align:right}
     };
     var need = m.needs ? 'needs statements' : '';
     box.innerHTML = cell('Profit and loss', 'P&L', m.pl, false) +
-      cell('Time-weighted return', 'Time-weighted', m.twr, true, m.twr == null ? need : '') +
-      cell('Money-weighted return', m.mwrYr ? 'Money-wtd / yr' : 'Money-weighted', m.mwr, true) +
+      cell('Time-weighted return', 'Time-wtd', m.twr, true, m.twr == null ? need : '') +
+      cell('Money-weighted return', m.mwrYr ? 'Money-wtd / yr' : 'Money-wtd', m.mwr, true) +
       cell('Simple return', 'Simple', m.simple, true) +
       cell('Annualized return', 'Time-wtd / yr', m.ann, true) +
       cell('S&P 500 same period', 'S&P 500', s.spy, true);

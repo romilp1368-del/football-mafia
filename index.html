@@ -523,9 +523,9 @@ body[data-layout=phone] .rtiles{grid-template-columns:1fr 1fr}
 <section class="band tab" data-tab="more" id="sec-stmt" style="padding-bottom:0">
 <style>
 .stmt-ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.stmt-ctl select{flex:1 1 160px;min-width:0}
+.stmt-ctl select{flex:1 1 160px;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);font:600 15px/1 Inter,system-ui,sans-serif}
 .stmt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.stmt .sh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+.stmt .sh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.stmt .sh>div:last-child{margin-left:auto;text-align:right}
 .stmt .sh b{display:block;font:700 18px/1.2 Inter,system-ui,sans-serif}
 .stmt .sh span{display:block;color:var(--mut);font-size:13.5px}
 .stmt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -605,8 +605,8 @@ body[data-layout=phone] .stack td.act{padding-inline-start:0;text-align:start}
 
 <nav class="tabbar only-phone" aria-label="Sections">
 <style>
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,calc((100vw - 560px)/2)) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -16px rgba(0,0,0,.35)}
-.tabbar button{position:relative;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--mut);font-weight:600;font-size:13px;cursor:pointer;border-radius:12px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,calc((100vw - 560px)/2)) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -16px rgba(0,0,0,.35)}
+.tabbar button{min-width:0;position:relative;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--mut);font-weight:600;font-size:13px;cursor:pointer;border-radius:12px}
 .tabbar svg{width:24px;height:24px}
 .tabbar button[aria-current=page]{color:var(--ink);background:light-dark(#ece6d8,#172131)}
 .tabbar button[aria-current=page] svg{color:var(--up)}
@@ -1407,7 +1407,7 @@ function personHTML({m,s},i,rv){
  </div></details>`;
 }
 /* the live rivalry card: each side's backers, stake, payout or live P/L, and a chance bar from the current prices */
-const RVX_CSS=`<style>.rvxl{display:grid;gap:12px;margin-bottom:14px}.rvx{border:1px solid rgba(127,127,127,.25);border-radius:16px;padding:14px;background:rgba(127,127,127,.06)}.rvx-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.rvx-st{font-weight:700;font-size:11px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.18)}.rvx-st.on{background:#e5484d;color:#fff;animation:rvxp 1.6s ease-in-out infinite}@keyframes rvxp{50%{opacity:.6}}.rvx-m{font-weight:600}.rvx-k{opacity:.7}.rvx-cd{font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}.rvx-b{display:flex;align-items:stretch;gap:10px;margin-top:12px}.rvx-s{flex:1;min-width:0;border-radius:12px;padding:10px;border-top:3px solid var(--c);background:rgba(127,127,127,.05)}.rvx-s.r{text-align:right}.rvx-p{font-weight:800;font-size:18px;color:var(--c);overflow-wrap:anywhere}.rvx-w{font-weight:600;margin-top:2px}.rvx-n{font-size:12px;opacity:.75;margin-top:4px}.rvx-g{font-size:13px;font-weight:600;margin-top:4px}.rvx-vs{align-self:center;font-weight:900;font-size:13px;opacity:.5}.rvx-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:12px;gap:2px}.rvx-bar span{background:var(--c)}.rvx-ft{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:6px}@media(prefers-reduced-motion:reduce){.rvx-st.on{animation:none}}</style>`;
+const RVX_CSS=`<style>.rvxl{display:grid;gap:12px;margin-bottom:14px}.rvx{border:1px solid rgba(127,127,127,.25);border-radius:16px;padding:14px;background:rgba(127,127,127,.06)}.rvx-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.rvx-st{font-weight:700;font-size:11px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.18)}.rvx-st.on{background:#e5484d;color:#fff;animation:rvxp 1.6s ease-in-out infinite}@keyframes rvxp{50%{opacity:.6}}.rvx-m{font-weight:600}.rvx-k{opacity:.7}.rvx-cd{font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}.rvx-b{display:flex;align-items:stretch;gap:10px;margin-top:12px}.rvx-s{flex:1 1 0;min-width:0;overflow:hidden;border-radius:12px;padding:10px;border-top:3px solid var(--c);background:rgba(127,127,127,.05)}.rvx-w,.rvx-n,.rvx-g{overflow-wrap:anywhere}@media(max-width:560px){.rvx-b{flex-wrap:wrap;gap:8px}.rvx-s{flex:1 1 calc(50% - 4px)}.rvx-vs{display:none}}.rvx-s.r{text-align:right}.rvx-p{font-weight:800;font-size:18px;color:var(--c);overflow-wrap:anywhere}.rvx-w{font-weight:600;margin-top:2px}.rvx-n{font-size:12px;opacity:.75;margin-top:4px}.rvx-g{font-size:13px;font-weight:600;margin-top:4px}.rvx-vs{align-self:center;font-weight:900;font-size:13px;opacity:.5}.rvx-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:12px;gap:2px}.rvx-bar span{background:var(--c)}.rvx-ft{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:6px}@media(prefers-reduced-motion:reduce){.rvx-st.on{animation:none}}</style>`;
 const RVX_C=['#3b82f6','#e5484d','#f5a524','#8b5cf6'];
 function rivalCard(r){
  const on=started(r.f),k=r.f.kickoff?fmtKo(r.f.kickoff):null;

@@ -447,7 +447,7 @@
       '.fm-nb:not([hidden]){display:inline-block}.fm-nb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff5a4e;color:#fff;font:700 11px/20px Inter,sans-serif;text-align:center;letter-spacing:0}' +
       '@media (max-width:560px){.fm-apps{width:100%}.fm-apps a{flex:1 1 0;padding:0 10px;font-size:14px}}' +
       '@media (max-width:480px){.fm-apps a{gap:5px;padding:0 6px;font-size:13px}.fm-apps a svg{width:16px;height:16px}}@media (max-width:380px){.fm-apps a svg{display:none}}' +
-      'body[data-layout=phone] .fm-apps{width:100%}body[data-layout=phone] .fm-apps a{flex:1 1 0;min-height:38px;font-size:14px;padding:0 10px}' +
+      'body[data-layout=phone] .fm-apps{width:100%}body[data-layout=phone] .fm-apps a{flex:1 1 0;min-height:38px;font-size:13px;padding:0 6px;gap:5px}body[data-layout=phone] .fm-apps a svg{width:16px;height:16px}' +
       '#acctSharpe:not([hidden]){display:inline-flex;align-items:center;text-decoration:none}' +
       '.fm-chk input{width:20px;height:20px;accent-color:#0f213b}' +
       '#fmLoginsDlg table{margin:0}#fmLoginsDlg td{vertical-align:middle}#fmLoginsDlg .btn{min-height:36px;padding:0 10px;font-size:14px;margin:2px 0}#fmLoginsDlg select{min-height:36px;width:auto;border-radius:8px;padding:0 6px}' + getAppCss();
