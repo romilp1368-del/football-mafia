@@ -1376,7 +1376,7 @@ function personHTML({m,s},i,rv){
   tile('Worst loss',s.worst&&s.worst.p<0?signed(s.worst.p):'—','down',s.worst&&s.worst.p<0?s.worst.b.match:'')
  ].join('');
  const chart=bp?`<div class="pchart ${cls(s.pl)}"><p class="sub2" style="color:var(--ink)">Worth over time <span class="sm">· dashed line is money in</span></p><svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${bp.area}"/><path class="b" d="${bp.base}"/><path class="l" d="${bp.line}"/></svg><div class="axis2"><span>Start ${money(pp[0].v)}${pp.length>1?' · '+esc(short(pp[0].t)):''}</span><span>Now ${money(s.now)}</span></div></div>`:'';
- const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='wealth'?'To Wealth −'+usd(-a):d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
+ const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='wealth'?'To Family Office −'+usd(-a):d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
  const h2h=rv.filter(r=>r.x===m.id||r.y===m.id).map(r=>{const me=r.x===m.id,mw=me?r.xw:r.yw,ow=me?r.yw:r.xw,o=me?r.y:r.x;return `<span class="${mw>ow?'up':mw<ow?'down':''}">vs ${esc(nameOf(o))} ${mw}–${ow}</span>`}).join('');
  const rows=mergeX(s.all,m,false,b=>{
   const k=fmtKo(b.kickoff);
@@ -1551,7 +1551,7 @@ function renderStatements(){
  if(document.activeElement!==wkSel){wkSel.innerHTML=keys.map((k,i)=>`<option value="${k}">${wkLabel(k)}${i===0?' (this week)':''}</option>`).join('');wkSel.value=wantWk}
  const m=ms.find(x=>x.id===who.value)||ms[0],s=statementFor(m,wkSel.value);
  const row=(lab,sub,amt,cl='',sign=true)=>`<tr class="${cl}"><td>${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</td><td class="r">${sign?signed(amt):money(amt)}</td></tr>`;
- const split=(b,cz,has,wl)=>(has?`Football Mafia ${money(b)} · Casino ${money(cz)}`:`Football Mafia ${money(b)}`)+(wl?` · Wealth ${money(wl)}`:'');
+ const split=(b,cz,has,wl)=>(has?`Football Mafia ${money(b)} · Casino ${money(cz)}`:`Football Mafia ${money(b)}`)+(wl?` · Family Office ${money(wl)}`:'');
  const rec=[s.w&&s.w+' won',s.l&&s.l+' lost',s.sold&&s.sold+' sold'].filter(Boolean).join(' · ');
  const rows=[row('Opening balance',split(s.bOpen,s.cOpen,s.hasCas&&s.cStart===0,s.wOpen),s.open,'tot',false)];
  if(s.put)rows.push(row('Money put in','',s.put));
@@ -1562,7 +1562,7 @@ function renderStatements(){
  if(s.out)rows.push(row('Taken out','',-s.out));
  const moved=s.toCas+s.fromCas+s.xin+s.xout;
  if(moved)rows.push(row('Transfers',[s.toCas&&'To casino '+usd(s.toCas),s.fromCas&&'To Football Mafia '+usd(s.fromCas)].filter(Boolean).join(' · ')+' · moved, not counted',s.xNet));
- if(s.wB||s.wC)rows.push(row('To Wealth Creation',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · half of profits, moved, not counted',0));
+ if(s.wB||s.wC)rows.push(row('To Family Office',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · half of profits, moved, not counted',0));
  rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas,s.wClose),s.close,'tot',false));
  rows.push(row('Week profit','Picks + casino + bonuses and money added',s.profit,'pl '+cls(s.profit)));
  const adds=s.sum===s.close;

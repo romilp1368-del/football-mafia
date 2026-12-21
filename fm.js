@@ -914,11 +914,11 @@
     };
     var chipIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3v3.6M12 17.4V21M3 12h3.6M17.4 12H21M5.6 5.6l2.6 2.6M15.8 15.8l2.6 2.6M18.4 5.6l-2.6 2.6M8.2 15.8l-2.6 2.6"/></svg>';
     var vault = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9.5 21v-7M14.5 21v-7M2.5 10 12 3.5 21.5 10z"/></svg>';
-    return '<nav class="fm-apps" aria-label="Switch between Football Mafia, Sharpe Money, Casino and Wealth">' +
+    return '<nav class="fm-apps" aria-label="Switch between Football Mafia, Sharpe Money, Casino and Family Office">' +
       tab('board', './', ball, 'Football<span class="fm-l2"> Mafia</span>') +
       tab('sharpe', 'sharpe.html', up, 'Sharpe<span class="fm-l2"> Money</span>', active === 'sharpe' ? '' : '<span class="fm-nb" id="fmAppBadge" hidden></span>') +
       tab('casino', 'casino.html', chipIc, 'Casino') +
-      tab('wealth', 'wealth.html', vault, 'Wealth') +
+      tab('wealth', 'wealth.html', vault, 'Family<span class="fm-l2"> Office</span>') +
       '</nav>';
   }
   function paintSharpe() {

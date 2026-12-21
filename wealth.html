@@ -19,7 +19,7 @@
 <script src="config.js"></script>
 <script src="fm.js"></script>
 <style>
-/* Wealth Creation: half of every win, set aside to grow. Always dark: navy vault, brass trim. */
+/* Family Office: half of every win, set aside to grow. Always dark: navy vault, brass trim. */
 :root{color-scheme:dark;
  --bg:#070b12;--panel:#0d1421;--line:rgba(212,178,94,.16);--line2:rgba(255,255,255,.07);
  --ink:#efe9dc;--mut:#8f99a8;--gold:#d4b25e;--goldhi:#f3dc9a;--up:#5fd39a;--red:#ff7b72;
@@ -76,7 +76,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   <div class="nav"><span id="appsSlot"></span></div>
   <div class="hero">
    <div>
-    <div class="lab" id="wName">Wealth Creation</div>
+    <div class="lab" id="wName">Family Office</div>
     <div class="big" id="wTotal">—</div>
     <div class="note">Half of every win, set aside to grow</div>
    </div>
@@ -116,7 +116,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   <div class="ph"><h2>How it works</h2></div>
   <p><b>Football Mafia:</b> on every pick bought from Dec 21, 2026, half of your profit goes here when it wins or sells for more than it cost. Losses aren’t touched.</p>
   <p><b>Casino:</b> half of every ranked win goes here straight away. Fun mode isn’t included.</p>
-  <p>It happens automatically for everyone, and moving money here doesn’t change anyone’s P/L. It shows up in your weekly statement as a move to Wealth.</p>
+  <p>It happens automatically for everyone, and moving money here doesn’t change anyone’s P/L. It shows up in your weekly statement as a move to the Family Office.</p>
  </section>
 </main>
 <script>
@@ -169,8 +169,8 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
       : '<li><span class="empty">Nothing yet. The first win on a pick bought from Dec 21, or any ranked casino win, starts the fund.</span></li>';
     $('ownBox').hidden = !r.owner;
     if (r.owner) $('ownTxt').textContent = tot > 0
-      ? money(tot) + ' has gone to Wealth so far (' + money(fmT) + ' from Football Mafia, ' + money(casT) + ' from the casino). That real cash is still in the betting money: move it into the Wealth account, then decide what to buy.'
-      : 'Nothing to move yet. When wins start coming in, this shows how much real cash to move into the Wealth account.';
+      ? money(tot) + ' has gone to the Family Office so far (' + money(fmT) + ' from Football Mafia, ' + money(casT) + ' from the casino). That real cash is still in the betting money: move it into the Family Office account, then decide what to buy.'
+      : 'Nothing to move yet. When wins start coming in, this shows how much real cash to move into the Family Office account.';
   }
 
   async function load() {
