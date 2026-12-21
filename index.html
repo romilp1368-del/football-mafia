@@ -476,7 +476,7 @@ body[data-layout=phone] .youare{width:100%}body[data-layout=phone] .youare selec
 </div>
 </section>
 
-<section class="band only-desk" id="sec-morebar"><div class="wrap"><button class="morebar" type="button" id="moreBar" aria-expanded="false" aria-controls="sec-recap"><b>More</b><span>Weekly recap · Monthly winners · Rivalries · Settle up</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></section>
+<section class="band only-desk" id="sec-morebar"><div class="wrap"><button class="morebar" type="button" id="moreBar" aria-expanded="false" aria-controls="sec-recap"><b>More</b><span>Weekly recap · Monthly winners · Rivalries · Statements · Settle up</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></section>
 <section class="band tab" data-tab="more" id="sec-recap" style="padding-bottom:0">
 <style>
 .recap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
@@ -520,6 +520,35 @@ body[data-layout=phone] .rtiles{grid-template-columns:1fr 1fr}
 </section>
 
 <section class="band tab" data-tab="more" id="sec-rivals" style="padding-bottom:0"><div class="wrap"><div class="rivals" style="margin:0"><div class="hd"><h2>Rivalries</h2></div><div id="rivals"></div></div></div></section>
+<section class="band tab" data-tab="more" id="sec-stmt" style="padding-bottom:0">
+<style>
+.stmt-ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stmt-ctl select{flex:1 1 160px;min-width:0}
+.stmt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stmt .sh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+.stmt .sh b{display:block;font:700 18px/1.2 Inter,system-ui,sans-serif}
+.stmt .sh span{display:block;color:var(--mut);font-size:13.5px}
+.stmt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.stmt td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+.stmt td.r{text-align:right;white-space:nowrap;padding-left:12px}
+.stmt td small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.stmt tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.stmt tr.pl td{font-weight:700}
+.stmt .ok{margin:12px 0 0;font-size:13px;color:var(--mut)}
+#printBox{display:none}
+@media print{
+ body.printing-stmt>*:not(#printBox){display:none!important}
+ body.printing-stmt{background:#fff!important;padding:0!important;margin:0!important}
+ body.printing-stmt #printBox{display:block!important}
+ #printBox .stmt{border:0;padding:0;background:#fff}
+}
+</style>
+<div class="wrap">
+ <div class="hd"><div><h2>Statements</h2><span class="cnt">Weekly · Mon–Sun</span></div><button class="btn" type="button" data-action="stmtPdf">Download PDF</button></div>
+ <div class="stmt-ctl"><select id="stmtWho" aria-label="Player"></select><select id="stmtWk" aria-label="Week"></select></div>
+ <div class="stmt" id="stmtDoc"><p class="empty" style="margin:0">Loading…</p></div>
+</div>
+</section>
 <section class="band tab" data-tab="more" id="sec-more">
 <style>
 .mgrid{display:grid;gap:16px}
@@ -883,7 +912,7 @@ if(mq){const f=()=>applyLayout();if(mq.addEventListener)mq.addEventListener('cha
 $('moreBar').addEventListener('click',()=>{const o=!document.body.classList.contains('more-open');document.body.classList.toggle('more-open',o);$('moreBar').setAttribute('aria-expanded',String(o));if(o)$('sec-recap').scrollIntoView({block:'start',behavior:'smooth'})});
 function act(n,el){
  if(n==='px')openPx();else if(n==='vote')openVote();else if(n==='settings')openSettings();else if(n==='add'||n==='slip')goSlip();else if(n==='slush')openSlush();
- else if(n==='copySettle')copyText(settleText(),el);else if(n==='copyRecap')copyText(recapPlain(),el);
+ else if(n==='stmtPdf')stmtPdf();else if(n==='copySettle')copyText(settleText(),el);else if(n==='copyRecap')copyText(recapPlain(),el);
 }
 async function copyText(t,btn){
  const old=btn.textContent;
@@ -1442,6 +1471,96 @@ function liveRivals(){
  }
  return out.sort((a,b)=>(koMs(a.f.kickoff)||0)-(koMs(b.f.kickoff)||0));
 }
+/* ---------- weekly statements: each player's week, board and casino together, Monday–Sunday New York time ----------
+   Board balance at a moment = every deposit so far + results of picks settled by then (open picks count at cost).
+   Casino balance = $25 from the last reset + adds − take-backs + round results + transfers in − out (from fm_statements).
+   Transfers move money between the two and net to zero, so a week always adds up:
+   opening + put in + bonuses/added + results − taken out (+ casino start) = closing, and closing is next week's opening. */
+let STM=null,stmBusy=false,stmAt=0;
+function nyYMD(ms){if(!NYF){const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}const p=NYF.formatToParts(new Date(ms)),g=k=>(p.find(x=>x.type===k)||{}).value;return `${g('year')}-${g('month')}-${g('day')}`}
+function ymdAdd(k,days){const [y,m,d]=k.split('-').map(Number),t=new Date(Date.UTC(y,m-1,d+days));return t.toISOString().slice(0,10)}
+function monKey(ms){const k=nyYMD(ms),[y,m,d]=k.split('-').map(Number),dow=new Date(Date.UTC(y,m-1,d)).getUTCDay();return ymdAdd(k,-((dow+6)%7))}
+const wkMs=k=>koMs(k+'T00:00');
+const wkLabel=k=>{const a=new Date(Date.UTC(...k.split('-').map((v,i)=>i===1?v-1:+v))),b=new Date(a.getTime()+6*864e5),f=d=>d.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});return f(a)+' – '+f(b)+', '+b.getUTCFullYear()};
+function poolStart(){let t=Infinity;for(const m of members())for(const d of deps(m)){const a=Number(d.at)||0;if(a>0&&a<t)t=a}for(const b of bets){const c=Number(b.createdAt)||0;if(c>0&&c<t)t=c}return fin(t)?t:Date.now()}
+async function loadStatements(force){
+ if(stmBusy||(!force&&STM&&Date.now()-stmAt<60000))return;
+ const se=window.FM&&FM.session();if(!se)return;
+ stmBusy=true;try{const r=await FM.rpc('fm_statements',{p_token:se.token});if(r&&r.ok){STM=r;stmAt=Date.now()}}catch(x){}stmBusy=false;
+ renderStatements();
+}
+function statementFor(m,wk){
+ const S=wkMs(wk),E=wkMs(ymdAdd(wk,7)),t0=poolStart(),now=Date.now(),cur=E>now;
+ const c=x=>Math.round((Number(x)||0)*100);
+ let bOpen=0,bClose=0,put=0,bonus=0,added=0,paid=0,bx=0,picks=0,w=0,l=0,sold=0;
+ for(const d of deps(m)){const a=c(d.amount),at=Number(d.at)||t0,k=d.kind||'';
+  if(at<S)bOpen+=a;if(at<E)bClose+=a;
+  if(at>=S&&at<E){if(k==='bonus')bonus+=a;else if(k==='profit')added+=a;else if(k==='payout')paid+=a;else if(k==='transfer')bx+=a;else put+=a}}
+ for(const b of bets){if(unbought(b)||b.status==='open'||!backersOf(b).includes(m.id))continue;
+  const sh=shareOf(b,m.id);if(!sh)continue;const p=sh.v-sh.c,at=settledAt(b);
+  if(at<S)bOpen+=p;if(at<E)bClose+=p;
+  if(at>=S&&at<E){picks+=p;if(covered(b))continue;if(b.status==='won')w++;else if(b.status==='lost')l++;else sold++}}
+ // casino
+ const R=STM&&fin(Number(STM.reset))?Number(STM.reset):null,rk=R?monKey(R):null,rows=(STM?.weeks||[]).filter(x=>x.m===m.id);
+ let cOpen=0,cStart=0,net=0,cadd=0,ctake=0,xin=0,xout=0,rounds=0,hasCas=!!(rk&&wk>=rk);
+ if(hasCas){
+  if(wk===rk)cStart=2500;else{cOpen=2500;for(const x of rows)if(x.wk<wk)cOpen+=c(x.net)+c(x.add)-c(x.take)+c(x.xin)-c(x.xout)}
+  for(const x of rows)if(x.wk===wk){rounds+=Number(x.rounds)||0;net+=c(x.net);cadd+=c(x.add);ctake+=c(x.take);xin+=c(x.xin);xout+=c(x.xout)}
+ }
+ const cClose=cOpen+cStart+net+cadd-ctake+xin-xout;
+ const open=bOpen+cOpen,close=bClose+cClose,bonusAll=bonus+added+cadd,out=-paid+ctake,xNet=bx+xin-xout;
+ const sum=open+put+bonusAll+picks+net-out+cStart+xNet;
+ const st=cur?stats(m):null,openCost=cur?st.mine.filter(b=>b.status==='open').reduce((a,b)=>a+(shareOf(b,m.id)?.c||0),0):0;
+ const actualB=cur?st.cash+openCost:null,actualC=cur&&hasCas?c(STM?.chips?.[m.id]??25):null;
+ return{wk,cur,open,close,bOpen,bClose,cOpen,cClose,hasCas,cStart,put,bonusAll,picks,w,l,sold,net,rounds,out,toCas:-Math.min(0,bx)+0,fromCas:Math.max(0,bx),xin,xout,xNet,sum,
+  profit:picks+net+bonusAll,openV:cur?st.openV:0,openCost,actualB,actualC};
+}
+function renderStatements(){
+ const doc=$('stmtDoc');if(!doc)return;
+ const ms=members();if(!ms.length){doc.innerHTML='<p class="empty" style="margin:0">No players yet.</p>';return}
+ if(!STM){doc.innerHTML='<p class="empty" style="margin:0">Loading…</p>';loadStatements();return}
+ const who=$('stmtWho'),wkSel=$('stmtWk'),me=(window.FM&&FM.session()?.member)||'';
+ const wantWho=who.value||(ms.some(m=>m.id===me)?me:ms[0].id);
+ if(document.activeElement!==who){who.innerHTML=ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');who.value=wantWho}
+ const first=monKey(poolStart()),last=monKey(Date.now()),keys=[];for(let k=last;k>=first&&keys.length<104;k=ymdAdd(k,-7))keys.push(k);
+ const wantWk=keys.includes(wkSel.value)?wkSel.value:keys[0];
+ if(document.activeElement!==wkSel){wkSel.innerHTML=keys.map((k,i)=>`<option value="${k}">${wkLabel(k)}${i===0?' (this week)':''}</option>`).join('');wkSel.value=wantWk}
+ const m=ms.find(x=>x.id===who.value)||ms[0],s=statementFor(m,wkSel.value);
+ const row=(lab,sub,amt,cl='',sign=true)=>`<tr class="${cl}"><td>${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</td><td class="r">${sign?signed(amt):money(amt)}</td></tr>`;
+ const split=(b,cz,has)=>has?`Football Mafia ${money(b)} · Casino ${money(cz)}`:`Football Mafia ${money(b)}`;
+ const rec=[s.w&&s.w+' won',s.l&&s.l+' lost',s.sold&&s.sold+' sold'].filter(Boolean).join(' · ');
+ const rows=[row('Opening balance',split(s.bOpen,s.cOpen,s.hasCas&&s.cStart===0),s.open,'tot',false)];
+ if(s.put)rows.push(row('Money put in','',s.put));
+ if(s.bonusAll)rows.push(row('Bonuses and money added','Counts as profit',s.bonusAll));
+ rows.push(row('Football Mafia picks',rec||'No picks settled',s.picks));
+ if(s.hasCas)rows.push(row('Casino',s.rounds?s.rounds+' ranked round'+(s.rounds===1?'':'s'):'No rounds',s.net));
+ if(s.cStart)rows.push(row('Casino starting chips','Casino restarted at $25',s.cStart));
+ if(s.out)rows.push(row('Taken out','',-s.out));
+ const moved=s.toCas+s.fromCas+s.xin+s.xout;
+ if(moved)rows.push(row('Transfers',[s.toCas&&'To casino '+usd(s.toCas),s.fromCas&&'To Football Mafia '+usd(s.fromCas)].filter(Boolean).join(' · ')+' · moved, not counted',s.xNet));
+ rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas),s.close,'tot',false));
+ rows.push(row('Week profit','Picks + casino + bonuses and money added',s.profit,'pl '+cls(s.profit)));
+ const adds=s.sum===s.close;
+ let note=adds?'Adds up: opening plus this week’s activity equals closing.':'Doesn’t add up by '+usd(s.close-s.sum)+'. Tell the owner.';
+ if(s.cur){
+  const okB=s.actualB===s.bClose,okC=s.actualC===null||s.actualC===s.cClose;
+  note+=okB&&okC?' Matches the balances right now.':!okC&&okB?' Casino differs from the live balance while a hand is still being played.':' Differs from the live balance; refresh in a moment.';
+  if(s.openCost)note+=` Open picks are counted at cost (${money(s.openCost)}); they’re worth ${money(s.openV)} right now.`;
+ }
+ doc.innerHTML=`<div class="sh"><div><b>${esc(m.name)}</b><span>Weekly statement · ${esc(wkLabel(s.wk))}${s.cur?' · so far':''}</span></div><div style="text-align:right"><span>${esc(pool?.name||'Sharpe Syndicate')}</span><span>Made ${esc(new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</span></div></div><table>${rows.join('')}</table><p class="ok">${esc(note)}</p>`;
+}
+function stmtPdf(){
+ const m=members().find(x=>x.id===$('stmtWho').value),old=document.title;
+ document.title=`Statement ${m?m.name:''} ${$('stmtWk').value}`.trim();
+ let box=$('printBox');if(!box){box=document.createElement('div');box.id='printBox';document.body.appendChild(box)}
+ box.innerHTML='<div class="stmt">'+$('stmtDoc').innerHTML+'</div>';
+ document.body.classList.add('printing-stmt');
+ const done=()=>{document.body.classList.remove('printing-stmt');document.title=old;window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);
+ try{window.print()}catch(x){done()}
+}
+$('stmtWho').addEventListener('change',renderStatements);
+$('stmtWk').addEventListener('change',renderStatements);
 function renderRivals(rv){
  const top=rv.slice(0,6),lv=liveRivals().slice(0,6);
  const liveH=lv.map(rivalCard).join('');
@@ -1702,6 +1821,7 @@ function render(){
  $('unassigned').hidden=!(un&&admin);
  $('unassigned').textContent=`${un} bought pick${un===1?' has':'s have'} no backers yet. Tap Edit on it to choose who's in.`;
  renderRivals(rv);
+ try{renderStatements();if(STM)loadStatements()}catch(x){console.warn(x)}
 
  const votes=new Set(bets.filter(isVote).map(mkey)).size;
  const shown=bets.filter(b=>!isPend(b)&&!covered(b)&&!isFinal(b)),doneN=bets.filter(b=>!unbought(b)&&isFinal(b)).length;
