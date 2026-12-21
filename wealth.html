@@ -237,27 +237,32 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     var hold = Array.isArray(fund.holdings) ? fund.holdings : [];
     if (hold.length) {
       $('hNote').textContent = fund.valuedAt ? 'Prices as of ' + day(Number(fund.valuedAt)) : '';
-      $('hBody').innerHTML = '<table><thead><tr><th>Holding</th><th>Shares</th><th class="hide-s">Cost</th><th>Value</th></tr></thead><tbody>' + hold.map(function (h) {
-        return '<tr><td><b>' + esc(h.sym) + '</b></td><td>' + esc(h.shares) + '</td><td class="hide-s">' + money(Math.round((Number(h.cost) || 0) * 100)) + '</td><td>' + money(Math.round((Number(h.value) || 0) * 100)) + '</td></tr>';
-      }).join('') + (fund.cash != null ? '<tr><td><b>Cash</b></td><td></td><td class="hide-s"></td><td>' + money(Math.round(Number(fund.cash) * 100)) + '</td></tr>' : '') + '</tbody></table>';
+      var hv = hold.reduce(function (t, h) { return t + (Number(h.value) || 0); }, 0) + (Number(fund.cash) || 0), pct = function (v) { return hv > 0 ? Math.round(1000 * v / hv) / 10 + '%' : '—'; };
+      $('hBody').innerHTML = '<table><thead><tr><th>Holding</th><th>Shares</th><th class="hide-s">Cost</th><th>Value</th><th>Share</th></tr></thead><tbody>' + hold.map(function (h) {
+        return '<tr><td><b>' + esc(h.sym) + '</b></td><td>' + esc(h.shares) + '</td><td class="hide-s">' + money(Math.round((Number(h.cost) || 0) * 100)) + '</td><td>' + money(Math.round((Number(h.value) || 0) * 100)) + '</td><td>' + pct(Number(h.value) || 0) + '</td></tr>';
+      }).join('') + (fund.cash != null ? '<tr><td><b>Cash</b>' + (fund.cashNote ? '<small style="display:block;color:var(--mut);font-weight:400">' + esc(fund.cashNote) + '</small>' : '') + '</td><td></td><td class="hide-s"></td><td>' + money(Math.round(Number(fund.cash) * 100)) + '</td><td>' + pct(Number(fund.cash)) + '</td></tr>' : '') + '</tbody></table>';
     }
     // letter
     var months = []; for (var k = monthKey(t0); k <= monthKey(tN); ) { months.unshift(k); var q = k.split('-').map(Number); k = q[1] === 12 ? (q[0] + 1) + '-01' : q[0] + '-' + String(q[1] + 1).padStart(2, '0'); }
     var sel = $('lMonth'), want = months.indexOf(sel.value) >= 0 ? sel.value : months[0];
     if (document.activeElement !== sel) { sel.innerHTML = months.map(function (k) { return '<option value="' + k + '">' + monthName(k) + '</option>'; }).join(''); sel.value = want; }
-    letter(sel.value, flows, names, navAt, nav, hold, shares, t0);
+    letter(sel.value, flows, names, navAt, nav, hold, shares, t0, fund);
     // feed
     feed.sort(function (a, b) { return a.key < b.key ? 1 : a.key > b.key ? -1 : b.t - a.t; });
     $('wFeed').innerHTML = feed.length ? feed.slice(0, 40).map(function (f) { return '<li>' + f.html + '</li>'; }).join('')
       : '<li><span class="empty">Nothing yet. The next winning pick or ranked casino win starts the fund.</span></li>';
     $('ownBox').hidden = !r.owner;
-    if (r.owner) $('ownTxt').textContent = put > 0
+    var moved = Math.round((hold.reduce(function (t, h) { return t + (Number(h.cost) || 0); }, 0) + (Number(fund.cash) || 0)) * 100);
+    if (r.owner && moved > 0) $('ownTxt').textContent = (fund.account ? 'The ' + fund.account + ' account' : 'The Family Office account') + ' holds ' + money(moved) + ' at cost (' +
+      money(moved - Math.round((Number(fund.cash) || 0) * 100)) + ' invested, ' + money(Math.round((Number(fund.cash) || 0) * 100)) + ' cash' + (fund.cashNote ? ' ' + fund.cashNote : '') + '). ' +
+      (put - moved > 0 ? money(put - moved) + ' more has come in since and is still in the betting money: move it over when you’re ready.' : 'Everything that has come in so far has been moved over.');
+    else if (r.owner) $('ownTxt').textContent = put > 0
       ? money(put) + ' has gone to the Family Office so far (' + money(fmT) + ' from Football Mafia, ' + money(casT) + ' from the casino). That real cash is still in the betting money: move it into the Family Office account, then decide what to buy.'
       : 'Nothing to move yet. When wins start coming in, this shows how much real cash to move into the Family Office account.';
   }
 
   // the monthly letter, written from the month's numbers
-  function letter(k, flows, names, navAt, nav, hold, shares, t0) {
+  function letter(k, flows, names, navAt, nav, hold, shares, t0, fund) {
     var cur = k === monthKey(Date.now()), inM = flows.filter(function (f) { return monthKey(f.at) === k; });
     var byM = {}, fm = 0, cas = 0;
     inM.forEach(function (f) { byM[f.m] = (byM[f.m] || 0) + f.c; if (f.src === 'fm') fm += f.c; else cas += f.c; });
@@ -271,7 +276,11 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     var html = '<h3>' + esc(monthName(k)) + (cur ? ' · so far' : '') + '</h3>';
     html += '<p>' + (tot ? (cur ? 'So far this month, ' : 'In ' + esc(monthName(k).split(' ')[0]) + ', ') + money(tot) + ' came into the Family Office: ' + esc(parts.join(' and ')) + (k === monthKey(t0) ? ', including the one-time catch-up of 25% of everyone’s earlier profit' : '') + '.' : 'Nothing came into the Family Office this month.') + '</p>';
     if (top.length) html += '<p>The biggest contribution came from ' + esc(names[top[0]] || 'a member') + ' (' + money(byM[top[0]]) + ')' + (top.length > 1 ? ', followed by ' + top.slice(1, 3).map(function (id) { return esc(names[id] || 'a member') + ' (' + money(byM[id]) + ')'; }).join(' and ') : '') + '. ' + owners + ' member' + (owners === 1 ? '' : 's') + ' now own part of the fund.</p>';
-    html += '<p>' + (hold.length ? 'The fund holds ' + esc(hold.map(function (h) { return h.sym; }).join(', ')) + '.' : 'Nothing has been bought yet, so the money is waiting as cash until we decide what to invest in.') + '</p>';
+    var buys = (Array.isArray(fund && fund.buys) ? fund.buys : []).filter(function (b) { return monthKey(Number(b.at)) === k; });
+    var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+    html += '<p>' + (buys.length ? 'This month the fund bought ' + esc(list(buys.map(function (b) { return money(Math.round(Number(b.dollars) * 100)) + ' of ' + b.sym; }))) + '.' +
+        (fund && fund.cash ? ' ' + money(Math.round(Number(fund.cash) * 100)) + ' is kept in cash' + (fund.cashNote ? ', ' + esc(fund.cashNote) : '') + '.' : '')
+      : hold.length ? 'The fund holds ' + esc(list(hold.map(function (h) { return h.sym; }))) + '.' : 'Nothing has been bought yet, so the money is waiting as cash until we decide what to invest in.') + '</p>';
     html += '<p>The fund ' + (cur ? 'stands at ' : 'ended the month at ') + money(Math.round(shEnd * navEnd * 100)) + ', or ' + navFmt(navEnd) + ' a share, ' + ((navEnd - 1) >= 0 ? 'up ' : 'down ') + Math.abs((navEnd - 1) * 100).toFixed(2) + '% since we started.</p>';
     html += '<p class="sig">The Family Office</p>';
     $('lBody').innerHTML = html;
