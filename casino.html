@@ -556,6 +556,16 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     <form class="chatform" id="chatForm" autocomplete="off"><input id="chatIn" maxlength="300" placeholder="Say something to the table" aria-label="Message"><button class="btn gold" type="submit">Send</button></form>
     <div class="err" id="chatErr" style="text-align:left;min-height:0"></div>
    </section>
+   <section class="panel" id="xfer" hidden>
+    <div class="ph2"><h2>Transfer</h2><span class="mut" style="font-size:12.5px">Your money only</span></div>
+    <div class="seg" role="group" aria-label="Transfer direction" id="xfDir" style="margin-bottom:10px"><button type="button" data-d="to_casino" aria-pressed="true">To casino</button><button type="button" data-d="to_board" aria-pressed="false">To Football Mafia</button></div>
+    <div class="addrow">
+     <input id="xfAmt" type="number" inputmode="numeric" min="1" step="1" placeholder="Amount" aria-label="Dollars to move">
+     <button class="btn gold" type="button" id="xfGo">Move</button>
+    </div>
+    <div class="hint" id="xfHint" style="text-align:left"></div>
+    <div class="err" id="xfErr" aria-live="polite" style="text-align:left"></div>
+   </section>
    <section class="panel" id="lbCard">
     <div class="ph2"><h2 id="lbTitle">Leaderboard</h2>
      <div class="seg" role="group" aria-label="Leaderboard period" id="lbPick"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button><button type="button" data-p="with" aria-pressed="false">Incl. taken out</button></div>
@@ -765,6 +775,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     if (PRACTICE) { $('pxClaim').hidden = !st.claim; $('pxNext').hidden = !!st.claim; }
     if (!PRACTICE && st.me.left != null) { var lf = Number(st.me.left); $('balNote').textContent = lf > 0 ? lf + ' of ' + (st.me.limit || 10) + ' ranked rounds left today' : 'No ranked rounds left today · resets at midnight'; }
     $('myRank').textContent = PRACTICE ? 'From $10,000' : rank >= 0 ? 'Rank ' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
+    if (!PRACTICE && (!XF || Number(XF.chips) !== Number(st.me.chips))) xfLoad();
     paintBoard(); paintAdmin(st); replayIncoming(st); paintFeed(st); paintLive(st); paintTrays();
   }
   function ago(t) { var m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
@@ -878,6 +889,46 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     this.disabled = false;
     if (r.error) { $('addErr').textContent = r.error === 'denied' ? 'Only the owner can add chips.' : r.error === 'bad_amount' ? 'Pick a whole number from 1 to 10,000.' : errText(r); return; }
     paint(r.state);
+  });
+
+  /* ---------- transfers between the board and ranked chips: the board keeps $50 free cash, the casino keeps $25 ---------- */
+  var xfDir = 'to_casino', XF = null, xfLoading = false;
+  function xfPaint() {
+    if (!XF) { $('xfHint').textContent = ''; return; }
+    var max = xfDir === 'to_casino' ? Number(XF.toCasino) : Number(XF.toBoard);
+    $('xfHint').textContent = max > 0 ? 'Up to ' + money(max) + (xfDir === 'to_casino' ? ' · Football Mafia keeps $50 free' : ' · casino keeps $25')
+      : xfDir === 'to_casino' ? 'Football Mafia free cash is at the $50 floor' : 'Chips are at the $25 floor';
+    $('xfGo').disabled = !(max > 0);
+  }
+  async function xfLoad() {
+    if (PRACTICE || xfLoading || !S) return;
+    xfLoading = true;
+    var r = await call('fm_transfer_info');
+    xfLoading = false;
+    if (r && r.ok) { XF = r; $('xfer').hidden = false; xfPaint(); }
+  }
+  $('xfDir').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-d]'); if (!b) return;
+    xfDir = b.dataset.d;
+    $$('button', this).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    $('xfErr').textContent = ''; xfPaint();
+  });
+  $('xfGo').addEventListener('click', async function () {
+    var amt = Number($('xfAmt').value);
+    if (!(amt >= 1) || amt !== Math.floor(amt)) { $('xfErr').textContent = 'Enter a whole dollar amount.'; return; }
+    this.disabled = true; $('xfErr').textContent = '';
+    var r = await call('fm_transfer', { p_dir: xfDir, p_amount: amt });
+    if (r.error) {
+      if (r.error === 'limit') { XF = r; xfPaint(); }
+      $('xfErr').textContent = r.error === 'limit' ? 'You can move up to ' + money(xfDir === 'to_casino' ? r.toCasino : r.toBoard) + ' right now.' : errText(r);
+      this.disabled = false; return;
+    }
+    XF = r; $('xfAmt').value = '';
+    $('xfErr').textContent = '';
+    $('xfHint').textContent = 'Moved ' + money(r.moved) + (r.dir === 'to_casino' ? ' to the casino.' : ' to Football Mafia.');
+    setTimeout(xfPaint, 2500);
+    this.disabled = false;
+    refresh();
   });
 
   /* ---------- game picker ---------- */
