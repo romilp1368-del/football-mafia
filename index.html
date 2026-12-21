@@ -945,7 +945,25 @@ function value(b){
  if(b.status==='sold')return fin(b.gotC)?b.gotC:n(b)*(b.exit|0);
  return n(b)*(fin(b.now)?b.now:(b.price|0));
 }
-const deps=m=>Array.isArray(m?.deposits)?m.deposits:(Number(m?.amount)>0?[{amount:Number(m.amount),at:0}]:[]);
+const depsRaw=m=>Array.isArray(m?.deposits)?m.deposits:(Number(m?.amount)>0?[{amount:Number(m.amount),at:0}]:[]);
+/* Wealth Creation: from 3:46 AM New York time on Dec 21, 2026, half of each backer's profit on every pick bought after
+   that (won, or sold for more than it cost) moves to Wealth, rounded down to the cent. Nothing is stored: the sweeps are
+   worked out from the picks (fm.fm_sweep_rows does the same on the server) and count as money moved out of the board,
+   so cash and the pot go down by them but P/L doesn't change. Writes to pool/main use depsRaw, never these. */
+const WEALTH_START=1797842760000;
+let SWC=null;
+function sweepsMap(){
+ if(SWC&&SWC.b===bets&&SWC.k===backs)return SWC.m;
+ const mp=new Map(),old=id=>{const x=bets.find(y=>y.id===id);return !x||!(Number(x.createdAt)>=WEALTH_START)};
+ for(const b of bets){
+  if(!['won','lost','sold'].includes(b.status)||!(Number(b.createdAt)>=WEALTH_START)||covered(b))continue;
+  if(b.parent&&old(b.parent))continue;
+  for(const id of backersOf(b)){const sh=shareOf(b,id);if(!sh)continue;const p=sh.v-sh.c;if(p>1){if(!mp.has(id))mp.set(id,[]);mp.get(id).push({amount:-Math.floor(p/2)/100,at:settledAt(b),kind:'wealth',bet:b.id,profit:p})}}
+ }
+ SWC={b:bets,k:backs,m:mp};return mp;
+}
+const deps=m=>{const r=depsRaw(m),w=m&&m.id!=null?sweepsMap().get(String(m.id)):null;return w&&w.length?r.concat(w):r};
+const wealthOf=m=>-sumC(deps(m).filter(d=>d.kind==='wealth'));
 const sumC=a=>Math.round(a.reduce((s,d)=>s+(Number(d.amount)||0),0)*100);
 const putIn=m=>sumC(deps(m));
 const bonusIn=m=>sumC(deps(m).filter(d=>d.kind==='bonus'));
@@ -1358,7 +1376,7 @@ function personHTML({m,s},i,rv){
   tile('Worst loss',s.worst&&s.worst.p<0?signed(s.worst.p):'—','down',s.worst&&s.worst.p<0?s.worst.b.match:'')
  ].join('');
  const chart=bp?`<div class="pchart ${cls(s.pl)}"><p class="sub2" style="color:var(--ink)">Worth over time <span class="sm">· dashed line is money in</span></p><svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${bp.area}"/><path class="b" d="${bp.base}"/><path class="l" d="${bp.line}"/></svg><div class="axis2"><span>Start ${money(pp[0].v)}${pp.length>1?' · '+esc(short(pp[0].t)):''}</span><span>Now ${money(s.now)}</span></div></div>`:'';
- const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
+ const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='wealth'?'To Wealth −'+usd(-a):d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
  const h2h=rv.filter(r=>r.x===m.id||r.y===m.id).map(r=>{const me=r.x===m.id,mw=me?r.xw:r.yw,ow=me?r.yw:r.xw,o=me?r.y:r.x;return `<span class="${mw>ow?'up':mw<ow?'down':''}">vs ${esc(nameOf(o))} ${mw}–${ow}</span>`}).join('');
  const rows=mergeX(s.all,m,false,b=>{
   const k=fmtKo(b.kickoff);
@@ -1496,10 +1514,11 @@ async function loadStatements(force){
 function statementFor(m,wk){
  const S=wkMs(wk),E=wkMs(ymdAdd(wk,7)),t0=poolStart(),now=Date.now(),cur=E>now;
  const c=x=>Math.round((Number(x)||0)*100);
- let bOpen=0,bClose=0,put=0,bonus=0,added=0,paid=0,bx=0,picks=0,w=0,l=0,sold=0;
+ let bOpen=0,bClose=0,put=0,bonus=0,added=0,paid=0,bx=0,picks=0,w=0,l=0,sold=0,wOpen=0,wClose=0,wB=0,wC=0;
  for(const d of deps(m)){const a=c(d.amount),at=Number(d.at)||t0,k=d.kind||'';
   if(at<S)bOpen+=a;if(at<E)bClose+=a;
-  if(at>=S&&at<E){if(k==='bonus')bonus+=a;else if(k==='profit')added+=a;else if(k==='payout')paid+=a;else if(k==='transfer')bx+=a;else put+=a}}
+  if(k==='wealth'){if(at<S)wOpen-=a;if(at<E)wClose-=a}
+  if(at>=S&&at<E){if(k==='bonus')bonus+=a;else if(k==='profit')added+=a;else if(k==='payout')paid+=a;else if(k==='transfer')bx+=a;else if(k==='wealth')wB-=a;else put+=a}}
  for(const b of bets){if(unbought(b)||b.status==='open'||!backersOf(b).includes(m.id))continue;
   const sh=shareOf(b,m.id);if(!sh)continue;const p=sh.v-sh.c,at=settledAt(b);
   if(at<S)bOpen+=p;if(at<E)bClose+=p;
@@ -1508,16 +1527,17 @@ function statementFor(m,wk){
  const R=STM&&fin(Number(STM.reset))?Number(STM.reset):null,rk=R?monKey(R):null,rows=(STM?.weeks||[]).filter(x=>x.m===m.id);
  let cOpen=0,cStart=0,net=0,cadd=0,ctake=0,xin=0,xout=0,rounds=0,hasCas=!!(rk&&wk>=rk);
  if(hasCas){
-  if(wk===rk)cStart=2500;else{cOpen=2500;for(const x of rows)if(x.wk<wk)cOpen+=c(x.net)+c(x.add)-c(x.take)+c(x.xin)-c(x.xout)}
-  for(const x of rows)if(x.wk===wk){rounds+=Number(x.rounds)||0;net+=c(x.net);cadd+=c(x.add);ctake+=c(x.take);xin+=c(x.xin);xout+=c(x.xout)}
+  if(wk===rk)cStart=2500;else{cOpen=2500;for(const x of rows)if(x.wk<wk)cOpen+=c(x.net)+c(x.add)-c(x.take)+c(x.xin)-c(x.xout)-c(x.swept)}
+  for(const x of rows)if(x.wk===wk){rounds+=Number(x.rounds)||0;net+=c(x.net);cadd+=c(x.add);ctake+=c(x.take);xin+=c(x.xin);xout+=c(x.xout);wC+=c(x.swept)}
  }
- const cClose=cOpen+cStart+net+cadd-ctake+xin-xout;
- const open=bOpen+cOpen,close=bClose+cClose,bonusAll=bonus+added+cadd,out=-paid+ctake,xNet=bx+xin-xout;
+ for(const x of rows){if(x.wk<wk)wOpen+=c(x.swept);if(x.wk<=wk)wClose+=c(x.swept)}
+ const cClose=cOpen+cStart+net+cadd-ctake+xin-xout-wC;
+ const open=bOpen+cOpen+wOpen,close=bClose+cClose+wClose,bonusAll=bonus+added+cadd,out=-paid+ctake,xNet=bx+xin-xout;
  const sum=open+put+bonusAll+picks+net-out+cStart+xNet;
  const st=cur?stats(m):null,openCost=cur?st.mine.filter(b=>b.status==='open').reduce((a,b)=>a+(shareOf(b,m.id)?.c||0),0):0;
  const actualB=cur?st.cash+openCost:null,actualC=cur&&hasCas?c(STM?.chips?.[m.id]??25):null;
  return{wk,cur,open,close,bOpen,bClose,cOpen,cClose,hasCas,cStart,put,bonusAll,picks,w,l,sold,net,rounds,out,toCas:-Math.min(0,bx)+0,fromCas:Math.max(0,bx),xin,xout,xNet,sum,
-  profit:picks+net+bonusAll,openV:cur?st.openV:0,openCost,actualB,actualC};
+  profit:picks+net+bonusAll,openV:cur?st.openV:0,openCost,actualB,actualC,wOpen,wClose,wB,wC};
 }
 function renderStatements(){
  const doc=$('stmtDoc');if(!doc)return;
@@ -1531,9 +1551,9 @@ function renderStatements(){
  if(document.activeElement!==wkSel){wkSel.innerHTML=keys.map((k,i)=>`<option value="${k}">${wkLabel(k)}${i===0?' (this week)':''}</option>`).join('');wkSel.value=wantWk}
  const m=ms.find(x=>x.id===who.value)||ms[0],s=statementFor(m,wkSel.value);
  const row=(lab,sub,amt,cl='',sign=true)=>`<tr class="${cl}"><td>${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</td><td class="r">${sign?signed(amt):money(amt)}</td></tr>`;
- const split=(b,cz,has)=>has?`Football Mafia ${money(b)} · Casino ${money(cz)}`:`Football Mafia ${money(b)}`;
+ const split=(b,cz,has,wl)=>(has?`Football Mafia ${money(b)} · Casino ${money(cz)}`:`Football Mafia ${money(b)}`)+(wl?` · Wealth ${money(wl)}`:'');
  const rec=[s.w&&s.w+' won',s.l&&s.l+' lost',s.sold&&s.sold+' sold'].filter(Boolean).join(' · ');
- const rows=[row('Opening balance',split(s.bOpen,s.cOpen,s.hasCas&&s.cStart===0),s.open,'tot',false)];
+ const rows=[row('Opening balance',split(s.bOpen,s.cOpen,s.hasCas&&s.cStart===0,s.wOpen),s.open,'tot',false)];
  if(s.put)rows.push(row('Money put in','',s.put));
  if(s.bonusAll)rows.push(row('Bonuses and money added','Counts as profit',s.bonusAll));
  rows.push(row('Football Mafia picks',rec||'No picks settled',s.picks));
@@ -1542,7 +1562,8 @@ function renderStatements(){
  if(s.out)rows.push(row('Taken out','',-s.out));
  const moved=s.toCas+s.fromCas+s.xin+s.xout;
  if(moved)rows.push(row('Transfers',[s.toCas&&'To casino '+usd(s.toCas),s.fromCas&&'To Football Mafia '+usd(s.fromCas)].filter(Boolean).join(' · ')+' · moved, not counted',s.xNet));
- rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas),s.close,'tot',false));
+ if(s.wB||s.wC)rows.push(row('To Wealth Creation',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · half of profits, moved, not counted',0));
+ rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas,s.wClose),s.close,'tot',false));
  rows.push(row('Week profit','Picks + casino + bonuses and money added',s.profit,'pl '+cls(s.profit)));
  const adds=s.sum===s.close;
  let note=adds?'Adds up: opening plus this week’s activity equals closing.':'Doesn’t add up by '+usd(s.close-s.sum)+'. Tell the owner.';
@@ -1904,7 +1925,7 @@ $('stand').addEventListener('click',async e=>{
  if(act==='out'&&amtC>stats(m).cash){er.textContent=`${m.name} only has ${money(stats(m).cash)} in cash.`;return}
  if(act==='bonus'&&amtC>slushBal()){er.textContent=`The slush fund only has ${money(slushBal())}.`;return}
  const dep=act==='bonus'?{amount:amt,at:t,kind:'bonus'}:act==='out'?{amount:-amt,at:t}:{amount:amt,at:t,kind:'profit'};
- const patch={members:ms.map(x=>x.id===mid?{...x,deposits:[...deps(x),dep]}:{...x,deposits:deps(x)}),updatedAt:t};
+ const patch={members:ms.map(x=>x.id===mid?{...x,deposits:[...depsRaw(x),dep]}:{...x,deposits:depsRaw(x)}),updatedAt:t};
  if(act==='bonus')patch.slush=[...slushLog(),{amount:-amt,at:t,to:mid,note:'bonus'}];
  busy=true;bt.disabled=true;
  try{
@@ -1923,7 +1944,7 @@ $('prizes').addEventListener('click',async e=>{
  const tot=pz.reduce((a,x)=>a+x.c,0);if(tot>slushBal()){bt.textContent=`The slush fund only has ${money(slushBal())}`;return}
  const t=Date.now(),by=new Map(pz.map(x=>[x.id,x.c]));busy=true;bt.disabled=true;
  try{
-  await db.doc('pool/main').update({members:members().map(m=>by.has(m.id)?{...m,deposits:[...deps(m),{amount:by.get(m.id)/100,at:t,kind:'bonus'}]}:{...m,deposits:deps(m)}),slush:[...slushLog(),...pz.map(x=>({amount:-x.c/100,at:t,to:x.id,note:'bonus'}))],prizes:[...(Array.isArray(pool?.prizes)?pool.prizes:[]),{month:mk,at:t,paid:pz.map(x=>({id:x.id,c:x.c}))}],updatedAt:t});
+  await db.doc('pool/main').update({members:members().map(m=>by.has(m.id)?{...m,deposits:[...depsRaw(m),{amount:by.get(m.id)/100,at:t,kind:'bonus'}]}:{...m,deposits:depsRaw(m)}),slush:[...slushLog(),...pz.map(x=>({amount:-x.c/100,at:t,to:x.id,note:'bonus'}))],prizes:[...(Array.isArray(pool?.prizes)?pool.prizes:[]),{month:mk,at:t,paid:pz.map(x=>({id:x.id,c:x.c}))}],updatedAt:t});
   postBot([{text:`Monthly prizes for ${monthName(mk,true)}: ${pz.map(x=>`${nameOf(x.id)} ${usd(x.c)}`).join(', ')}.`,t:'bonus'}]);queuePoint();
  }catch(x){bt.disabled=false;bt.textContent='Couldn’t save'}
  finally{busy=false}
@@ -1937,7 +1958,7 @@ $('settleCard').addEventListener('click',async e=>{
  if(poolCached)return;
  const t=Date.now();busy=true;bt.disabled=true;
  try{
-  await db.doc('pool/main').update({members:members().map(x=>x.id===m.id?{...x,deposits:[...deps(x),{amount:-cash/100,at:t,kind:'payout'}]}:{...x,deposits:deps(x)}),updatedAt:t});
+  await db.doc('pool/main').update({members:members().map(x=>x.id===m.id?{...x,deposits:[...depsRaw(x),{amount:-cash/100,at:t,kind:'payout'}]}:{...x,deposits:depsRaw(x)}),updatedAt:t});
   postBot([{text:`Paid out ${usd(cash)} to ${m.name}.`,t:'payout'}]);queuePoint();
  }catch(x){bt.disabled=false;bt.textContent='Couldn’t save'}
  finally{busy=false}
@@ -2227,7 +2248,7 @@ $('setForm').addEventListener('submit',async e=>{
  for(const r of $('mList').children){
   const name=r.querySelector('.mn').value.trim();if(!name)continue;
   const o=byId[r.dataset.id];
-  next.push(o?{...o,name,deposits:deps(o)}:{id:'m'+rid(),name,deposits:per>0?[{amount:per,at:t}]:[]});
+  next.push(o?{...o,name,deposits:depsRaw(o)}:{id:'m'+rid(),name,deposits:per>0?[{amount:per,at:t}]:[]});
  }
  const names=next.map(m=>m.name.toLowerCase());
  if(names.some((x,i)=>names.indexOf(x)!==i))return er('Two players have the same name.');

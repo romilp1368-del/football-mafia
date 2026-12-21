@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sharpe Syndicate</title>
+<meta name="apple-mobile-web-app-title" content="Sharpe Syndicate">
+<meta name="theme-color" content="#070b12">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
+<script>window.FM_PAGE = 'wealth';</script>
+<script src="config.js"></script>
+<script src="fm.js"></script>
+<style>
+/* Wealth Creation: half of every win, set aside to grow. Always dark: navy vault, brass trim. */
+:root{color-scheme:dark;
+ --bg:#070b12;--panel:#0d1421;--line:rgba(212,178,94,.16);--line2:rgba(255,255,255,.07);
+ --ink:#efe9dc;--mut:#8f99a8;--gold:#d4b25e;--goldhi:#f3dc9a;--up:#5fd39a;--red:#ff7b72;
+ --serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(1400px 700px at 50% -200px,#16243c 0%,transparent 70%),var(--bg);color:var(--ink);font:15px/1.5 var(--sans);font-feature-settings:"tnum" 1;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.up{color:var(--up)}.down{color:var(--red)}.mut{color:var(--mut)}
+.top{padding:calc(12px + env(safe-area-inset-top)) 0 0}
+.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#appsSlot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-width:0}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin:22px 0 18px}
+.lab{font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);opacity:.9}
+.big{font:600 clamp(40px,8vw,58px)/1 var(--serif);color:#fff;margin-top:8px;letter-spacing:-.01em;font-variant-numeric:tabular-nums lining-nums}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.me{text-align:right}
+.me b{display:block;font:600 24px/1.1 var(--serif);margin-top:6px;font-variant-numeric:tabular-nums lining-nums}
+.me small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+main{padding:0 0 56px;display:grid;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.me{text-align:left}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.tile span{display:block;font-size:12.5px;color:var(--mut)}
+.tile b{display:block;font:600 20px/1.2 var(--serif);margin-top:4px;font-variant-numeric:tabular-nums lining-nums}
+.tile small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.panel h2{font:600 19px/1.2 var(--serif);margin:0 0 10px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ph span{color:var(--mut);font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-align:right;padding:8px 0 8px 10px;border-bottom:1px solid var(--line2)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td{padding:10px 0 10px 10px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+td:first-child{white-space:normal}
+tr.mine td{color:#fff}
+tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:500;font-size:12.5px}
+@media(max-width:560px){.hide-s{display:none}}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.feed li:last-child{border-bottom:0}
+.feed small{display:block;color:var(--mut);font-size:12.5px}
+.feed .amt{font-weight:600;color:var(--goldhi)}
+.empty{color:var(--mut);margin:0}
+.rules p{margin:0 0 8px;color:#cfd5de}
+.rules p:last-child{margin:0}
+.own{border-color:rgba(212,178,94,.45);background:linear-gradient(180deg,rgba(212,178,94,.08),transparent)}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="nav"><span id="appsSlot"></span></div>
+  <div class="hero">
+   <div>
+    <div class="lab" id="wName">Wealth Creation</div>
+    <div class="big" id="wTotal">—</div>
+    <div class="note">Half of every win, set aside to grow</div>
+   </div>
+   <div class="me" id="wMe" hidden><span class="lab">Your share</span><b id="wMine">—</b><small id="wMineSub"></small></div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="tiles">
+  <div class="tile"><span>From Football Mafia</span><b id="tFm">—</b><small id="tFmN"></small></div>
+  <div class="tile"><span>From casino</span><b id="tCas">—</b><small id="tCasN"></small></div>
+  <div class="tile"><span>Invested</span><b id="tInv">$0.00</b><small>Not invested yet</small></div>
+  <div class="tile"><span>Cash to invest</span><b id="tCash">—</b><small>Waiting for a decision</small></div>
+ </div>
+
+ <section class="panel own" id="ownBox" hidden>
+  <div class="ph"><h2>Set the cash aside</h2><span>Only you see this</span></div>
+  <p class="empty" id="ownTxt" style="color:#cfd5de"></p>
+ </section>
+
+ <section class="panel">
+  <div class="ph"><h2>Everyone</h2><span>Each person’s part of the fund</span></div>
+  <div id="wTable"><p class="empty">Loading…</p></div>
+ </section>
+
+ <section class="panel">
+  <div class="ph"><h2>Recent</h2><span>What went in</span></div>
+  <ul class="feed" id="wFeed"><li><span class="empty">Loading…</span></li></ul>
+ </section>
+
+ <section class="panel">
+  <div class="ph"><h2>Investments</h2></div>
+  <p class="empty">Nothing bought yet. When the group decides what to buy, such as an S&amp;P 500 or Nasdaq-100 ETF, a dividend ETF or a T-bill ETF, the order gets set up and Romil places it. Holdings and growth will show here.</p>
+ </section>
+
+ <section class="panel rules">
+  <div class="ph"><h2>How it works</h2></div>
+  <p><b>Football Mafia:</b> on every pick bought from Dec 21, 2026, half of your profit goes here when it wins or sells for more than it cost. Losses aren’t touched.</p>
+  <p><b>Casino:</b> half of every ranked win goes here straight away. Fun mode isn’t included.</p>
+  <p>It happens automatically for everyone, and moving money here doesn’t change anyone’s P/L. It shows up in your weekly statement as a move to Wealth.</p>
+ </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var usd = function (c) { return '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var money = function (c) { return (c < 0 ? '−' : '') + usd(c); };
+  var day = function (ms) { return new Date(ms).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }); };
+  var ymdNY = function (ms) { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms)); } catch (e) { return new Date(ms).toISOString().slice(0, 10); } };
+  var dayLab = function (ymd) { var p = ymd.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }); };
+  var S = null, busy = false;
+
+  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = (FM.brand ? FM.brand() : '') + FM.appSwitch('wealth') + (FM.getAppBtn ? FM.getAppBtn() : ''); } catch (e) {}
+
+  function render(r) {
+    var names = {}, order = [];
+    (r.members || []).forEach(function (m) { names[m.id] = m.name; order.push(m.id); });
+    var per = {}; order.forEach(function (id) { per[id] = { fm: 0, cas: 0, fmN: 0, casN: 0 }; });
+    var row = function (id) { if (!per[id]) { per[id] = { fm: 0, cas: 0, fmN: 0, casN: 0 }; order.push(id); } return per[id]; };
+    var fmT = 0, casT = 0, fmN = 0, casN = 0, feed = [];
+    (r.fm || []).forEach(function (x) {
+      var a = Number(x.amt) || 0, p = row(x.m); p.fm += a; p.fmN++; fmT += a; fmN++;
+      feed.push({ key: ymdNY(Number(x.at)), t: Number(x.at), html: '<span><b>' + esc(names[x.m] || 'Someone') + '</b> · ' + esc(x.pick || '') + ' paid off<small>' + esc(x.match || '') + ' · ' + esc(day(Number(x.at))) + ' · profit ' + usd(Number(x.profit) || 0) + '</small></span><span class="amt">+' + usd(a) + '</span>' });
+    });
+    (r.casino || []).forEach(function (x) {
+      var a = Math.round((Number(x.amt) || 0) * 100), w = Number(x.wins) || 0, p = row(x.m); p.cas += a; p.casN += w; casT += a; casN += w;
+      feed.push({ key: String(x.day), t: 0, html: '<span><b>' + esc(names[x.m] || 'Someone') + '</b> · casino<small>' + w + ' winning round' + (w === 1 ? '' : 's') + ' · ' + esc(dayLab(String(x.day))) + '</small></span><span class="amt">+' + usd(a) + '</span>' });
+    });
+    var tot = fmT + casT;
+    $('wTotal').textContent = money(tot);
+    $('tFm').textContent = money(fmT); $('tFmN').textContent = fmN ? fmN + ' winning pick share' + (fmN === 1 ? '' : 's') : 'No winning picks yet';
+    $('tCas').textContent = money(casT); $('tCasN').textContent = casN ? casN + ' winning round' + (casN === 1 ? '' : 's') : 'No wins yet';
+    $('tCash').textContent = money(tot);
+    var mine = per[r.me];
+    if (mine) {
+      var mt = mine.fm + mine.cas;
+      $('wMe').hidden = false; $('wMine').textContent = money(mt);
+      $('wMineSub').textContent = tot > 0 ? Math.round(1000 * mt / tot) / 10 + '% of the fund' : 'Your first win starts it';
+    }
+    var rows = order.map(function (id) { var p = per[id]; return { id: id, fm: p.fm, cas: p.cas, t: p.fm + p.cas }; })
+      .sort(function (a, b) { return b.t - a.t || String(names[a.id] || '').localeCompare(String(names[b.id] || '')); });
+    $('wTable').innerHTML = '<table><thead><tr><th>Player</th><th class="hide-s">Football Mafia</th><th class="hide-s">Casino</th><th>Total</th><th>Share</th></tr></thead><tbody>' +
+      rows.map(function (x) {
+        return '<tr' + (x.id === r.me ? ' class="mine"' : '') + '><td><b>' + esc(names[x.id] || 'Player') + '</b></td><td class="hide-s">' + money(x.fm) + '</td><td class="hide-s">' + money(x.cas) + '</td><td>' + money(x.t) + '</td><td>' + (tot > 0 ? Math.round(1000 * x.t / tot) / 10 + '%' : '—') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    feed.sort(function (a, b) { return a.key < b.key ? 1 : a.key > b.key ? -1 : b.t - a.t; });
+    $('wFeed').innerHTML = feed.length ? feed.slice(0, 40).map(function (f) { return '<li>' + f.html + '</li>'; }).join('')
+      : '<li><span class="empty">Nothing yet. The first win on a pick bought from Dec 21, or any ranked casino win, starts the fund.</span></li>';
+    $('ownBox').hidden = !r.owner;
+    if (r.owner) $('ownTxt').textContent = tot > 0
+      ? money(tot) + ' has gone to Wealth so far (' + money(fmT) + ' from Football Mafia, ' + money(casT) + ' from the casino). That real cash is still in the betting money: move it into the Wealth account, then decide what to buy.'
+      : 'Nothing to move yet. When wins start coming in, this shows how much real cash to move into the Wealth account.';
+  }
+
+  async function load() {
+    if (busy || !S) return;
+    busy = true;
+    var r = null;
+    try { r = await FM.rpc('fm_wealth', { p_token: S.token }); } catch (e) { r = null; }
+    busy = false;
+    if (r && r.error === 'session') { FM.logout(); return; }
+    if (r && r.ok) render(r);
+    else if (!r || r.error) $('wTable').innerHTML = '<p class="empty">Couldn’t load the fund. Pull to refresh in a moment.</p>';
+  }
+  FM.onReady(function (sess) { S = sess; load(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  setInterval(function () { if (!document.hidden) load(); }, 60000);
+})();
+</script>
+</body>
+</html>
