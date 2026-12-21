@@ -975,13 +975,16 @@ function value(b){
  return n(b)*(fin(b.now)?b.now:(b.price|0));
 }
 const depsRaw=m=>Array.isArray(m?.deposits)?m.deposits:(Number(m?.amount)>0?[{amount:Number(m.amount),at:0}]:[]);
-/* Family Office: from 3:46 AM New York time on Dec 21, 2026, half of each backer's profit on every pick that closes up
+/* Family Office: from 3:46 AM New York time on Dec 21, 2026 (and from 6:20 PM never below the $50 free-cash floor), half of each backer's profit on every pick that closes up
    (won, or sold for more than it cost) moves to the Family Office, rounded down to the cent; picks a one-time 25% catch-up
    already covered are skipped (see sweepsMap). Nothing is stored: the sweeps are
    worked out from the picks (fm.fm_sweep_rows does the same on the server) and count as money moved out of the board,
    so cash and the pot go down by them but P/L doesn't change. Writes to pool/main use depsRaw, never these. */
 const WEALTH_START=1797842760000;
 let SWC=null;
+/* the cut saved on a pick when it closed (half of the part of the win above the $50 floor); picks closed before the
+   floor rule fall back to half of the profit. Same rule as fm.fm_sweep_rows on the server */
+const cutOf=(b,id,p)=>b&&b.wealthCut&&typeof b.wealthCut==='object'&&!Array.isArray(b.wealthCut)?Math.trunc(Number(b.wealthCut[id])||0):Math.floor(p/2);
 function sweepsMap(){
  if(SWC&&SWC.b===bets&&SWC.k===backs&&SWC.p===pool)return SWC.m;
  /* picks the one-time 25% catch-up covered are listed in pool.wealthCatchup.ids; every other closed pick is swept at 50%,
@@ -992,7 +995,7 @@ function sweepsMap(){
   if(!['won','lost','sold'].includes(b.status)||covered(b))continue;
   if(ids){if(ids.has(String(b.id)))continue}
   else{if(!(Number(b.createdAt)>=WEALTH_START))continue;if(b.parent&&old(b.parent))continue}
-  for(const id of backersOf(b)){const sh=shareOf(b,id);if(!sh)continue;const p=sh.v-sh.c;if(p>1){if(!mp.has(id))mp.set(id,[]);mp.get(id).push({amount:-Math.floor(p/2)/100,at:settledAt(b),kind:'wealth',bet:b.id,profit:p})}}
+  for(const id of backersOf(b)){const sh=shareOf(b,id);if(!sh)continue;const p=sh.v-sh.c;if(p>1){const a=cutOf(b,id,p);if(a>0){if(!mp.has(id))mp.set(id,[]);mp.get(id).push({amount:-a/100,at:settledAt(b),kind:'wealth',bet:b.id,profit:p})}}}
  }
  SWC={b:bets,k:backs,p:pool,m:mp};return mp;
 }

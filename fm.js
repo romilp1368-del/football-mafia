@@ -783,7 +783,7 @@
       if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     } catch (e) {}
   })();
-  var BANNER = { text: 'FUCK U JIYAN', until: Date.UTC(2026, 11, 27, 19, 52) }; // until Dec 27, 2026, 2:52 PM New York time
+  var BANNER = { text: '', until: 0 }; // no banner right now; set text and an end time to show one
   function paintBanner() {
     if (!BANNER.text || Date.now() > BANNER.until || $('fmBanner') || !document.body) return;
     var el = document.createElement('div');

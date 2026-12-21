@@ -784,7 +784,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
       var lf = Number(st.me.left), wl = Number(st.me.wealth) || 0;
       // half of every ranked win goes to Wealth Creation (see wealth.html); show what this player's wins have sent there
       $('balNote').textContent = (lf > 0 ? lf + ' of ' + (st.me.limit || 10) + ' rounds left today' : 'No rounds left today · resets at midnight') +
-        (wl > 0 ? ' · ' + money(wl) + ' in the Family Office' : ' · half of each win goes to the Family Office');
+        (wl > 0 ? ' · ' + money(wl) + ' in the Family Office' : ' · half of each win above $25 goes to the Family Office');
     }
     $('myRank').textContent = PRACTICE ? 'From $10,000' : rank >= 0 ? 'Rank ' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
     if (!PRACTICE && (!XF || Number(XF.chips) !== Number(st.me.chips))) xfLoad();
