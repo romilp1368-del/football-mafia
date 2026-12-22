@@ -1062,17 +1062,20 @@ function stats(m){
    if(!best||p>best.p)best={p,b};if(!worst||p<worst.p)worst={p,b};
   }
  }
- const inC=putIn(m),bonus=bonusIn(m),add=addIn(m),out=paidOut(m),cash=inC-spent+back,now=cash+openV;
+ const inC=putIn(m),bonus=bonusIn(m),add=addIn(m),out=paidOut(m),fo=wealthOf(m),cash=inC-spent+back,now=cash+openV;
+ /* base = the money a player put in themselves. What went to the Family Office comes out of profit, so it's added back here */
+ const base=inC-bonus-add+fo;
  const form=mine.filter(b=>b.status!=='open').sort((a,b)=>when(a)-when(b)).slice(-5).map(b=>b.status==='won'?'W':b.status==='lost'?'L':'S');
  /* bonuses from the slush fund and money the owner puts in count as winnings: P/L and Return are measured against the money a player put in themselves */
- return{all,mine,inC,bonus,add,out,own:inC-bonus-add+out,cash,openV,openPay,real,unreal,w,l,s,best,worst,now,pl:now-(inC-bonus-add),form};
+ return{all,mine,inC,bonus,add,out,fo,base,own:base+out,cash,openV,openPay,real,unreal,w,l,s,best,worst,now,pl:now-base,form};
 }
 function totals(){
  const ms=members();
  /* the slush fund is kept separate: it is not part of the pot, the pool's worth or the chart */
- /* the pot is the money players put in themselves; bonuses and money the owner adds count as profit */
+ /* the pot is the money players put in themselves; bonuses and money the owner adds count as profit, and what went to the
+    Family Office comes out of profit, so it doesn't lower the pot */
  const inAll=ms.length?ms.reduce((t,m)=>t+putIn(m),0):Math.round((Number(pool?.pot)||0)*100);
- const potC=ms.length?ms.reduce((t,m)=>t+putIn(m)-bonusIn(m)-addIn(m),0):inAll;
+ const potC=ms.length?ms.reduce((t,m)=>t+putIn(m)-bonusIn(m)-addIn(m)+wealthOf(m),0):inAll;
  let spent=0,back=0,openV=0,openPay=0,openN=0;
  for(const b of bets){if(unbought(b))continue;spent+=cost(b);if(b.status==='open'){openV+=value(b);openPay+=n(b)*100;openN++}else back+=value(b)}
  const cash=inAll-spent+back;
@@ -1387,7 +1390,7 @@ function renderPoolChart(t){
 }
 function playerPts(m,s){
  const pts=hist.filter(h=>h.players&&fin(h.players[m.id])).map(h=>({t:h.at,v:h.players[m.id],b:h.ins&&fin(h.ins[m.id])?h.ins[m.id]:h.players[m.id]}));
- pts.push({t:Date.now(),v:s.now,b:s.inC-s.bonus-s.add});
+ pts.push({t:Date.now(),v:s.now,b:s.base});
  return pts;
 }
 
@@ -1407,7 +1410,7 @@ function personHTML({m,s},i,rv){
   tile('In play',money(s.openV),'',s.openPay?'pays '+money(s.openPay)+' if all hit':''),
   tile('Realized P/L',signed(s.real),cls(s.real)),
   tile('Open P/L',signed(s.unreal),cls(s.unreal)),
-  tile('Return',s.inC-s.bonus-s.add?pct(100*s.pl/(s.inC-s.bonus-s.add)):'—',cls(s.pl),s.bonus||s.add?'bonuses included':''),
+  tile('Return',s.base?pct(100*s.pl/s.base):'—',cls(s.pl),s.bonus||s.add?'bonuses included':''),
   tile('Win rate',dec?Math.round(100*s.w/dec)+'%':'—','',dec?`${s.w} of ${dec} decided`:''),
   tile('Best win',s.best&&s.best.p>0?signed(s.best.p):'—','up',s.best&&s.best.p>0?s.best.b.match:''),
   tile('Worst loss',s.worst&&s.worst.p<0?signed(s.worst.p):'—','down',s.worst&&s.worst.p<0?s.worst.b.match:'')
@@ -1468,7 +1471,7 @@ setInterval(()=>{
 /* return: P/L (bonuses and money added count as profit) as a share of the money the player put in themselves */
 function roiTag(id){
  const m=members().find(x=>x.id===id);if(!m)return '';
- const s=stats(m),base=s.inC-s.bonus-s.add;if(base<=0)return '';
+ const s=stats(m),base=s.base;if(base<=0)return '';
  const p=Math.round(100*s.pl/base);
  return `<small style="display:block;font-size:11px;font-weight:500;opacity:.8">${p>0?'+':p<0?'−':''}${Math.abs(p)}% return</small>`;
 }
@@ -1569,12 +1572,12 @@ function statementFor(m,wk){
  }
  for(const x of rows){if(x.wk<wk)wOpen+=c(x.swept);if(x.wk<=wk)wClose+=c(x.swept)}
  const cClose=cOpen+cStart+net+cadd-ctake+xin-xout-wC;
- const open=bOpen+cOpen+wOpen,close=bClose+cClose+wClose,bonusAll=bonus+added+cadd,out=-paid+ctake,xNet=bx+xin-xout;
- const sum=open+put+bonusAll+picks+net-out+cStart+xNet;
+ const open=bOpen+cOpen,close=bClose+cClose,bonusAll=bonus+added+cadd,out=-paid+ctake,xNet=bx+xin-xout;
+ const sum=open+put+bonusAll+picks+net-out+cStart+xNet-wB-wC;
  const st=cur?stats(m):null,openCost=cur?st.mine.filter(b=>b.status==='open').reduce((a,b)=>a+(shareOf(b,m.id)?.c||0),0):0;
  const actualB=cur?st.cash+openCost:null,actualC=cur&&hasCas?c(STM?.chips?.[m.id]??25):null;
  return{wk,cur,open,close,bOpen,bClose,cOpen,cClose,hasCas,cStart,put,bonusAll,picks,w,l,sold,net,rounds,out,toCas:-Math.min(0,bx)+0,fromCas:Math.max(0,bx),xin,xout,xNet,sum,
-  profit:picks+net+bonusAll,openV:cur?st.openV:0,openCost,actualB,actualC,wOpen,wClose,wB,wC};
+  profit:picks+net+bonusAll-wB-wC,openV:cur?st.openV:0,openCost,actualB,actualC,wOpen,wClose,wB,wC};
 }
 function renderStatements(){
  const doc=$('stmtDoc');if(!doc)return;
@@ -1588,9 +1591,9 @@ function renderStatements(){
  if(document.activeElement!==wkSel){wkSel.innerHTML=keys.map((k,i)=>`<option value="${k}">${wkLabel(k)}${i===0?' (this week)':''}</option>`).join('');wkSel.value=wantWk}
  const m=ms.find(x=>x.id===who.value)||ms[0],s=statementFor(m,wkSel.value);
  const row=(lab,sub,amt,cl='',sign=true)=>`<tr class="${cl}"><td>${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</td><td class="r">${sign?signed(amt):money(amt)}</td></tr>`;
- const split=(b,cz,has,wl)=>(has?`Football Mafia ${money(b)} · Casino ${money(cz)}`:`Football Mafia ${money(b)}`)+(wl?` · Family Office ${money(wl)}`:'');
+ const split=(b,cz,has)=>has?`Football Mafia ${money(b)} · Casino ${money(cz)}`:`Football Mafia ${money(b)}`;
  const rec=[s.w&&s.w+' won',s.l&&s.l+' lost',s.sold&&s.sold+' sold'].filter(Boolean).join(' · ');
- const rows=[row('Opening balance',split(s.bOpen,s.cOpen,s.hasCas&&s.cStart===0,s.wOpen),s.open,'tot',false)];
+ const rows=[row('Opening balance',split(s.bOpen,s.cOpen,s.hasCas&&s.cStart===0),s.open,'tot',false)];
  if(s.put)rows.push(row('Money put in','',s.put));
  if(s.bonusAll)rows.push(row('Bonuses and money added','Counts as profit',s.bonusAll));
  rows.push(row('Football Mafia picks',rec||'No picks settled',s.picks));
@@ -1599,9 +1602,9 @@ function renderStatements(){
  if(s.out)rows.push(row('Taken out','',-s.out));
  const moved=s.toCas+s.fromCas+s.xin+s.xout;
  if(moved)rows.push(row('Transfers',[s.toCas&&'To casino '+usd(s.toCas),s.fromCas&&'To Football Mafia '+usd(s.fromCas)].filter(Boolean).join(' · ')+' · moved, not counted',s.xNet));
- if(s.wB||s.wC)rows.push(row('To Family Office',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · moved, not counted',0));
- rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas,s.wClose),s.close,'tot',false));
- rows.push(row('Week profit','Picks + casino + bonuses and money added',s.profit,'pl '+cls(s.profit)));
+ if(s.wB||s.wC)rows.push(row('To Family Office',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · taken from profit',-(s.wB+s.wC)));
+ rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas),s.close,'tot',false));
+ rows.push(row('Week profit','Picks + casino + bonuses and money added'+(s.wB||s.wC?', after the Family Office':''),s.profit,'pl '+cls(s.profit)));
  const adds=s.sum===s.close;
  let note=adds?'Adds up: opening plus this week’s activity equals closing.':'Doesn’t add up by '+usd(s.close-s.sum)+'. Tell the owner.';
  if(s.cur){
@@ -1917,7 +1920,7 @@ function queuePoint(){if(!admin||!db)return;clearTimeout(recT);recT=setTimeout(r
 async function recordPoint(){
  const ms=members();if(!ms.length||!db)return;
  const t=totals(),players={},ins={};
- for(const m of ms){const s=stats(m);players[m.id]=s.now;ins[m.id]=s.inC-s.bonus-s.add}
+ for(const m of ms){const s=stats(m);players[m.id]=s.now;ins[m.id]=s.base}
  const last=hist[hist.length-1];
  if(last&&last.total===t.now&&last.pot===t.potC&&ms.every(m=>last.players?.[m.id]===players[m.id]&&last.ins?.[m.id]===ins[m.id]))return;
  try{await db.doc('hist/h'+rid()).set({at:Date.now(),total:t.now,pot:t.potC,players,ins})}catch(x){}
