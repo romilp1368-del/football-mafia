@@ -60,6 +60,18 @@ body[data-layout=phone] table{font-size:14px}body[data-layout=phone] .stack thea
 
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table')?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="polish2">
+.ptabs{display:flex;gap:6px;flex-wrap:wrap}
+.ptabs button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.ptabs button b{font-weight:600;margin-left:6px;color:var(--ink)}
+.ptabs button.on{border-color:var(--yel);color:var(--ink);background:color-mix(in srgb,var(--yel) 14%,transparent)}
+.pt-stats,.pt-fo{display:grid;gap:16px;min-width:0}
+.pt-stats[hidden],.pt-fo[hidden]{display:none}
+.folist{list-style:none;margin:0;padding:0}
+.folist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.folist li:last-child{border-bottom:0}
+.folist small{display:block;color:var(--mut);font-size:12.5px}
+.folist .amt{font-weight:600;color:var(--yel);white-space:nowrap}
+.fonote{margin:0;color:var(--mut);font-size:13px;line-height:1.5}
 .board .psub{margin-top:7px;font:500 12.5px/1.4 Inter,system-ui,sans-serif;color:rgba(239,233,220,.62)}
 .board .psub b{font-weight:600;color:rgba(239,233,220,.9)}
 .row .pl small{display:block;margin-top:4px;font:500 11.5px/1.2 Inter,system-ui,sans-serif;color:var(--mut)}
@@ -1439,13 +1451,73 @@ function personHTML({m,s},i,rv){
   <span><span class="nm">${esc(m.name)}</span><span class="sm mb"> · ${money(s.now)}</span><span class="form">${s.form.map(f=>`<i class="${f}">${f}</i>`).join('')}</span></span>
   <span class="rec dk">${rec}${spark}</span><span class="wn dk">${money(s.now)}</span><span class="pl ${cls(s.pl)}">${signed(s.pl)}${roiTag(m.id)}${s.fo>0?`<small>made ${signed(s.pl+s.fo)}</small>`:''}</span><span class="chev" aria-hidden="true">›</span>
  </div></summary>
- <div class="panel">${collHTML(m.id)}<div class="tiles">${tiles}</div>${chart}${box}
+ <div class="panel">${ptabsHTML(m,s)}<div class="pt-stats"${foTab.has(m.id)?' hidden':''}>${collHTML(m.id)}<div class="tiles">${tiles}</div>${chart}${box}
   <div><p class="sub2">Money in</p><div class="chips">${dl||'<span>None yet</span>'}</div></div>
   ${statHTML(m.id)}
   ${nemHTML(m.id)}
   ${h2h?`<div><p class="sub2">Head to head</p><div class="chips">${h2h}</div></div>`:''}
   <div><p class="sub2">Bet history <span class="sm">· ${rec}</span></p>${histT}</div>
- </div></details>`;
+ </div><div class="pt-fo"${foTab.has(m.id)?'':' hidden'}>${foTab.has(m.id)?foHTML(m,s):''}</div></div></details>`;
+}
+/* ---------- each player's Family Office tab: what they've sent to the Family Office, from where and when.
+   Football Mafia sweeps come from the board itself; casino amounts and the fund's value per share from fm_wealth. */
+const foTab=new Set();let FOW=null,fowAt=0,fowBusy=false;
+setInterval(()=>{if(foTab.size&&!document.hidden)loadFOW()},60000);
+async function loadFOW(force){
+ if(fowBusy||(!force&&FOW&&Date.now()-fowAt<60000))return;
+ const se=window.FM&&FM.session();if(!se)return;
+ fowBusy=true;let changed=false;
+ try{const r=await FM.rpc('fm_wealth',{p_token:se.token});if(r&&r.ok){changed=JSON.stringify(r.casino)+JSON.stringify(r.catchup)+JSON.stringify(r.fund)!==(FOW?JSON.stringify(FOW.casino)+JSON.stringify(FOW.catchup)+JSON.stringify(FOW.fund):'');FOW=r;fowAt=Date.now()}}catch(x){}
+ fowBusy=false;
+ if(changed)for(const id of foTab)paintFO(id);
+}
+function foData(m){
+ const fmE=deps(m).filter(d=>d.kind==='wealth').map(d=>{const c=-Math.round((Number(d.amount)||0)*100),b=d.bet?bets.find(x=>x.id===d.bet):null;
+  return{at:Number(d.at)||0,c,src:'fm',title:b?(b.pick||'Pick')+' paid off':'Catch-up',sub:b?(b.match||''):'25% of Football Mafia profit before the 50% rule'}});
+ const casE=[];
+ if(FOW){
+  for(const x of FOW.casino||[])if(x.m===m.id){const p=String(x.day).split('-').map(Number),w=Number(x.wins)||0;casE.push({at:Date.UTC(p[0],p[1]-1,p[2],17),c:Math.round((Number(x.amt)||0)*100),src:'cas',title:'Casino · '+w+' winning round'+(w===1?'':'s'),sub:'',day:String(x.day)})}
+  for(const x of FOW.catchup||[])if(x.m===m.id&&x.src!=='fm')casE.push({at:Number(x.at)||0,c:Number(x.amt)||0,src:'cas',title:'Catch-up',sub:'25% of casino profit before the 50% rule'});
+ }
+ const fmC=fmE.reduce((a,e)=>a+e.c,0),casC=casE.reduce((a,e)=>a+e.c,0);
+ /* value: every amount bought shares at that day's value per share (starts at $1) */
+ let shares=null,value=null,pctOf=null;
+ if(FOW){
+  const fund=FOW.fund||{},navs=(Array.isArray(fund.navs)?fund.navs:[]).slice().sort((a,b)=>a.at-b.at);
+  const navAt=t=>{let v=1;for(const n of navs)if(Number(n.at)<=t)v=Number(n.nav)||v;return v};
+  const nav=Number(fund.nav)||(navs.length?Number(navs[navs.length-1].nav):1)||1;
+  const sh=list=>list.reduce((a,e)=>a+e.c/100/navAt(e.at),0);
+  let all=0;
+  for(const x of FOW.fm||[])all+=(Number(x.amt)||0)/100/navAt(Number(x.at));
+  for(const x of FOW.casino||[]){const p=String(x.day).split('-').map(Number);all+=(Number(x.amt)||0)/navAt(Date.UTC(p[0],p[1]-1,p[2],17))}
+  for(const x of FOW.catchup||[])all+=(Number(x.amt)||0)/100/navAt(Number(x.at));
+  shares=sh(fmE)+sh(casE);value=Math.round(shares*nav*100);pctOf=all>0?100*shares/all:0;
+ }
+ return{fmE,casE,fmC,casC,total:fmC+casC,shares,value,pctOf,ready:!!FOW};
+}
+function ptabsHTML(m,s){
+ const on=foTab.has(m.id),d=FOW?foData(m):null,amt=d?d.total:s.fo;
+ return `<div class="ptabs" role="tablist"><button type="button" role="tab" data-ptab="stats" aria-selected="${!on}" class="${on?'':'on'}">Stats</button><button type="button" role="tab" data-ptab="fo" aria-selected="${on}" class="${on?'on':''}">Family Office${amt>0?`<b>${usd(amt)}</b>`:''}</button></div>`;
+}
+function foHTML(m,s){
+ const d=foData(m),tile=(lab,val,sub)=>`<div class="tile"><span>${lab}</span><b>${val}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+ const wait=d.ready?null:'…';
+ const tiles=[tile('Sent in total',wait&&d.casC===0?usd(d.fmC)+'…':usd(d.total),'all time'),
+  tile('From Football Mafia',usd(d.fmC),d.fmE.length?d.fmE.length+' payment'+(d.fmE.length===1?'':'s'):'nothing yet'),
+  tile('From casino',wait||usd(d.casC),d.ready?(d.casE.length?'ranked wins':'nothing yet'):'loading'),
+  tile('Share of the fund',d.ready?(d.pctOf?d.pctOf.toFixed(1)+'%':'—'):'…',d.ready&&d.value?'worth '+usd(d.value)+' now':'')].join('');
+ const items=[...d.fmE,...d.casE].filter(e=>e.c>0).sort((a,b)=>b.at-a.at);
+ const list=items.length?`<ul class="folist">${items.slice(0,15).map(e=>`<li><span><b>${esc(e.title)}</b><small>${[e.sub,e.day?dayName(e.day):short(e.at)].filter(Boolean).map(esc).join(' · ')}</small></span><span class="amt">+${usd(e.c)}</span></li>`).join('')}</ul>${items.length>15?`<p class="fonote">Showing the latest 15 of ${items.length}.</p>`:''}`
+  :`<p class="fonote">Nothing yet. ${esc(m.name)}’s first win will start it.</p>`;
+ return `<div class="tiles">${tiles}</div><div><p class="sub2">What went in</p>${list}</div><p class="fonote">Football Mafia: half of each pick’s profit above $50 of free cash. Casino: half of every ranked win. <a href="wealth.html">Open the Family Office</a></p>`;
+}
+const dayName=k=>{const p=k.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2],12)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})};
+function paintFO(id){
+ const d=[...document.querySelectorAll('#stand details.p')].find(x=>x.dataset.mid===id);if(!d)return;
+ const m=members().find(x=>x.id===id);if(!m)return;const s=stats(m);
+ const box=d.querySelector('.pt-fo'),tabs=d.querySelector('.ptabs');
+ if(box&&foTab.has(id))box.innerHTML=foHTML(m,s);
+ if(tabs)tabs.outerHTML=ptabsHTML(m,s);
 }
 /* the live rivalry card: each side's backers, stake, payout or live P/L, and a chance bar from the current prices */
 const RVX_CSS=`<style>.rvxl{display:grid;gap:12px;margin-bottom:14px}.rvx{border:1px solid rgba(127,127,127,.25);border-radius:16px;padding:14px;background:rgba(127,127,127,.06)}.rvx-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.rvx-st{font-weight:700;font-size:11px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.18)}.rvx-st.on{background:#e5484d;color:#fff;animation:rvxp 1.6s ease-in-out infinite}@keyframes rvxp{50%{opacity:.6}}.rvx-m{font-weight:600}.rvx-k{opacity:.7}.rvx-cd{font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}.rvx-b{display:flex;align-items:stretch;gap:10px;margin-top:12px}.rvx-s{flex:1 1 0;min-width:0;overflow:hidden;border-radius:12px;padding:10px;border-top:3px solid var(--c);background:rgba(127,127,127,.05)}.rvx-w,.rvx-n,.rvx-g{overflow-wrap:anywhere}@media(max-width:560px){.rvx-b{flex-wrap:wrap;gap:8px}.rvx-s{flex:1 1 calc(50% - 4px)}.rvx-vs{display:none}}.rvx-s.r{text-align:right}.rvx-p{font-weight:800;font-size:18px;color:var(--c);overflow-wrap:anywhere}.rvx-w{font-weight:600;margin-top:2px}.rvx-n{font-size:12px;opacity:.75;margin-top:4px}.rvx-g{font-size:13px;font-weight:600;margin-top:4px}.rvx-vs{align-self:center;font-weight:900;font-size:13px;opacity:.5}.rvx-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:12px;gap:2px}.rvx-bar span{background:var(--c)}.rvx-ft{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:6px}@media(prefers-reduced-motion:reduce){.rvx-st.on{animation:none}}</style>`;
@@ -1966,6 +2038,9 @@ async function postBot(lines){
 }
 
 /* ---------- standings actions: money in/out and bonuses from the slush fund ---------- */
+$('stand').addEventListener('click',e=>{const b=e.target.closest('button[data-ptab]');if(!b)return;const d=b.closest('details.p');if(!d)return;
+ const id=d.dataset.mid,fo=b.dataset.ptab==='fo';if(fo)foTab.add(id);else foTab.delete(id);
+ d.querySelector('.pt-stats').hidden=fo;d.querySelector('.pt-fo').hidden=!fo;paintFO(id);if(fo)loadFOW()});
 $('stand').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.p')){if(d.open)openSet.add(d.dataset.mid);else openSet.delete(d.dataset.mid)}},true);
 $('stand').addEventListener('click',async e=>{
  const bt=e.target.closest('[data-act]');if(!bt)return;
