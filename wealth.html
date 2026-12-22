@@ -64,6 +64,16 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
 .feed li:last-child{border-bottom:0}
 .feed small{display:block;color:var(--mut);font-size:12.5px}
 .feed .amt{font-weight:600;color:var(--goldhi)}
+.days{display:flex;gap:6px;overflow-x:auto;margin:12px 0 2px;padding-bottom:2px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.days button b{font-weight:600;color:var(--ink);margin-left:6px}
+.days button.on{background:rgba(212,178,94,.14);border-color:rgba(212,178,94,.55);color:var(--goldhi)}
+.days button.on b{color:var(--goldhi)}
+.days button.zero b{color:var(--mut);font-weight:500}
+.insum{margin:12px 0 4px;color:#cfd5de;font-size:14.5px;line-height:1.55}
+.insum b{color:var(--ink)}
+.feed .src{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font:600 10.5px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;vertical-align:1px;border:1px solid var(--line);color:var(--mut)}
 .empty{color:var(--mut);margin:0}
 .rules p{margin:0 0 8px;color:#cfd5de}
 .rules p:last-child{margin:0}
@@ -103,6 +113,13 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   <div class="tile"><span>From Football Mafia</span><b id="tFm"><i class="sk" style="width:80px"></i></b><small id="tFmN"></small></div>
   <div class="tile"><span>From casino</span><b id="tCas"><i class="sk" style="width:80px"></i></b><small id="tCasN"></small></div>
  </div>
+
+ <section class="panel fade" id="inBox">
+  <div class="ph"><h2>Money in</h2><span>What came in each day, and from where</span></div>
+  <div class="days" id="inDays" role="tablist" aria-label="Day"></div>
+  <p class="insum" id="inSum"><i class="sk"></i></p>
+  <ul class="feed" id="inList"></ul>
+ </section>
 
  <section class="panel fade">
   <div class="ph"><h2>Growth</h2><span id="gNote">Fund value since Dec 21, 2026</span></div>
@@ -169,7 +186,54 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   var navFmt = function (v) { return '$' + Number(v).toFixed(4); };
   var monthKey = function (ms) { return ymdNY(ms).slice(0, 7); };
   var monthName = function (k) { var p = k.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, 15)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }); };
-  var LAST = null;
+  var LAST = null, IN = [], inDay = null;
+  var tm = function (ms) { return new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }); };
+  var gameName = function (g) { g = String(g || 'casino').replace(/^tbl[_-]?/, '').replace(/[_-]+/g, ' '); if (g === 'bj') g = 'blackjack'; return g.charAt(0).toUpperCase() + g.slice(1); };
+  var listAnd = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  // "Money in": every amount that reached the Family Office, grouped by New York day. Casino rounds are grouped per
+  // player and game; Football Mafia picks and catch-ups are listed one by one.
+  function buildIn(r, names) {
+    var out = [];
+    (r.fm || []).forEach(function (x) { out.push({ d: ymdNY(Number(x.at)), t: Number(x.at), m: x.m, c: Number(x.amt) || 0, src: 'fm', title: (x.pick || 'Pick') + ' paid off', sub: (x.match || '') + (x.profit ? ' · profit ' + usd(Number(x.profit)) : '') }); });
+    var grp = {};
+    (r.rounds || []).forEach(function (x) {
+      var at = Number(x.at), d = ymdNY(at), k = d + '|' + x.m + '|' + x.g, c = Math.round((Number(x.amt) || 0) * 100), w = Math.round((Number(x.net) || 0) * 100);
+      var g = grp[k] || (grp[k] = { d: d, t: at, t0: at, m: x.m, c: 0, w: 0, n: 0, src: 'casino', g: x.g });
+      g.c += c; g.w += w; g.n++; g.t = Math.max(g.t, at); g.t0 = Math.min(g.t0, at);
+    });
+    Object.keys(grp).forEach(function (k) {
+      var g = grp[k];
+      g.title = gameName(g.g) + ' · ' + g.n + ' winning ' + (/roulette|slots?|wheel/i.test(g.g) ? 'spin' : /blackjack|bj|poker|baccarat/i.test(g.g) ? 'hand' : 'round') + (g.n === 1 ? '' : 's');
+      g.sub = 'won ' + usd(g.w) + ' · ' + (g.n > 1 && tm(g.t0) !== tm(g.t) ? tm(g.t0) + '–' + tm(g.t) : tm(g.t));
+      out.push(g);
+    });
+    (r.catchup || []).forEach(function (x) { out.push({ d: ymdNY(Number(x.at)), t: Number(x.at), m: x.m, c: Number(x.amt) || 0, src: 'catch', title: 'Catch-up', sub: '25% of ' + (x.src === 'fm' ? 'Football Mafia' : 'casino') + ' profit before the 50% rule' }); });
+    return out;
+  }
+  function paintIn(names) {
+    var today = ymdNY(Date.now()), days = [];
+    for (var i = 0; i < 7; i++) days.push(ymdNY(Date.now() - i * 864e5));
+    days = days.filter(function (d, i) { return days.indexOf(d) === i; });
+    if (!inDay || days.indexOf(inDay) < 0) inDay = today;
+    var tot = {}; IN.forEach(function (e) { tot[e.d] = (tot[e.d] || 0) + e.c; });
+    $('inDays').innerHTML = days.map(function (d, i) {
+      var lab = i === 0 ? 'Today' : i === 1 ? 'Yesterday' : dayLab(d).replace(/,.*$/, '');
+      return '<button type="button" role="tab" data-d="' + d + '" aria-selected="' + (d === inDay) + '" class="' + (d === inDay ? 'on' : '') + (tot[d] ? '' : ' zero') + '">' + esc(lab) + '<b>' + (tot[d] ? '+' + usd(tot[d]) : '$0') + '</b></button>';
+    }).join('');
+    var items = IN.filter(function (e) { return e.d === inDay && e.c > 0; }).sort(function (a, b) { return b.t - a.t; });
+    var when = inDay === today ? 'today' : inDay === days[1] ? 'yesterday' : 'on ' + dayLab(inDay);
+    if (!items.length) { $('inSum').textContent = 'Nothing came in ' + when + '.'; $('inList').innerHTML = ''; return; }
+    var byM = {}, bySrc = { fm: 0, casino: 0, catch: 0 }, sum = 0;
+    items.forEach(function (e) { byM[e.m] = (byM[e.m] || 0) + e.c; bySrc[e.src] += e.c; sum += e.c; });
+    var who = Object.keys(byM).sort(function (a, b) { return byM[b] - byM[a]; }).map(function (m) { return usd(byM[m]) + ' from ' + esc(names[m] || 'a member'); });
+    var srcs = [bySrc.fm && 'Football Mafia', bySrc.casino && 'the casino', bySrc['catch'] && 'the catch-up'].filter(Boolean);
+    $('inSum').innerHTML = '<b>' + usd(sum) + '</b> came in ' + when + ': ' + listAnd(who) + (srcs.length === 1 ? ', all from ' + srcs[0] : '') + '.';
+    var tag = { fm: 'Football Mafia', casino: 'Casino', catch: 'Catch-up' };
+    $('inList').innerHTML = items.map(function (e) {
+      return '<li><span><b>' + esc(names[e.m] || 'Member') + '</b><span class="src">' + tag[e.src] + '</span><small>' + esc(e.title) + (e.sub ? ' · ' + esc(e.sub) : '') + '</small></span><span class="amt">+' + usd(e.c) + '</span></li>';
+    }).join('');
+  }
+  $('inDays').addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'); if (!b) return; inDay = b.dataset.d; if (LAST) paintIn(LAST.__names || {}); });
 
   /* The fund: every amount that comes in buys shares at the value per share (NAV) of that moment. The NAV history lives
      in fo/main {nav, navs:[{at, nav}], holdings:[{sym, shares, cost, value}], cash}; until anything is bought it doesn't
@@ -181,6 +245,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     var nav = Number(fund.nav) || (navs.length ? Number(navs[navs.length - 1].nav) : 1) || 1;
     var names = {}, order = [];
     (r.members || []).forEach(function (m) { names[m.id] = m.name; order.push(m.id); });
+    r.__names = names; IN = buildIn(r, names); paintIn(names);
     var per = {}, row = function (id) { if (!per[id]) { per[id] = { fm: 0, cas: 0, sh: 0 }; if (order.indexOf(id) < 0) order.push(id); } return per[id]; };
     order.forEach(row);
     var fmT = 0, casT = 0, fmN = 0, casN = 0, feed = [], flows = [];
