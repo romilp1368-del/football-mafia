@@ -60,6 +60,9 @@ body[data-layout=phone] table{font-size:14px}body[data-layout=phone] .stack thea
 
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table')?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="polish2">
+.board .psub{margin-top:7px;font:500 12.5px/1.4 Inter,system-ui,sans-serif;color:rgba(239,233,220,.62)}
+.board .psub b{font-weight:600;color:rgba(239,233,220,.9)}
+.row .pl small{display:block;margin-top:4px;font:500 11.5px/1.2 Inter,system-ui,sans-serif;color:var(--mut)}
 .skel i{display:block;height:13px;margin:10px 0;border-radius:7px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--mut)),var(--line));background-size:200% 100%;animation:skel 1.3s ease-in-out infinite}
 @keyframes skel{0%{background-position:100% 0}100%{background-position:-100% 0}}
 html:not(.fm-ready) .card,html:not(.fm-ready) .panel{animation:fmfade .45s ease both}
@@ -222,7 +225,7 @@ body[data-layout=phone] .foot{flex-direction:column;align-items:flex-start;gap:4
 <div class="wrap"><div class="board" aria-live="polite">
  <div class="cell now"><div class="lab">Pool worth now</div><div class="big num" id="sNow">—</div></div>
  <div class="cell"><div class="lab" id="potLab">Pot</div><div class="big num" id="sPot">—</div></div>
- <div class="cell pl"><div class="lab">Up / down</div><div class="big num" id="sPl">—</div></div>
+ <div class="cell pl"><div class="lab">Profit kept</div><div class="big num" id="sPl">—</div><div class="psub" id="sPlSub"></div></div>
  <div class="chart"><div class="lab"><span>Pool worth over time</span><span class="key"><span><i></i>Worth</span><span><i class="k2"></i>Money in</span></span></div><div class="pfig"><svg id="poolSvg" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="axis"><span id="pStart">Start</span><span>Now</span></div></div>
  <div class="foot"><span id="sTop" hidden></span><span><span id="sSlush">Slush fund: —</span> <button class="linkbtn" id="slushBtn" type="button" data-action="slush" hidden>Manage</button></span><span id="sCash">Cash not in a pick: —</span><span id="sBest">If every open pick hits: —</span></div>
 </div></div>
@@ -1403,6 +1406,9 @@ function personHTML({m,s},i,rv){
  const tile=(lab,val,c,sub)=>`<div class="tile"><span>${lab}</span><b class="${c||''}">${val}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
  const tiles=[
   tile('Put in',money(s.own)),
+  tile('Total made',signed(s.pl+s.fo),cls(s.pl+s.fo),'kept + Family Office'),
+  tile('To Family Office',money(s.fo),'','sent to grow'),
+  tile('Profit kept',signed(s.pl),cls(s.pl),'after Family Office'),
   ...(s.bonus?[tile('Bonuses',money(s.bonus),'up','from the slush fund')]:[]),
   ...(s.add?[tile('Added',money(s.add),'up','counts as profit')]:[]),
   ...(s.out?[tile('Paid out',money(s.out),'','already sent to them')]:[]),
@@ -1431,7 +1437,7 @@ function personHTML({m,s},i,rv){
  return `<details class="p${i===0?' lead':''}" data-mid="${id}"${openSet.has(m.id)?' open':''}><summary><div class="row">
   <span class="pos">${i+1}</span>
   <span><span class="nm">${esc(m.name)}</span><span class="sm mb"> · ${money(s.now)}</span><span class="form">${s.form.map(f=>`<i class="${f}">${f}</i>`).join('')}</span></span>
-  <span class="rec dk">${rec}${spark}</span><span class="wn dk">${money(s.now)}</span><span class="pl ${cls(s.pl)}">${signed(s.pl)}${roiTag(m.id)}</span><span class="chev" aria-hidden="true">›</span>
+  <span class="rec dk">${rec}${spark}</span><span class="wn dk">${money(s.now)}</span><span class="pl ${cls(s.pl)}">${signed(s.pl)}${roiTag(m.id)}${s.fo>0?`<small>made ${signed(s.pl+s.fo)}</small>`:''}</span><span class="chev" aria-hidden="true">›</span>
  </div></summary>
  <div class="panel">${collHTML(m.id)}<div class="tiles">${tiles}</div>${chart}${box}
   <div><p class="sub2">Money in</p><div class="chips">${dl||'<span>None yet</span>'}</div></div>
@@ -1604,7 +1610,11 @@ function renderStatements(){
  if(moved)rows.push(row('Transfers',[s.toCas&&'To casino '+usd(s.toCas),s.fromCas&&'To Football Mafia '+usd(s.fromCas)].filter(Boolean).join(' · ')+' · moved, not counted',s.xNet));
  if(s.wB||s.wC)rows.push(row('To Family Office',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · taken from profit',-(s.wB+s.wC)));
  rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas),s.close,'tot',false));
- rows.push(row('Week profit','Picks + casino + bonuses and money added'+(s.wB||s.wC?', after the Family Office':''),s.profit,'pl '+cls(s.profit)));
+ if(s.wB||s.wC){
+  rows.push(row('Made this week','Picks + casino + bonuses and money added',s.profit+s.wB+s.wC,'pl '+cls(s.profit+s.wB+s.wC)));
+  rows.push(row('To Family Office','Sent to grow',-(s.wB+s.wC)));
+  rows.push(row('Profit kept this week','Yours after the Family Office',s.profit,'pl '+cls(s.profit)));
+ }else rows.push(row('Week profit','Picks + casino + bonuses and money added',s.profit,'pl '+cls(s.profit)));
  const adds=s.sum===s.close;
  let note=adds?'Adds up: opening plus this week’s activity equals closing.':'Doesn’t add up by '+usd(s.close-s.sum)+'. Tell the owner.';
  if(s.cur){
@@ -1872,6 +1882,8 @@ function render(){
  const pl=t.now-t.potC;
  if(pool){countTo($('sPot'),t.potC,moneyBig);countTo($('sNow'),t.now,moneyBig)}else{$('sPot').textContent='—';$('sNow').textContent='—'}
  const p=$('sPl');if(pool)countTo(p,pl,signed);else p.textContent='—';p.className='big num '+(pool?cls(pl):'');
+ /* three kinds of profit: total made = kept + sent to the Family Office */
+ {const fo=members().reduce((a,m)=>a+wealthOf(m),0),ps=$('sPlSub');ps.innerHTML=pool&&fo>0?`Made <b>${signed(pl+fo)}</b> · Family Office <b>${money(fo)}</b>`:''}
  {const fp=finePrint(),fe=$('finePrint');fe.hidden=!fp.length;fe.innerHTML=fp.map(x=>'* '+esc(x)).join('<br>')}
  $('sSlush').textContent='Slush fund: '+(pool?money(slushBal()):'—');$('slushBtn').hidden=$('phoneSlush').hidden=$('mngSlush').hidden=!owner;
  $('sCash').textContent='Cash not in a pick: '+(pool?money(t.cash):'—');
@@ -1884,7 +1896,7 @@ function render(){
  renderWeekly();
  $('stand').hidden=!ms.length;$('standEmpty').hidden=ms.length>0;
  $('standEmpty').textContent=admin?'Add players under Pool settings.':'No players yet.';
- $('stand').innerHTML=ms.length?'<div class="th"><span>Pos</span><span>Player</span><span class="dk">Record</span><span class="r dk">Worth</span><span class="r">Up / down</span><span></span></div>'+st.map((x,i)=>personHTML(x,i,rv)).join(''):'';
+ $('stand').innerHTML=ms.length?'<div class="th"><span>Pos</span><span>Player</span><span class="dk">Record</span><span class="r dk">Worth</span><span class="r">Kept</span><span></span></div>'+st.map((x,i)=>personHTML(x,i,rv)).join(''):'';
  const un=bets.filter(b=>!unbought(b)&&!backersOf(b).some(id=>ms.some(m=>m.id===id))).length;
  $('unassigned').hidden=!(un&&admin);
  $('unassigned').textContent=`${un} bought pick${un===1?' has':'s have'} no backers yet. Tap Edit on it to choose who's in.`;
