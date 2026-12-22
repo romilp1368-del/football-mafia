@@ -139,3 +139,17 @@ revoke all on function fm.bet_cut_trg() from public, anon, authenticated;
 
 create or replace trigger bet_cut after insert or update on fm.docs
   for each row when (new.coll = 'bets') execute function fm.bet_cut_trg();
+
+-- 2026-12-21 11:50 PM: casino floor removed at Romil's request. The casino takes half of every ranked win again,
+-- whatever the balance (fm.cas_settle as in 019). No ranked round was played while the casino floor was live, so
+-- nothing needed to be collected afterwards. The Football Mafia $50 floor stays.
+create or replace function fm.cas_settle(p_member text, p_game text, p_bet numeric, p_net numeric, p_detail jsonb)
+returns void language plpgsql set search_path to '' as $$
+declare sw numeric := 0;
+begin
+  if p_net > 0 and fm.now_ms() >= fm.wealth_start_ms() then sw := round(p_net / 2, 2); end if;
+  update fm.casino_wallets set chips = chips - sw, week_net = week_net + p_net, all_net = all_net + p_net, hands = hands + 1, updated_at = now()
+   where member_id = p_member;
+  insert into fm.casino_log (member_id, game, bet, net, detail)
+  values (p_member, p_game, p_bet, p_net, case when sw > 0 then coalesce(p_detail, '{}'::jsonb) || jsonb_build_object('wealth', sw) else p_detail end);
+end $$;
