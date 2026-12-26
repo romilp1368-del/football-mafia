@@ -990,7 +990,7 @@ function value(b){
  return n(b)*(fin(b.now)?b.now:(b.price|0));
 }
 const depsRaw=m=>Array.isArray(m?.deposits)?m.deposits:(Number(m?.amount)>0?[{amount:Number(m.amount),at:0}]:[]);
-/* Family Office: from 3:46 AM New York time on Dec 21, 2026 (and from 6:20 PM never below the $50 free-cash floor), half of each backer's profit on every pick that closes up
+/* Family Office: from 3:46 AM New York time on Dec 21, 2026 (and from 6:20 PM never below $50 of worth: free cash plus open picks), half of each backer's profit on every pick that closes up
    (won, or sold for more than it cost) moves to the Family Office, rounded down to the cent; picks a one-time 25% catch-up
    already covered are skipped (see sweepsMap). Nothing is stored: the sweeps are
    worked out from the picks (fm.fm_sweep_rows does the same on the server) and count as money moved out of the board,
@@ -1509,7 +1509,7 @@ function foHTML(m,s){
  const items=[...d.fmE,...d.casE].filter(e=>e.c>0).sort((a,b)=>b.at-a.at);
  const list=items.length?`<ul class="folist">${items.slice(0,15).map(e=>`<li><span><b>${esc(e.title)}</b><small>${[e.sub,e.day?dayName(e.day):short(e.at)].filter(Boolean).map(esc).join(' · ')}</small></span><span class="amt">+${usd(e.c)}</span></li>`).join('')}</ul>${items.length>15?`<p class="fonote">Showing the latest 15 of ${items.length}.</p>`:''}`
   :`<p class="fonote">Nothing yet. ${esc(m.name)}’s first win will start it.</p>`;
- return `<div class="tiles">${tiles}</div><div><p class="sub2">What went in</p>${list}</div><p class="fonote">Football Mafia: half of each pick’s profit above $50 of free cash. Casino: half of every ranked win. <a href="wealth.html">Open the Family Office</a></p>`;
+ return `<div class="tiles">${tiles}</div><div><p class="sub2">What went in</p>${list}</div><p class="fonote">Football Mafia: half of each pick’s profit above $50 of worth (cash + open picks). Casino: half of every ranked win. <a href="wealth.html">Open the Family Office</a></p>`;
 }
 const dayName=k=>{const p=k.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2],12)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})};
 function paintFO(id){
