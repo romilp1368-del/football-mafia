@@ -60,20 +60,16 @@ body[data-layout=phone] table{font-size:14px}body[data-layout=phone] .stack thea
 
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table')?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="polish2">
-.mbx{border:1px solid var(--line);border-radius:12px;padding:2px 14px;background:var(--bg);font:500 15px/1.35 Inter,system-ui,sans-serif;color:var(--ink);min-width:0}
-.mbx .mbh{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:13px 0 5px}
-.mbx .mr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:baseline;padding:9px 0}
-.mbx .mr+.mr{border-top:1px solid var(--line)}
-.mbx .mr>b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.mbx .msg{display:inline-block;width:1.2em;font-style:normal;color:var(--mut);font-weight:600}
-.mbx small{display:block;font-size:12.5px;font-weight:400;color:var(--mut);margin-top:2px;padding-left:1.2em}
-.mbx .parts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:5px;padding-left:1.2em;font-size:13px;color:var(--mut)}
-.mbx .parts b{font-weight:600;font-variant-numeric:tabular-nums}
-.mbx .mr.tot{border-top:2px solid var(--ink);font-weight:600}
-.mbx .mr.tot>b{font-size:18px}
-.mbx .mr.res>b{font-size:17px}
-.mbx .up{color:var(--up)}.mbx .down{color:var(--red)}
-.mbx .linkbtn{min-height:28px;margin-left:4px;font-size:14px;padding:0 2px}
+.sq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-width:0}
+@media(max-width:700px){.sq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body[data-layout=phone] .sq{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sqt{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 14px 13px;min-height:82px;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;min-width:0}
+.sqt>span{font:600 11.5px/1.25 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.sqt>b{font:600 24px/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums lining-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sqt>small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.sqt>b.up{color:var(--up)}.sqt>b.down{color:var(--red)}
+.sqt .form{margin-top:0}
+.sqt .linkbtn{min-height:0;padding:0;font:600 12px/1.2 Inter,system-ui,sans-serif;vertical-align:baseline}
 .row .pwho{min-width:0;display:block}
 .row .rsub{display:block;margin-top:3px;font:400 13px/1.3 Inter,system-ui,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .wn{font:500 16px/1 Inter,system-ui,sans-serif!important;color:var(--mut)}
@@ -252,20 +248,15 @@ body[data-layout=phone] .foot{flex-direction:column;align-items:flex-start;gap:4
 </style>
 <svg class="lines" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.5"><line x1="200" y1="0" x2="200" y2="260"/><circle cx="200" cy="130" r="58"/><circle cx="200" cy="130" r="4" fill="#fff"/><rect x="330" y="70" width="80" height="120"/></g></svg>
 <style id="hero2">
-.board.v2,body[data-layout=phone] .board.v2{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "math" "kv" "chart";gap:16px;padding:clamp(16px,3vw,26px)}
-@media(min-width:820px){body[data-layout=desktop] .board.v2{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"hero math" "kv math" "chart chart";column-gap:28px;align-items:start}}
-.board.v2 .hero1{grid-area:hero}.board.v2 .mbx.m{grid-area:math}.board.v2 .mbx.kv{grid-area:kv}
-.board.v2 .chart{grid-area:chart}
+.board.v2,body[data-layout=phone] .board.v2{grid-template-columns:minmax(0,1fr);gap:18px;padding:clamp(16px,3vw,26px)}
+.board.v2 .chart{border-top:1px solid rgba(255,255,255,.1);padding-top:14px}
 .board.v2 .hero1 .big{font-size:clamp(40px,7vw,58px);line-height:1.05;margin-top:4px}
 body[data-layout=phone] .board.v2 .hero1 .big{font-size:44px}
-.board.v2 .hsum{margin-top:8px;font-size:15px;color:#c3cddc}
-.board.v2 .hsum b{font-weight:600;font-variant-numeric:tabular-nums}.board.v2 .hsum b.up{color:#7fe0aa}.board.v2 .hsum b.down{color:#ff6f66}
-.board .mbx{--line:rgba(255,255,255,.12);--bg:rgba(255,255,255,.035);--mut:#9fb0c6;--ink:#f1f3f7;--up:#7fe0aa;--red:#ff6f66;--yel:#e7cf8f;color:#f1f3f7}
+.board .sq{--line:rgba(255,255,255,.12);--bg:rgba(255,255,255,.04);--mut:#9fb0c6;--ink:#f6f1e4;--up:#7fe0aa;--red:#ff6f66;--yel:#e7cf8f}
 </style>
 <div class="wrap"><div class="board v2" aria-live="polite">
- <div class="hero1"><div class="lab">Pool worth</div><div class="big num" id="sNow">—</div><div class="hsum" id="sSum"></div></div>
- <div class="mbx m" id="poolMath"><div class="mbh">How it adds up</div><div class="mr"><span>Loading…</span><b></b></div></div>
- <div class="mbx kv" id="poolKv"></div>
+ <div class="hero1"><div class="lab">Pool worth</div><div class="big num" id="sNow">—</div></div>
+ <div class="sq" id="poolSq"></div>
  <div class="chart"><div class="lab"><span>Pool worth over time</span><span class="key"><span><i></i>Worth</span><span><i class="k2"></i>Money in</span></span></div><div class="pfig"><svg id="poolSvg" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="axis"><span id="pStart">Start</span><span>Now</span></div></div>
 </div></div>
 </header>
@@ -1438,19 +1429,8 @@ function playerPts(m,s){
 }
 
 /* ---------- standings ---------- */
-/* the math behind a worth figure, one line at a time: put in + total made − Family Office = worth; worth − put in = profit kept */
-function mathHTML(o){
- const made=o.settled+o.open+o.extra;
- const part=(lab,v)=>`<span>${lab} <b class="${cls(v)}">${signed(v)}</b></span>`;
- const parts=[part('picks settled',o.settled),o.openN?part('open picks',o.open):'',o.extra?part('bonuses & added',o.extra):''].filter(Boolean).join('');
- const idA=x=>x?` id="${x}"`:'';
- return `<div class="mbh">${esc(o.title||'How it adds up')}</div>
- <div class="mr"><span><i class="msg"></i>${esc(o.putLab)}${o.putNote?`<small>${esc(o.putNote)}</small>`:''}</span><b${idA(o.putId)}>${money(o.put)}</b></div>
- <div class="mr"><span><i class="msg">+</i>Total made</span><b class="${cls(made)}">${signed(made)}</b>${parts?`<div class="parts">${parts}</div>`:''}</div>
- <div class="mr"><span><i class="msg">−</i>To Family Office<small>sent to grow</small></span><b>${o.fo?'−'+usd(o.fo):usd(0)}</b></div>
- <div class="mr tot"><span><i class="msg">=</i>${esc(o.worthLab)}</span><b${idA(o.worthId)}>${money(o.worth)}</b></div>
- <div class="mr res"><span><i class="msg"></i>Profit kept<small>${esc(o.worthLab.toLowerCase())} − put in</small></span><b class="${cls(o.kept)}"${idA(o.keptId)}>${signed(o.kept)}</b></div>`;
-}
+/* one square: label, number, optional small line under it */
+const sqTile=(lab,val,c,sub,id)=>`<div class="sqt"><span>${lab}</span><b class="${c||''}"${id?` id="${id}"`:''}>${val}</b>${sub?`<small>${sub}</small>`:''}</div>`;
 /* what a player or the pool put in themselves, and a note when payouts or casino transfers changed it */
 function putNote(list){
  let po=0,tr=0;for(const m of list)for(const d of deps(m)){const a=Math.round((Number(d.amount)||0)*100);if(d.kind==='payout')po+=a;else if(d.kind==='transfer')tr+=a}
@@ -1462,17 +1442,22 @@ function personHTML({m,s},i,rv){
  const rec=`${s.mine.length} pick${s.mine.length===1?'':'s'} · ${s.w}W ${s.l}L${s.s?' '+s.s+'S':''}`;
  const pp=playerPts(m,s),sp=paths(pp.map(p=>({t:p.t,v:p.v-p.b})),100,24),bp=paths(pp,600,90,true);
  const spark=sp?`<svg class="spark ${cls(s.pl)}" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="${sp.line}"/></svg>`:'';
- const tile=(lab,val,c,sub)=>`<div class="tile"><span>${lab}</span><b class="${c||''}">${val}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+ const tile=(lab,val,c,sub)=>sqTile(lab,val,c,sub?esc(sub):'');
  const tiles=[
+  tile('Put in',money(s.base),'',putNote([m])),
+  tile('Total made',signed(s.pl+s.fo),cls(s.pl+s.fo)),
+  tile('To Family Office',money(s.fo)),
+  tile('Profit kept',signed(s.pl),cls(s.pl)),
+  tile('Worth',money(s.now)),
   tile('Cash left',money(s.cash),s.cash<0?'down':''),
   tile('In open picks',money(s.openV),'',s.openPay?'pays '+money(s.openPay)+' if all hit':''),
-  tile('Return',s.base?pct(100*s.pl/s.base):'—',cls(s.pl),'profit kept ÷ put in'),
+  tile('Return',s.base?pct(100*s.pl/s.base):'—',cls(s.pl)),
   tile('Win rate',dec?Math.round(100*s.w/dec)+'%':'—','',dec?`${s.w} of ${dec} decided`:''),
   tile('Best win',s.best&&s.best.p>0?signed(s.best.p):'—','up',s.best&&s.best.p>0?s.best.b.match:''),
   tile('Worst loss',s.worst&&s.worst.p<0?signed(s.worst.p):'—','down',s.worst&&s.worst.p<0?s.worst.b.match:''),
-  ...(s.form.length?[`<div class="tile"><span>Last ${s.form.length}</span><div class="form">${s.form.map(f=>`<i class="${f}">${f}</i>`).join('')}</div></div>`]:[])
+  ...(s.form.length?[`<div class="sqt"><span>Last ${s.form.length}</span><div class="form">${s.form.map(f=>`<i class="${f}">${f}</i>`).join('')}</div></div>`]:[])
  ].join('');
- const pmath=`<div class="mbx">${mathHTML({title:'How '+m.name+'’s worth adds up',putLab:'Put in',putNote:putNote([m]),put:s.base,settled:s.real,open:s.unreal,openN:s.mine.some(b=>b.status==='open'),extra:s.bonus+s.add,fo:s.fo,worthLab:'Worth',worth:s.now,kept:s.pl})}</div>`;
+
  const chart=bp?`<div class="pchart ${cls(s.pl)}"><p class="sub2" style="color:var(--ink)">Worth over time <span class="sm">· dashed line is money in</span></p><svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${bp.area}"/><path class="b" d="${bp.base}"/><path class="l" d="${bp.line}"/></svg><div class="axis2"><span>Start ${money(pp[0].v)}${pp.length>1?' · '+esc(short(pp[0].t)):''}</span><span>Now ${money(s.now)}</span></div></div>`:'';
  const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='wealth'?'To Family Office −'+usd(-a):d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
  const h2h=rv.filter(r=>r.x===m.id||r.y===m.id).map(r=>{const me=r.x===m.id,mw=me?r.xw:r.yw,ow=me?r.yw:r.xw,o=me?r.y:r.x;return `<span class="${mw>ow?'up':mw<ow?'down':''}">vs ${esc(nameOf(o))} ${mw}–${ow}</span>`}).join('');
@@ -1491,7 +1476,7 @@ function personHTML({m,s},i,rv){
   <span class="pwho"><span class="nm">${esc(m.name)}</span><span class="rsub">${s.mine.length?`${s.w}W ${s.l}L${s.s?' '+s.s+'S':''}`:'No picks yet'}<span class="mb"> · worth ${money(s.now)}</span></span></span>
   <span class="wn dk">${money(s.now)}</span><span class="pl ${cls(s.pl)}">${signed(s.pl)}</span><span class="chev" aria-hidden="true">›</span>
  </div></summary>
- <div class="panel">${ptabsHTML(m,s)}<div class="pt-stats"${foTab.has(m.id)?' hidden':''}>${collHTML(m.id)}${pmath}<div class="tiles">${tiles}</div>${chart}${box}
+ <div class="panel">${ptabsHTML(m,s)}<div class="pt-stats"${foTab.has(m.id)?' hidden':''}>${collHTML(m.id)}<div class="sq">${tiles}</div>${chart}${box}
   <div><p class="sub2">Money in</p><div class="chips">${dl||'<span>None yet</span>'}</div></div>
   ${statHTML(m.id)}
   ${nemHTML(m.id)}
@@ -1540,7 +1525,7 @@ function ptabsHTML(m,s){
  return `<div class="ptabs" role="tablist"><button type="button" role="tab" data-ptab="stats" aria-selected="${!on}" class="${on?'':'on'}">Stats</button><button type="button" role="tab" data-ptab="fo" aria-selected="${on}" class="${on?'on':''}">Family Office${amt>0?`<b>${usd(amt)}</b>`:''}</button></div>`;
 }
 function foHTML(m,s){
- const d=foData(m),tile=(lab,val,sub)=>`<div class="tile"><span>${lab}</span><b>${val}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+ const d=foData(m),tile=(lab,val,sub)=>sqTile(lab,val,'',sub?esc(sub):'');
  const wait=d.ready?null:'…';
  const tiles=[tile('Sent in total',wait&&d.casC===0?usd(d.fmC)+'…':usd(d.total),'all time'),
   tile('From Football Mafia',usd(d.fmC),d.fmE.length?d.fmE.length+' payment'+(d.fmE.length===1?'':'s'):'nothing yet'),
@@ -1549,7 +1534,7 @@ function foHTML(m,s){
  const items=[...d.fmE,...d.casE].filter(e=>e.c>0).sort((a,b)=>b.at-a.at);
  const list=items.length?`<ul class="folist">${items.slice(0,15).map(e=>`<li><span><b>${esc(e.title)}</b><small>${[e.sub,e.day?dayName(e.day):short(e.at)].filter(Boolean).map(esc).join(' · ')}</small></span><span class="amt">+${usd(e.c)}</span></li>`).join('')}</ul>${items.length>15?`<p class="fonote">Showing the latest 15 of ${items.length}.</p>`:''}`
   :`<p class="fonote">Nothing yet. ${esc(m.name)}’s first win will start it.</p>`;
- return `<div class="tiles">${tiles}</div><div><p class="sub2">What went in</p>${list}</div><p class="fonote">Football Mafia: half of each pick’s profit above $50 of worth (cash + open picks). Casino: half of every ranked win. <a href="wealth.html">Open the Family Office</a></p>`;
+ return `<div class="sq">${tiles}</div><div><p class="sub2">What went in</p>${list}</div><p class="fonote">Football Mafia: half of each pick’s profit above $50 of worth (cash + open picks). Casino: half of every ranked win. <a href="wealth.html">Open the Family Office</a></p>`;
 }
 const dayName=k=>{const p=k.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2],12)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})};
 function paintFO(id){
@@ -1992,10 +1977,19 @@ function render(){
  $('poolName').textContent=pool?.name||'Soccer Syndicate';
  const pl=t.now-t.potC;
  if(pool)countTo($('sNow'),t.now,money);else $('sNow').textContent='—';
- $('sSum').innerHTML=pool?`<b class="${cls(pl)}">${signed(pl)}</b> profit kept · ${ms.length} player${ms.length===1?'':'s'}`:'';
- $('poolMath').innerHTML=pool?mathHTML({putLab:`Put in by ${ms.length} player${ms.length===1?'':'s'}`,putNote:putNote(ms),putId:'sPot',put:t.potC,settled:t.settled,open:t.openPL,openN:t.openN,extra:t.extra,fo:t.fo,worthLab:'Pool worth',worth:t.now,kept:pl,keptId:'sPl'}):'<div class="mbh">How it adds up</div><div class="mr"><span>No pool yet</span><b></b></div>';
+ /* the pool in squares: put in, total made, Family Office and profit kept, then where the money sits */
+ const pn=putNote(ms);
+ $('poolSq').innerHTML=pool?[
+  sqTile('Put in',money(t.potC),'',pn||`${ms.length} player${ms.length===1?'':'s'}`,'sPot'),
+  sqTile('Total made',signed(pl+t.fo),cls(pl+t.fo)),
+  sqTile('To Family Office',money(t.fo),''),
+  sqTile('Profit kept',signed(pl),cls(pl),'','sPl'),
+  sqTile('Cash not in a pick',money(t.cash),''),
+  sqTile('In open picks',money(t.openV),'',t.openN?`${t.openN} pick${t.openN===1?'':'s'}`:'none right now'),
+  sqTile('If all picks hit',t.openN?money(t.cash+t.openPay):'—',''),
+  sqTile('Slush fund',money(slushBal()),'',owner?'<button class="linkbtn" type="button" data-action="slush">Manage</button>':'')
+ ].join(''):'';
  {const fp=finePrint(),fe=$('finePrint');fe.hidden=!fp.length;fe.innerHTML=fp.map(x=>'* '+esc(x)).join('<br>')}
- $('poolKv').innerHTML=`<div class="mr"><span>Cash not in a pick</span><b>${pool?money(t.cash):'—'}</b></div><div class="mr"><span>If every open pick hits</span><b>${t.openN?money(t.cash+t.openPay):'no open picks'}</b></div><div class="mr"><span>Slush fund${owner?'<button class="linkbtn" type="button" data-action="slush">Manage</button>':''}</span><b>${pool?money(slushBal()):'—'}</b></div>`;
  $('phoneSlush').hidden=$('mngSlush').hidden=!owner;
  lastUpd=Math.max(Number(pool?.updatedAt)||0,0,...bets.map(b=>Number(b.updatedAt)||0),...backs.map(b=>Number(b.at)||0));
  renderPoolChart(t);
