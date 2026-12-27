@@ -320,7 +320,13 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     var moved = Math.round((hold.reduce(function (t, h) { return t + (Number(h.cost) || 0); }, 0) + (Number(fund.cash) || 0)) * 100);
     if (r.owner && moved > 0) $('ownTxt').textContent = (fund.account ? 'The ' + fund.account + ' account' : 'The Family Office account') + ' holds ' + money(moved) + ' at cost (' +
       money(moved - Math.round((Number(fund.cash) || 0) * 100)) + ' invested, ' + money(Math.round((Number(fund.cash) || 0) * 100)) + ' cash' + (fund.cashNote ? ' ' + fund.cashNote : '') + '). ' +
-      (put - moved > 0 ? money(put - moved) + ' more has come in since and is still in the betting money: move it over when you’re ready.' : 'Everything that has come in so far has been moved over.');
+      (function () {
+        // moves happen in $25 lots; whatever is left over carries to the next lot
+        var owed = put - moved, lots = Math.floor(Math.max(0, owed) / 2500) * 2500, carry = owed - lots;
+        if (owed <= 0) return 'Everything that has come in so far has been moved over.';
+        return lots > 0 ? 'Move ' + money(lots) + ' to the Family Office account now (' + (lots / 2500) + ' lot' + (lots === 2500 ? '' : 's') + ' of $25). ' + money(carry) + ' carries over to the next lot.'
+                        : money(owed) + ' is waiting. The next $25 lot is ready once it reaches $25.';
+      })());
     else if (r.owner) $('ownTxt').textContent = put > 0
       ? money(put) + ' has gone to the Family Office so far (' + money(fmT) + ' from Football Mafia, ' + money(casT) + ' from the casino). That real cash is still in the betting money: move it into the Family Office account, then decide what to buy.'
       : 'Nothing to move yet. When wins start coming in, this shows how much real cash to move into the Family Office account.';
