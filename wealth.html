@@ -302,20 +302,20 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
       : '<li><span class="empty">Nothing yet. The first week closes Sunday at 11:59 PM.</span></li>';
     $('ownBox').hidden = !r.owner;
     if (r.owner) {
-      // The account holds what was moved (at cost). Everything that has come in should be there, in $25 lots; the rest
-      // of the real money (board cash, slush fund, casino chips and the house, plus anything not moved yet) sits in Predict.
+      // Robinhood only links Predict and MCP to Sharpe Money, so Sharpe Money is the hub: the games' real money stays
+      // there (Predict only needs cash when a pick is bought) and the Family Office's money moves Sharpe Money -> MCP in $25 lots.
       var cashC = Math.round((Number(fund.cash) || 0) * 100), acct = fund.account || 'the Family Office account';
       var moved = Math.round(hold.reduce(function (t, h) { return t + (Number(h.cost) || 0); }, 0) * 100) + cashC;
       var owed = put - moved, lots = Math.floor(Math.max(0, owed) / 2500) * 2500;
       var pend = ((r.pending && r.pending.rows) || []).reduce(function (a, x) { return a + (+x.cut || 0); }, 0);
       var ac = r.accounts || {}, games = (+ac.boardCash || 0) + (+ac.slush || 0) + (+ac.casinoPlayers || 0) + (+ac.house || 0);
       var txt = [(acct.charAt(0).toUpperCase() + acct.slice(1)) + ' holds ' + money(moved) + ' at cost (' + money(moved - cashC) + ' invested, ' + money(cashC) + ' cash). The Family Office has taken in ' + money(put) + '.'];
-      if (lots > 0) txt.push('Move ' + money(lots) + ' from Predict to ' + acct + ' now (' + (lots / 2500) + ' lot' + (lots === 2500 ? '' : 's') + ' of $25). ' + money(owed - lots) + ' carries over to the next lot.');
-      else if (owed > 0) txt.push(money(owed) + ' is waiting in Predict. The next $25 lot is ready once it reaches $25.');
+      if (lots > 0) txt.push('Move ' + money(lots) + ' from Sharpe Money to ' + acct + ' now (' + (lots / 2500) + ' lot' + (lots === 2500 ? '' : 's') + ' of $25). ' + money(owed - lots) + ' carries over to the next lot.');
+      else if (owed > 0) txt.push(money(owed) + ' is waiting. The next $25 lot is ready once it reaches $25.');
       else if (owed === 0) txt.push('Everything that has come in is in the account.');
-      else txt.push('The account has ' + money(-owed) + ' more than has come in, so nothing needs to move' + (-owed >= 2500 ? ' (or move ' + money(-owed) + ' back to Predict).' : '; the next weeks use it up.'));
+      else txt.push('The account has ' + money(-owed) + ' more than has come in, so nothing needs to move until the Family Office passes ' + money(moved) + '.');
       if (pend > 0) txt.push('About ' + money(pend) + ' more comes in Sunday night.');
-      if (r.accounts) txt.push('Predict should have ' + money(games + owed) + ' in cash, not counting the open picks: board cash ' + money(+ac.boardCash || 0) + ', slush fund ' + money(+ac.slush || 0) + ', casino chips ' + money(+ac.casinoPlayers || 0) + ', house ' + money(+ac.house || 0) + (owed ? (owed > 0 ? ', plus ' : ', minus ') + money(Math.abs(owed)) + ' for the Family Office' : '') + '. Anything above that is your own money.');
+      if (r.accounts) txt.push('The games hold ' + money(games) + ' of real money (board cash ' + money(+ac.boardCash || 0) + ', slush fund ' + money(+ac.slush || 0) + ', casino chips ' + money(+ac.casinoPlayers || 0) + ', house ' + money(+ac.house || 0) + '). Keep at least that much between Sharpe Money and Predict’s cash.');
       $('ownTxt').textContent = txt.join(' ');
     }
   }
