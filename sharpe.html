@@ -23,14 +23,16 @@
 /* Sharpe Money: a private trading desk page. Navy and cream with brass accents; green and red only for gains and losses.
    Serif for headlines and the big numbers, Inter (tabular figures) for everything else. */
 :root{color-scheme:light dark;
- --bg:light-dark(#f5f2ea,#0a0f17);--ink:light-dark(#151a22,#ebe7dd);--mut:light-dark(#5e6572,#97a1b0);
- --card:light-dark(#fffdf8,#111926);--line:light-dark(#e4ded1,#222d3f);--soft:light-dark(#efeadf,#172131);
+ --bg:light-dark(#f6f1e6,#0a0f17);--ink:light-dark(#241c14,#ebe7dd);--mut:light-dark(#6d6050,#97a1b0);
+ --card:light-dark(#fffdf8,#111926);--line:light-dark(#e4d8c3,#222d3f);--soft:light-dark(#f1e9da,#172131);
  --navy:#0f213b;--navy2:#0a1729;--gold:light-dark(#9a7628,#d4b25e);--brass:#c9a54c;--onbrass:#1a1405;
  --up:light-dark(#127a46,#4fc58b);--red:light-dark(#b3261e,#ff6f66);
  --upbg:light-dark(#e1f1e7,#12301f);--downbg:light-dark(#f8e3e1,#3a1b19);
  --c-stock:light-dark(#2b3e5c,#e2d8c3);--c-opt:#c9a54c;--c-crypto:light-dark(#5d6d88,#7f8fa8);--c-ev:#a8794a;--c-cash:light-dark(#9aa1ad,#4f5868);
  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* light mode: cream and espresso with gold (the navy bands turn espresso) */
+:root[data-theme=light]{--navy:#2a2018;--navy2:#211912}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);font-feature-settings:"tnum" 1,"cv11" 1;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -223,7 +225,7 @@ h3{margin:18px 0 8px;font-size:18px}
 .asw button{flex:none;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#dfe6f0;cursor:pointer;text-align:left;font:inherit}
 .asw button b{display:block;font-size:14px;font-weight:650;color:#fff}.asw button i{display:block;font-style:normal;font-size:11.5px;color:#9fb0c6}
 .asw button[aria-selected=true]{background:var(--brass);border-color:var(--brass)}.asw button[aria-selected=true] b,.asw button[aria-selected=true] i{color:var(--onbrass)}
-.asw .av,.shm .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0f213b;border:1.5px solid var(--brass);color:var(--brass);font-weight:700;font-size:13px;flex:none}
+.asw .av,.shm .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--navy);border:1.5px solid var(--brass);color:var(--brass);font-weight:700;font-size:13px;flex:none}
 .remind{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(201,165,76,.12);border:1px solid rgba(201,165,76,.45);border-radius:12px;padding:10px 12px;color:#f3ead2;font-size:14px}
 .mine{display:grid;gap:16px}
 .steps{margin:0 0 8px;padding-left:20px;display:grid;gap:6px;font-size:14px}

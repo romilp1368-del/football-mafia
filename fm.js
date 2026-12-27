@@ -54,8 +54,37 @@
     LS.set('fm-app', a.getAttribute('data-app'));
     if (a.getAttribute('aria-current') === 'page') e.preventDefault();
   }, true);
-  // light or dark mode, picked on the Sharpe Money page; both tabs follow it
+  // light or dark mode, remembered on this device; every page follows it
   try { var th = LS.get('fm-theme'); if (LS.get('fm-theme-v2') !== '1') { th = 'dark'; LS.set('fm-theme', 'dark'); LS.set('fm-theme-v2', '1'); } document.documentElement.setAttribute('data-theme', th === 'light' ? 'light' : 'dark'); } catch (e) {}
+  /* the light / dark switch in every page's header (Sharpe Money keeps its own button); remembered on this device.
+     Light is cream and espresso with gold, dark is navy with brass. Pages that draw charts listen for 'fm-theme'. */
+  var TH_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var TH_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+  function curTheme() { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function themeLabel() { return curTheme() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'; }
+  function themeBtn() {
+    return '<button type="button" class="fm-theme" data-fm-theme aria-label="' + themeLabel() + '" title="' + themeLabel() + '">' + (curTheme() === 'light' ? TH_MOON : TH_SUN) + '</button>';
+  }
+  function themeColor() {
+    var m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
+    if (!m.getAttribute('data-dark')) m.setAttribute('data-dark', m.getAttribute('content') || '#0b1628');
+    m.setAttribute('content', curTheme() === 'light' ? '#2a2018' : m.getAttribute('data-dark'));
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    LS.set('fm-theme', curTheme()); LS.set('fm-theme-v2', '1');
+    document.querySelectorAll('[data-fm-theme]').forEach(function (b) {
+      b.innerHTML = curTheme() === 'light' ? TH_MOON : TH_SUN; b.setAttribute('aria-label', themeLabel()); b.setAttribute('title', themeLabel());
+    });
+    themeColor();
+    try { window.dispatchEvent(new CustomEvent('fm-theme', { detail: curTheme() })); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-fm-theme]') : null;
+    if (b) setTheme(curTheme() === 'light' ? 'dark' : 'light');
+  });
+  window.addEventListener('storage', function (e) { if (e.key === 'fm-theme' && e.newValue && e.newValue !== curTheme()) setTheme(e.newValue); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', themeColor); else themeColor();
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var clone = function (o) { return o == null ? o : JSON.parse(JSON.stringify(o)); };
   var $ = function (id) { return document.getElementById(id); };
@@ -796,8 +825,10 @@
       '.fm-get:not([hidden]){display:inline-flex}' +
       '.fm-get{align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;margin-left:auto;border-radius:999px;border:1px solid rgba(201,165,76,.6);background:rgba(201,165,76,.14);color:#f0d998;font:600 14px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}' +
       '.fm-get svg{width:17px;height:17px;flex:none}.fm-get:hover{background:rgba(201,165,76,.26);color:#fff}.fm-get:active{transform:scale(.97)}.fm-get:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
-      '@media (max-width:560px){.fm-apps-row>.fm-get,#appsSlot>.fm-get{order:2}.fm-apps-row>.fm-apps,#appsSlot>.fm-apps{order:3}}' +
-      'body[data-layout=phone] .fm-apps-row>.fm-get,body[data-layout=phone] #appsSlot>.fm-get{order:2}body[data-layout=phone] .fm-apps-row>.fm-apps,body[data-layout=phone] #appsSlot>.fm-apps{order:3}' +
+      '@media (max-width:560px){.fm-apps-row>.fm-get,#appsSlot>.fm-get,.fm-apps-row>.fm-theme,#appsSlot>.fm-theme{order:2}.fm-apps-row>.fm-apps,#appsSlot>.fm-apps{order:3}}' +
+      '.fm-theme{flex:none;width:40px;height:40px;margin-left:auto;padding:0;border:0;border-radius:50%;display:inline-grid;place-items:center;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:#e9dcbd;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}.fm-get:not([hidden])+.fm-theme{margin-left:0}.fm-theme svg{width:18px;height:18px}.fm-theme:hover{background:rgba(255,255,255,.1);color:#fff}.fm-theme:active{transform:scale(.95)}.fm-theme:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
+      'body[data-layout=phone] .fm-apps-row>.fm-theme,body[data-layout=phone] #appsSlot>.fm-theme{order:2}body[data-layout=phone] .fm-apps-row>.fm-get,body[data-layout=phone] #appsSlot>.fm-get{order:2}body[data-layout=phone] .fm-apps-row>.fm-apps,body[data-layout=phone] #appsSlot>.fm-apps{order:3}' +
+      '@media (max-width:560px){body #appsSlot{column-gap:6px}}@media (max-width:430px){.fm-get{padding:0 12px}.fm-get svg{display:none}.fm-theme{width:38px;height:38px}}' +
       '@media (max-width:370px){.fm-get{padding:0 12px;font-size:13px}.fm-get svg{display:none}}' +
       '.fmg-get{display:flex;justify-content:center;margin:16px 0 0}.fmg-get .fm-get{margin:0}.fmg-get:has(>.fm-get[hidden]){display:none}' +
       '#fmGetDlg{border:0;padding:0;margin:auto;width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;border-radius:22px;background:linear-gradient(180deg,#12253f,#0b1829);color:#e9eef6;box-shadow:0 30px 80px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(201,165,76,.32);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;letter-spacing:0}' +
@@ -958,11 +989,11 @@
     };
     var chipIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3v3.6M12 17.4V21M3 12h3.6M17.4 12H21M5.6 5.6l2.6 2.6M15.8 15.8l2.6 2.6M18.4 5.6l-2.6 2.6M8.2 15.8l-2.6 2.6"/></svg>';
     var vault = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9.5 21v-7M14.5 21v-7M2.5 10 12 3.5 21.5 10z"/></svg>';
-    return '<nav class="fm-apps" aria-label="Switch between Football Mafia, Sharpe Money, Casino and Family Office">' +
+    return '<nav class="fm-apps" aria-label="Switch between Football Mafia, Sharpe Money, Casino and Syndicate Fund">' +
       tab('board', './', ball, 'Football<span class="fm-l2"> Mafia</span>') +
       tab('sharpe', 'sharpe.html', up, 'Sharpe<span class="fm-l2"> Money</span>', active === 'sharpe' ? '' : '<span class="fm-nb" id="fmAppBadge" hidden></span>') +
       tab('casino', 'casino.html', chipIc, 'Casino') +
-      tab('wealth', 'wealth.html', vault, 'Family<span class="fm-l2"> Office</span>') +
+      tab('wealth', 'wealth.html', vault, '<span class="fm-l2">Syndicate </span>Fund') +
       '</nav>';
   }
   function paintSharpe() {
@@ -980,7 +1011,7 @@
     }
     if (row && row.dataset.on !== String(on)) {
       row.dataset.on = String(on);
-      row.innerHTML = brand() + (on ? appSwitch('board') : '') + getAppBtn();
+      row.innerHTML = brand() + (on ? appSwitch('board') : '') + getAppBtn() + themeBtn();
       try { window.dispatchEvent(new Event('resize')); } catch (e) {}
     }
     if (!on && LS.get('fm-app') === 'sharpe') LS.set('fm-app', 'board');
@@ -1045,5 +1076,5 @@
 
   window.FM = Object.freeze({ hydrate: hydrate, logout: logout, session: function () { return S ? clone(S) : null; },
     rpc: function (fn, args) { return rpc(fn, args, 1); }, onReady: onReady, appSwitch: appSwitch, brand: brand,
-    getAppBtn: getAppBtn, getApp: getApp });
+    getAppBtn: getAppBtn, getApp: getApp, themeBtn: themeBtn, setTheme: setTheme, sync: function () { schedule(pulling ? 500 : 0); } });
 })();

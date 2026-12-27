@@ -19,7 +19,7 @@
 <script src="config.js"></script>
 <script src="fm.js"></script>
 <style>
-/* Casino: a private card room. Always dark: navy-black room, green baize, brass trim. Play chips only. */
+/* Casino: a private card room. Dark by default (light mode at the end): navy-black room, green baize, brass trim. Play chips only. */
 :root{color-scheme:dark;
  --bg:#070b12;--panel:#0d1421;--line:rgba(212,178,94,.16);--line2:rgba(255,255,255,.07);
  --ink:#efe9dc;--mut:#8f99a8;--gold:#d4b25e;--goldhi:#f3dc9a;
@@ -350,6 +350,39 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
 .chat .m b{color:var(--ink)}
 .chat .m.me{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
 .tstat{color:var(--ink)}
+
+/* ---------- light mode (picked with the switch in the header): a cream room with white panels, espresso text and
+   gold. The header is an espresso band, and the felt tables keep the dark room's own colors. ---------- */
+:root[data-theme=light]{color-scheme:light;
+ --bg:#f6f1e6;--panel:#fffdf8;--line:#e4d8c3;--line2:#ece3d3;
+ --ink:#241c14;--mut:#6d6050;--gold:#9a7424;--goldhi:#7f5d14;--up:#17804b;--red:#b3261e}
+:root[data-theme=light] body{background:var(--bg)}
+:root[data-theme=light] .top{position:relative;background:#2a2018;margin-bottom:18px;padding-bottom:2px;
+ --ink:#f6efe2;--mut:#cbbda8;--gold:#d9b867;--goldhi:#f0d58e;--line:rgba(217,184,103,.25);--line2:rgba(255,255,255,.1);--up:#7fe0aa;--red:#ff8a80;color:var(--ink)}
+:root[data-theme=light] .top::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 380px at 85% -40%,rgba(201,165,76,.26),transparent 60%);pointer-events:none}
+:root[data-theme=light] .top>.wrap{position:relative}
+:root[data-theme=light] .table,:root[data-theme=light] .lv{--ink:#efe9dc;--mut:#8f99a8;--gold:#d4b25e;--goldhi:#f3dc9a;--line:rgba(212,178,94,.16);--line2:rgba(255,255,255,.07);--up:#5fd39a;--red:#ff7b72;color:#efe9dc}
+:root[data-theme=light] .table{box-shadow:0 0 0 1px rgba(243,220,154,.55),0 0 0 7px #3a2a1a,0 0 0 8px rgba(165,124,35,.45),0 22px 40px -20px rgba(36,28,20,.6),inset 0 0 60px rgba(0,0,0,.45)}
+:root[data-theme=light] .panel{background:var(--panel);box-shadow:0 10px 24px -20px rgba(36,28,20,.45)}
+:root[data-theme=light] .ph2 h2{color:var(--ink)}
+:root[data-theme=light] .games{background:#efe7d8}
+:root[data-theme=light] .modes button{background:var(--panel)}
+:root[data-theme=light] .modes button b{color:var(--ink)}
+:root[data-theme=light] .modes button[aria-pressed=true]{border-color:#c9a54c;background:#fbf3df;box-shadow:inset 0 0 0 1px rgba(201,165,76,.3)}
+:root[data-theme=light] .modes button[aria-pressed=true] b{color:var(--goldhi)}
+:root[data-theme=light] .modes button:not([aria-pressed=true]):hover{background:#f7f0e2}
+:root[data-theme=light] .btn,:root[data-theme=light] .ico{border-color:var(--line);background:var(--panel);color:var(--ink)}
+:root[data-theme=light] .btn.gold{background:linear-gradient(180deg,#e7cc7f,#b48c3c);border-color:transparent;color:#1a1405}
+:root[data-theme=light] .table .btn:not(.gold),:root[data-theme=light] .table .ico{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#efe9dc}
+:root[data-theme=light] .seg{background:#f1e9da}
+:root[data-theme=light] .seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(36,28,20,.14)}
+:root[data-theme=light] .lb .rk{background:#f1e9da}
+:root[data-theme=light] .chat .m{background:#f6f0e4}
+:root[data-theme=light] .chat .m.me{background:#efe4cf;border-color:#e1d2b5}
+:root[data-theme=light] .chatform input,:root[data-theme=light] .addrow select,:root[data-theme=light] .addrow input{background:#fff;border-color:var(--line)}
+:root[data-theme=light] .addrow select option{background:#fff}
+:root[data-theme=light] .foot{color:var(--mut)}
+:root[data-theme=light] .feed li.new{animation:none}
 </style>
 </head>
 <body>
@@ -574,7 +607,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
      <div class="seg" role="group" aria-label="Leaderboard period" id="lbPick"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button><button type="button" data-p="with" aria-pressed="false">Incl. taken out</button></div>
     </div>
     <ul class="lb" id="lb"></ul>
-    <p class="lbnote" id="lbNote">Profit from the $25 start, after the Family Office</p>
+    <p class="lbnote" id="lbNote">Profit from the $25 start, after the Syndicate Fund</p>
    </section>
    <section class="panel" id="admin" hidden>
     <div class="ph2"><h2>Chips</h2><span class="mut" style="font-size:12.5px">Only you see this</span></div>
@@ -617,7 +650,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
   var DENOMS = PRACTICE ? [10, 100, 500, 1000] : [1, 5, 10, 25];
   if (PRACTICE) chip = 100;
 
-  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = (FM.brand ? FM.brand() : '') + FM.appSwitch('casino') + (FM.getAppBtn ? FM.getAppBtn() : ''); } catch (e) {}
+  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = (FM.brand ? FM.brand() : '') + FM.appSwitch('casino') + (FM.getAppBtn ? FM.getAppBtn() : '') + (FM.themeBtn ? FM.themeBtn() : ''); } catch (e) {}
 
   /* ---------- cards ---------- */
   var SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -775,7 +808,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     if (!holdChips) countTo($('myChips'), Number(st.me.chips));
     $('house').textContent = PRACTICE ? 'Unlimited' : money(st.house.chips);
     $('houseNote').textContent = PRACTICE ? 'Fun table' : Number(st.house.free) < 20 ? 'Running low' : 'Bank';
-    // profit counts from the $25 start, after what the Family Office has taken on Sunday nights
+    // profit counts from the $25 start, after what the Syndicate Fund has taken on Sunday nights
     var al = PRACTICE ? (Number(st.me.all) || 0) : Math.round(((Number(st.me.all) || 0) - (Number(st.me.wealth) || 0)) * 100) / 100;
     if (!PRACTICE) $('allLab').textContent = 'Profit';
     $('myAll').textContent = al ? signed(al) : '$0';
@@ -784,9 +817,9 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     if (PRACTICE) { $('pxClaim').hidden = !st.claim; $('pxNext').hidden = !!st.claim; }
     if (!PRACTICE && st.me.left != null) {
       var lf = Number(st.me.left), wg = Number(st.me.weekGain) || 0, wc = Number(st.me.weekCut) || 0;
-      // Sunday night the Family Office takes half of what a player is up that week (casino and picks together); wins pay in full
+      // Sunday night the Syndicate Fund takes half of what a player is up that week (casino and picks together); wins pay in full
       $('balNote').textContent = (lf > 0 ? lf + ' of ' + (st.me.limit || 10) + ' rounds left today' : 'No rounds left today · resets at midnight') +
-        (wc > 0 ? ' · up ' + money(wg) + ' this week, ' + money(wc) + ' goes to the Family Office Sunday night' : ' · Sunday night, half of what you’re up that week goes to the Family Office');
+        (wc > 0 ? ' · up ' + money(wg) + ' this week, ' + money(wc) + ' goes to the Syndicate Fund Sunday night' : ' · Sunday night, half of what you’re up that week goes to the Syndicate Fund');
     }
     $('myRank').textContent = PRACTICE ? 'From $10,000' : rank >= 0 ? 'Rank ' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
     if (!PRACTICE && (!XF || Number(XF.chips) !== Number(st.me.chips))) xfLoad();
@@ -794,7 +827,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
   }
   function ago(t) { var m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
   // P/L counts from the $25 start (chips added are profit, chips taken back come off); "Incl. taken out" adds those back
-  // profit = round results minus what the Family Office took on Sunday nights; "This week" is before Sunday's half
+  // profit = round results minus what the Syndicate Fund took on Sunday nights; "This week" is before Sunday's half
   function profitOf(r) { return Math.round(((Number(r.all) || 0) - (Number(r.fo) || 0)) * 100) / 100; }
   function lbVal(r) { return period === 'with' ? profitOf(r) + (Number(r.out) || 0) : period === 'week' ? Number(r.week) || 0 : profitOf(r); }
   function paintBoard() {
@@ -805,7 +838,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
       return '<li class="' + (S && r.m === S.member ? 'me' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.name) + '</span>' +
         '<span class="r"><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : '') + '">' + (n ? signed(n) : '$0') + '</b><small>' + money(r.chips) + ' balance' + (out > 0 ? ' · ' + money(out) + ' taken out' : '') + '</small></span></li>';
     }).join('');
-    $('lbNote').textContent = PRACTICE ? 'Everyone starts at $10,000 · $500 a day' : period === 'with' ? 'Profit plus chips taken out' : period === 'week' ? 'This week so far · Sunday night, half of anyone’s gain goes to the Family Office' : 'Profit from the $25 start, after the Family Office';
+    $('lbNote').textContent = PRACTICE ? 'Everyone starts at $10,000 · $500 a day' : period === 'with' ? 'Profit plus chips taken out' : period === 'week' ? 'This week so far · Sunday night, half of anyone’s gain goes to the Syndicate Fund' : 'Profit from the $25 start, after the Syndicate Fund';
   }
   $('lbPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-p]'); if (!b) return;

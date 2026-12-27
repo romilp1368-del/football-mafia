@@ -19,7 +19,7 @@
 <script src="config.js"></script>
 <script src="fm.js"></script>
 <style>
-/* Family Office: half of every win, set aside to grow. Always dark: navy vault, brass trim. */
+/* Syndicate Fund: half of every win, set aside to grow. Dark by default (light mode at the end): navy vault, brass trim. */
 :root{color-scheme:dark;
  --bg:#070b12;--panel:#0d1421;--line:rgba(212,178,94,.16);--line2:rgba(255,255,255,.07);
  --ink:#efe9dc;--mut:#8f99a8;--gold:#d4b25e;--goldhi:#f3dc9a;--up:#5fd39a;--red:#ff7b72;
@@ -76,6 +76,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
 .feed .src{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font:600 10.5px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;vertical-align:1px;border:1px solid var(--line);color:var(--mut)}
 .empty{color:var(--mut);margin:0}
 .rules p{margin:0 0 8px;color:#cfd5de}
+.owntxt{color:#cfd5de}
 .rules p:last-child{margin:0}
 .own{border-color:rgba(212,178,94,.45);background:linear-gradient(180deg,rgba(212,178,94,.08),transparent)}
 .sk{display:block;height:14px;margin:8px 0;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:sk 1.3s ease-in-out infinite}
@@ -85,11 +86,36 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
 @keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fade,.sk{animation:none}}
 .gchart svg{display:block;width:100%;height:170px}
+.views{display:flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:var(--panel);width:max-content;max-width:100%}
+.views button{border:0;background:none;color:var(--mut);font:600 14px/1 var(--sans);padding:0 16px;min-height:38px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.views button[aria-selected=true]{background:linear-gradient(180deg,#e2c574,#b9933f);color:#1a1405}
+main[data-view=yield]>:not([data-v=yield]):not(.views){display:none}
+main:not([data-view=yield])>[data-v=yield]{display:none}
+.yt{margin:4px 0 12px}
 .axis{display:flex;justify-content:space-between;color:var(--mut);font-size:12.5px;margin-top:4px}
 .letter select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 10px;font:600 14px/1 var(--sans)}
 .letter #lBody p{margin:0 0 10px;color:#d8dde5;font:400 16px/1.6 var(--serif)}
 .letter #lBody p.sig{color:var(--gold);font-style:italic;margin-top:14px}
 .letter #lBody h3{font:600 22px/1.2 var(--serif);margin:2px 0 10px}
+
+/* ---------- light mode (picked with the switch in the header): cream page, white panels, espresso text and gold;
+   the header is an espresso band like the board's ---------- */
+:root[data-theme=light]{color-scheme:light;
+ --bg:#f6f1e6;--panel:#fffdf8;--line:#e4d8c3;--line2:#ece3d3;
+ --ink:#241c14;--mut:#6d6050;--gold:#9a7424;--goldhi:#7f5d14;--up:#17804b;--red:#b3261e}
+:root[data-theme=light] body{background:var(--bg)}
+:root[data-theme=light] .gchart{--gline:#a57c23;--gfill:#c9a54c}
+:root[data-theme=light] .top{position:relative;background:#2a2018;margin-bottom:18px;padding-bottom:4px;
+ --ink:#f6efe2;--mut:#cbbda8;--gold:#d9b867;--goldhi:#f0d58e;--line:rgba(217,184,103,.25);--line2:rgba(255,255,255,.1);--up:#7fe0aa;--red:#ff8a80;color:var(--ink)}
+:root[data-theme=light] .top::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 380px at 85% -40%,rgba(201,165,76,.26),transparent 60%);pointer-events:none}
+:root[data-theme=light] .top>.wrap{position:relative}
+:root[data-theme=light] .tile,:root[data-theme=light] .panel{box-shadow:0 10px 24px -20px rgba(36,28,20,.4)}
+:root[data-theme=light] tr.mine td{color:var(--ink);font-weight:600}
+:root[data-theme=light] .insum,:root[data-theme=light] .rules p,:root[data-theme=light] .owntxt{color:#4a3f33}
+:root[data-theme=light] .letter #lBody p{color:#3a3027}
+:root[data-theme=light] .days button.on{background:#f8efd9;border-color:#d6b56a;color:var(--goldhi)}
+:root[data-theme=light] .own{border-color:#d6b56a;background:linear-gradient(180deg,#fbf3df,var(--panel))}
+:root[data-theme=light] .sk{background:linear-gradient(90deg,#efe7d8,#e4d9c6,#efe7d8);background-size:200% 100%}
 </style>
 </head>
 <body>
@@ -98,7 +124,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   <div class="nav"><span id="appsSlot"></span></div>
   <div class="hero">
    <div>
-    <div class="lab" id="wName">Family Office</div>
+    <div class="lab" id="wName">Syndicate Fund</div>
     <div class="big" id="wTotal">—</div>
     <div class="note" id="wNote">Half of each player’s winning week, set aside to grow</div>
    </div>
@@ -106,7 +132,20 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   </div>
  </div>
 </header>
-<main class="wrap">
+<main class="wrap" id="wMain">
+ <div class="views" role="tablist" aria-label="View" id="views" hidden><button type="button" role="tab" data-view="fund" aria-selected="true">Syndicate Fund</button><button type="button" role="tab" data-view="yield" aria-selected="false">Cash yield</button></div>
+
+ <section class="panel" id="yieldBox" data-v="yield">
+  <div class="ph"><h2>Cash yield</h2><span>Interest on the games’ spare cash</span></div>
+  <div class="tiles yt">
+   <div class="tile"><span>Cash earning</span><b id="yCash">—</b><small id="yCashN"></small></div>
+   <div class="tile"><span>Rate</span><b id="yApy">—</b><small>a year, paid monthly</small></div>
+   <div class="tile"><span>Earned so far</span><b id="yEarned">—</b><small>all of it to the casino house</small></div>
+   <div class="tile"><span>On pace for</span><b id="yPace">—</b><small id="yPaceN"></small></div>
+  </div>
+  <p class="insum" id="ySum"></p>
+  <ul class="feed" id="yList"></ul>
+ </section>
  <div class="tiles fade">
   <div class="tile"><span>Value per share</span><b id="tNav"><i class="sk" style="width:90px"></i></b><small id="tNavN">Started at $1.0000</small></div>
   <div class="tile"><span>Return since start</span><b id="tRet"><i class="sk" style="width:70px"></i></b><small id="tRetN">Since Dec 21, 2026</small></div>
@@ -129,7 +168,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
 
  <section class="panel own fade" id="ownBox" hidden>
   <div class="ph"><h2>Set the cash aside</h2><span>Only you see this</span></div>
-  <p class="empty" id="ownTxt" style="color:#cfd5de"></p>
+  <p class="empty owntxt" id="ownTxt"></p>
  </section>
 
  <section class="panel fade">
@@ -159,7 +198,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   <p><b>Where the half comes from:</b> whichever side made the money. Up only in the casino, it comes off your chips; up only on picks, it comes off your board cash; up on both, it comes off both in proportion.</p>
   <p><b>Started Dec 21, 2026.</b> Everything taken under the earlier rules (half of each win, the $50 floor and the 25% catch-up) was given back, and the first week was worked out under this rule.</p>
   <p><b>Shares:</b> money that comes in buys shares at that day’s value per share, which started at $1.00. When the investments grow, the value per share grows, so everyone gains in proportion to what they put in and when.</p>
-  <p>It happens automatically and comes out of profit, not the pot: the Football Mafia pot still shows the money everyone put in, and your profit is what you made after the Family Office’s half. Your weekly statement shows it as one line, “Family Office”.</p>
+  <p>It happens automatically and comes out of profit, not the pot: the Football Mafia pot still shows the money everyone put in, and your profit is what you made after the Syndicate Fund’s half. Your weekly statement shows it as one line, “Syndicate Fund”.</p>
  </section>
 </main>
 <script>
@@ -174,7 +213,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   var dayLab = function (ymd) { var p = ymd.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }); };
   var S = null, busy = false;
 
-  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = (FM.brand ? FM.brand() : '') + FM.appSwitch('wealth') + (FM.getAppBtn ? FM.getAppBtn() : ''); } catch (e) {}
+  try { if (window.FM && FM.appSwitch) $('appsSlot').innerHTML = (FM.brand ? FM.brand() : '') + FM.appSwitch('wealth') + (FM.getAppBtn ? FM.getAppBtn() : '') + (FM.themeBtn ? FM.themeBtn() : ''); } catch (e) {}
 
   // count a number up to its value (skipped for people who ask for less motion)
   function countTo(el, to, fmt) {
@@ -225,8 +264,41 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   /* The fund: every amount that comes in buys shares at the value per share (NAV) of that moment. The NAV history lives
      in fo/main {nav, navs:[{at, nav}], holdings:[{sym, shares, cost, value}], cash}; until anything is bought it doesn't
      exist and the NAV is $1.00, so shares = dollars. Value per member = shares x current NAV. */
+  /* ---------- Cash yield: the games' spare cash waits in Robinhood (Bank) and earns interest; the interest goes into
+     the casino house. fo/main.bank = {account, cash, at, apy, keep, since}; fo/main.interest = [{at, amount, ref}] ---------- */
+  function paintYield(r) {
+    var fund = r.fund || {}, b = fund.bank || {}, list = (Array.isArray(fund.interest) ? fund.interest : []).slice().sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+    var apy = Number(b.apy) || 3.35, keep = Number(b.keep) || 200, cashC = Math.round((Number(b.cash) || 0) * 100);
+    var earned = list.reduce(function (a, x) { return a + Math.round((Number(x.amount) || 0) * 100); }, 0);
+    var yr = Math.round(cashC * apy / 100), last = list.length ? Number(list[0].at) || 0 : Number(b.since) || 0;
+    var built = last ? Math.max(0, Math.round(cashC * apy / 100 * (Date.now() - last) / (365 * 864e5))) : 0;
+    $('yApy').textContent = apy.toFixed(2) + '%';
+    var ready = !!b.account;
+    $('yCash').textContent = ready ? usd(cashC) : '—';
+    $('yCashN').textContent = ready && b.at ? 'as of ' + day(Number(b.at)) : 'once the Bank account is set up';
+    $('yEarned').textContent = usd(earned);
+    $('yPace').textContent = ready ? usd(Math.round(yr / 12)) + ' a month' : '—';
+    $('yPaceN').textContent = ready ? 'about ' + usd(yr) + ' a year' : '';
+    var txt = 'Predict keeps about ' + usd(keep * 100) + ' for buying picks. The rest of the games’ money (everyone’s Football Mafia cash, the slush fund, casino chips and the house) waits in a Robinhood account that pays ' + apy.toFixed(2) + '% a year. Robinhood pays the interest once a month, and all of it goes into the casino house.';
+    if (ready && built >= 1) txt += ' About ' + usd(built) + ' has built up since ' + (list.length ? 'the last payment' : 'it started') + '.';
+    if (!ready) txt = 'Starts once the spare cash moves into the Bank account. ' + txt;
+    $('ySum').textContent = txt;
+    $('yList').innerHTML = list.length ? list.map(function (x) {
+      return '<li><div><b>Interest</b><small>' + esc(day(Number(x.at) || 0)) + ' · to the casino house</small></div><span class="amt">+' + usd(Math.round((Number(x.amount) || 0) * 100)) + '</span></li>';
+    }).join('') : '<li><div><small>No interest paid yet. The first payment comes at the end of the first month.</small></div><span></span></li>';
+  }
+  function setView(v) {
+    v = v === 'yield' ? 'yield' : 'fund';
+    var m = $('wMain'); if (m) m.dataset.view = v;
+    document.querySelectorAll('#views [data-view]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.view === v)); });
+    try { history.replaceState(null, '', v === 'yield' ? '#yield' : location.pathname + location.search); } catch (e) {}
+  }
+  $('views').addEventListener('click', function (e) { var b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+  setView('fund');
+
   function render(r) {
     LAST = r;
+    try { var hasY = !!(r.fund && r.fund.bank && r.fund.bank.account); $('views').hidden = !hasY; if (!hasY) setView('fund'); else paintYield(r); } catch (e) { console.warn(e); }
     var fund = r.fund || {}, navs = (Array.isArray(fund.navs) ? fund.navs : []).slice().sort(function (a, b) { return a.at - b.at; });
     var navAt = function (t) { var v = 1; for (var i = 0; i < navs.length; i++) { if (Number(navs[i].at) <= t) v = Number(navs[i].nav) || v; } return v; };
     var nav = Number(fund.nav) || (navs.length ? Number(navs[navs.length - 1].nav) : 1) || 1;
@@ -291,7 +363,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     var W = 600, H = 170, maxV = Math.max(1, Math.max.apply(null, pts.map(function (p) { return p[1]; })) * 1.12);
     var X = function (t) { return ((t - t0) / (tN - t0)) * W; }, Y = function (v) { return H - 6 - (v / maxV) * (H - 16); };
     var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
-    $('gChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Fund value over time"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4b25e" stop-opacity=".28"/><stop offset="1" stop-color="#d4b25e" stop-opacity="0"/></linearGradient></defs><path d="' + line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" fill="url(#gg)"/><path d="' + line + '" fill="none" stroke="#e7cf8f" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>';
+    $('gChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Fund value over time"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gfill,#d4b25e)" stop-opacity=".28"/><stop offset="1" style="stop-color:var(--gfill,#d4b25e)" stop-opacity="0"/></linearGradient></defs><path d="' + line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" fill="url(#gg)"/><path d="' + line + '" fill="none" style="stroke:var(--gline,#e7cf8f)" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>';
     $('gFrom').textContent = day(t0);
     $('gNote').textContent = 'Fund value · ' + money(value) + ' now';
     // investments
@@ -316,19 +388,34 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     if (r.owner) {
       // Predict holds the games' real money (board cash, slush fund, casino chips, the house) and MCP holds the Family
       // Office. Robinhood only links each of them to Sharpe Money, so Sharpe Money is just the escrow money passes through:
-      // the Family Office's money goes Predict -> Sharpe Money -> MCP, in $25 lots.
-      var cashC = Math.round((Number(fund.cash) || 0) * 100), acct = fund.account || 'the Family Office account';
-      var moved = Math.round(hold.reduce(function (t, h) { return t + (Number(h.cost) || 0); }, 0) * 100) + cashC;
+      // the fund's money comes in from the games in $25 lots: from Bank if one is ever set up (one transfer),
+      // otherwise Predict -> Sharpe Money -> the fund's account. What has arrived = holdings at cost + cash (as fm.fo_sync).
+      var cashC = Math.round((Number(fund.cash) || 0) * 100), acct = fund.account || 'the Syndicate Fund account';
+      var cost = Math.round(hold.reduce(function (t, h) { return t + (Number(h.cost) || 0); }, 0) * 100);
+      var moved = cost + cashC;
       var owed = put - moved, lots = Math.floor(Math.max(0, owed) / 2500) * 2500;
       var pend = ((r.pending && r.pending.rows) || []).reduce(function (a, x) { return a + (+x.cut || 0); }, 0);
       var ac = r.accounts || {}, games = (+ac.boardCash || 0) + (+ac.slush || 0) + (+ac.casinoPlayers || 0) + (+ac.house || 0);
-      var txt = [(acct.charAt(0).toUpperCase() + acct.slice(1)) + ' holds ' + money(moved) + ' at cost (' + money(moved - cashC) + ' invested, ' + money(cashC) + ' cash). The Family Office has taken in ' + money(put) + '.'];
-      if (lots > 0) txt.push('Move ' + money(lots) + ' from Predict to ' + acct + ' through Sharpe Money (Predict to Sharpe Money, then Sharpe Money to ' + acct + '): ' + (lots / 2500) + ' lot' + (lots === 2500 ? '' : 's') + ' of $25. ' + money(owed - lots) + ' carries over to the next lot.');
-      else if (owed > 0) txt.push(money(owed) + ' is waiting in Predict. The next $25 lot is ready once it reaches $25.');
+      var bank = fund.bank || {}, hasBank = !!bank.account, from = hasBank ? 'Bank' : 'Predict';
+      var Acct = acct.charAt(0).toUpperCase() + acct.slice(1);
+      var txt = [Acct + ' holds ' + money(cost + cashC) + ' at cost (' + money(cost) + ' invested, ' + money(cashC) + ' cash). The Syndicate Fund has taken in ' + money(put) + '.'];
+      if (lots > 0) txt.push(hasBank ? 'Move ' + money(lots) + ' from Bank to ' + acct + ': ' + (lots / 2500) + ' lot' + (lots === 2500 ? '' : 's') + ' of $25. ' + money(owed - lots) + ' carries over to the next lot.'
+                                   : 'Move ' + money(lots) + ' from Predict to ' + acct + ' through Sharpe Money (Predict to Sharpe Money, then Sharpe Money to ' + acct + '): ' + (lots / 2500) + ' lot' + (lots === 2500 ? '' : 's') + ' of $25. ' + money(owed - lots) + ' carries over to the next lot.');
+      else if (owed > 0) txt.push(money(owed) + ' is waiting in ' + from + '. The next $25 lot is ready once it reaches $25.');
       else if (owed === 0) txt.push('Everything that has come in is in the account.');
       else txt.push('The account has ' + money(-owed) + ' more than has come in, so nothing needs to move; the next weeks use it up.');
       if (pend > 0) txt.push('About ' + money(pend) + ' more comes in Sunday night.');
-      if (r.accounts) txt.push('Predict should have ' + money(games + owed) + ' in cash, not counting the open picks: board cash ' + money(+ac.boardCash || 0) + ', slush fund ' + money(+ac.slush || 0) + ', casino chips ' + money(+ac.casinoPlayers || 0) + ', house ' + money(+ac.house || 0) + (owed ? (owed > 0 ? ', plus ' : ', minus ') + money(Math.abs(owed)) + ' for the Family Office' : '') + '. Anything above that is your own money.');
+      var parts = 'board cash ' + money(+ac.boardCash || 0) + ', slush fund ' + money(+ac.slush || 0) + ', casino chips ' + money(+ac.casinoPlayers || 0) + ', house ' + money(+ac.house || 0);
+      if (r.accounts && hasBank) {
+        var keepC = Math.round((Number(bank.keep) || 200) * 100), should = Math.max(0, games - keepC) + Math.max(0, owed);
+        txt.push('Predict keeps about ' + money(keepC) + ' of the games’ money for buying picks; anything else in Predict is your own. Bank should hold ' + money(should) + ': the games’ ' + money(games) + ' (' + parts + ') minus what Predict keeps' + (owed > 0 ? ', plus ' + money(owed) + ' still owed to the fund' : '') + '.');
+        if (bank.at) {
+          var bc = Math.round((Number(bank.cash) || 0) * 100), dif = should - bc;
+          txt.push('Bank had ' + money(bc) + ' on ' + day(Number(bank.at)) + (Math.abs(dif) >= 5000 ? (dif > 0 ? ', so ' + money(Math.floor(dif / 100) * 100) + ' should move from Predict to Bank through Sharpe Money.' : ', so ' + money(Math.floor(-dif / 100) * 100) + ' should move from Bank to Predict through Sharpe Money.') : ', which is close enough.'));
+        }
+      } else if (r.accounts) {
+        txt.push('Predict should have ' + money(games + owed) + ' in cash, not counting the open picks: board cash ' + money(+ac.boardCash || 0) + ', slush fund ' + money(+ac.slush || 0) + ', casino chips ' + money(+ac.casinoPlayers || 0) + ', house ' + money(+ac.house || 0) + (owed ? (owed > 0 ? ', plus ' : ', minus ') + money(Math.abs(owed)) + ' for the Syndicate Fund' : '') + '. Anything above that is your own money.');
+      }
       $('ownTxt').textContent = txt.join(' ');
     }
   }
@@ -346,7 +433,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     if (fm) parts.push(money(fm) + ' from Football Mafia');
     if (cas) parts.push(money(cas) + ' from the casino');
     var html = '<h3>' + esc(monthName(k)) + (cur ? ' · so far' : '') + '</h3>';
-    html += '<p>' + (tot ? (cur ? 'So far this month, ' : 'In ' + esc(monthName(k).split(' ')[0]) + ', ') + money(tot) + ' came into the Family Office: ' + esc(parts.join(' and ')) + ', half of each member’s winning weeks.' : 'Nothing came into the Family Office this month.') + '</p>';
+    html += '<p>' + (tot ? (cur ? 'So far this month, ' : 'In ' + esc(monthName(k).split(' ')[0]) + ', ') + money(tot) + ' came into the Syndicate Fund: ' + esc(parts.join(' and ')) + ', half of each member’s winning weeks.' : 'Nothing came into the Syndicate Fund this month.') + '</p>';
     if (top.length) html += '<p>The biggest contribution came from ' + esc(names[top[0]] || 'a member') + ' (' + money(byM[top[0]]) + ')' + (top.length > 1 ? ', followed by ' + top.slice(1, 3).map(function (id) { return esc(names[id] || 'a member') + ' (' + money(byM[id]) + ')'; }).join(' and ') : '') + '. ' + owners + ' member' + (owners === 1 ? '' : 's') + ' now own part of the fund.</p>';
     var buys = (Array.isArray(fund && fund.buys) ? fund.buys : []).filter(function (b) { return monthKey(Number(b.at)) === k; });
     var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
@@ -354,7 +441,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
         (fund && fund.cash ? ' ' + money(Math.round(Number(fund.cash) * 100)) + ' is kept in cash' + (fund.cashNote ? ', ' + esc(fund.cashNote) : '') + '.' : '')
       : hold.length ? 'The fund holds ' + esc(list(hold.map(function (h) { return h.sym; }))) + '.' : 'Nothing has been bought yet, so the money is waiting as cash until we decide what to invest in.') + '</p>';
     html += '<p>The fund ' + (cur ? 'stands at ' : 'ended the month at ') + money(Math.round(shEnd * navEnd * 100)) + ', or ' + navFmt(navEnd) + ' a share, ' + ((navEnd - 1) >= 0 ? 'up ' : 'down ') + Math.abs((navEnd - 1) * 100).toFixed(2) + '% since we started.</p>';
-    html += '<p class="sig">The Family Office</p>';
+    html += '<p class="sig">The Syndicate Fund</p>';
     $('lBody').innerHTML = html;
   }
   $('lMonth').addEventListener('change', function () { if (LAST) render(LAST); });

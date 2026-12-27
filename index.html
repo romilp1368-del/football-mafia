@@ -33,7 +33,7 @@
    PICTURE: big value panel (worth now, pot, up/down) with the pool's worth line, then standings rows that open into each record
    COLOUR+TYPE: navy and cream with brass accents; green and red only for gains and losses; Source Serif headlines, Inter text and figures
    LAYOUT: desktop = long page (standings beside chat); phone = sticky top bar, one tab at a time, bottom tab bar */
-:root{color-scheme:dark;--bg:light-dark(#f5f2ea,#080d16);--ink:light-dark(#151a22,#efe9dc);--mut:light-dark(#5e6572,#929cab);--card:light-dark(#fffdf8,#0e1624);--line:light-dark(#e4ded1,#1e2a3d);--pitch:light-dark(#0f213b,#0b1628);--yel:#c9a54c;--red:light-dark(#b3261e,#ff6f66);--up:light-dark(#127a46,#4fc58b)}
+:root{color-scheme:dark;--bg:light-dark(#f6f1e6,#080d16);--ink:light-dark(#241c14,#efe9dc);--mut:light-dark(#6d6050,#929cab);--card:light-dark(#fffdf8,#0e1624);--line:light-dark(#e4d8c3,#1e2a3d);--pitch:light-dark(#2a2018,#0b1628);--yel:#c9a54c;--red:light-dark(#b3261e,#ff6f66);--up:light-dark(#17804b,#4fc58b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-feature-settings:"cv11" 1}
@@ -113,6 +113,8 @@ html:not(.fm-ready) .card,html:not(.fm-ready) .panel{animation:fmfade .45s ease 
 <style>
 .topbar{background:var(--pitch);color:#f1f3f7;position:relative;z-index:30;padding-top:env(safe-area-inset-top)}
 .topbar::before,.top::before{content:"";position:absolute;inset:0;background:radial-gradient(1000px 420px at 85% -30%,rgba(40,72,120,.55),transparent 60%);pointer-events:none}
+:root[data-theme=light] .topbar::before,:root[data-theme=light] .top::before{background:radial-gradient(1000px 420px at 85% -30%,rgba(201,165,76,.24),transparent 60%)}
+:root[data-theme=light] .board{background:#1f1812;box-shadow:inset 0 0 0 2px rgba(217,184,103,.12),0 22px 44px -24px rgba(36,28,20,.6)}
 .tbband{padding-bottom:0;position:relative}
 .tb{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px}
 .brand h1{font-size:clamp(32px,5vw,48px);margin:0}
@@ -402,7 +404,7 @@ body[data-layout=phone] .money input{flex:1 1 100%;width:auto}body[data-layout=p
 .msg.ann .bub,.msg.me.ann .bub{background:light-dark(#f6eed8,#2a2414);border:1px solid light-dark(#e0c06e,#5a4a10);color:var(--ink)}
 .msg.rcw{align-self:stretch;max-width:none}
 .rc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:9px 12px;border-radius:12px;background:var(--bg);border-left:4px solid var(--line);margin-top:8px;width:100%}
-.rc.win{border-left-color:#1e3a66}.rc.loss{border-left-color:#d3322a}.rc.vote,.rc.bonus{border-left-color:var(--yel)}.rc.buy,.rc.payout,.rc.money,.rc.sold{border-left-color:#2f6fd6}
+.rc.win{border-left-color:#1e3a66}.rc.loss{border-left-color:#d3322a}.rc.vote,.rc.bonus{border-left-color:var(--yel)}.rc.buy,.rc.payout,.rc.cashout,.rc.money,.rc.sold{border-left-color:#2f6fd6}
 .ri{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
 .rc.win .ri{color:var(--up)}.rc.loss .ri{color:var(--red)}
 .rtx{overflow-wrap:anywhere;line-height:1.4}
@@ -527,7 +529,7 @@ body[data-layout=phone] .youare{width:100%}body[data-layout=phone] .youare selec
 </div>
 </section>
 
-<section class="band only-desk" id="sec-morebar"><div class="wrap"><button class="morebar" type="button" id="moreBar" aria-expanded="false" aria-controls="sec-recap"><b>More</b><span>Weekly recap · Monthly winners · Rivalries · Statements · Settle up</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></section>
+<section class="band only-desk" id="sec-morebar"><div class="wrap"><button class="morebar" type="button" id="moreBar" aria-expanded="false" aria-controls="sec-recap"><b>More</b><span>Weekly recap · Monthly winners · Rivalries · Statements · Cash out · Settle up</span><em class="mbadge" id="moreBadge2" hidden></em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></section>
 <section class="band tab" data-tab="more" id="sec-recap" style="padding-bottom:0">
 <style>
 .recap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
@@ -611,6 +613,38 @@ body[data-layout=phone] .rtiles{grid-template-columns:1fr 1fr}
  <div class="stmt" id="stmtDoc"><div class="skel"><i></i><i></i><i style="width:62%"></i><i></i><i style="width:40%"></i></div></div>
 </div>
 </section>
+<section class="band tab" data-tab="more" id="sec-cashout" style="padding-bottom:0">
+<style>
+.co-card{display:grid;gap:14px}
+.co-lab{font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.co-big{font:700 clamp(30px,5vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin-top:6px;font-variant-numeric:tabular-nums lining-nums}
+.co-why{margin:0;color:var(--mut);font-size:14px;max-width:72ch}
+.co-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.co-in{position:relative;display:block}
+.co-in span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:600;pointer-events:none}
+.co-in input{width:140px;min-height:44px;padding:0 12px 0 26px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600}
+.co-wait{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--yel) 55%,var(--line));background:color-mix(in srgb,var(--yel) 9%,var(--card))}
+.co-list{display:grid}
+.co-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.co-row:first-child{border-top:0}
+.co-row b{font-weight:600}.co-row .sm{display:block}
+.co-row .r{font-weight:700;font-variant-numeric:tabular-nums}
+.co-st{display:inline-block;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:8px;vertical-align:1px}
+.co-st.wait{border-color:color-mix(in srgb,var(--yel) 60%,transparent);color:color-mix(in srgb,var(--yel) 70%,var(--ink))}
+.co-st.paid{border-color:color-mix(in srgb,var(--up) 50%,transparent);color:var(--up)}
+.co-act{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.co-act select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px;font-size:14px}
+.co-act .btn{min-height:38px;padding:0 12px;font-size:14px}
+.co-h{margin:6px 0 0;font:700 18px/1.2 "Source Serif 4",Georgia,serif}
+.co-fine{margin:0;font-size:13.5px;color:var(--mut);max-width:72ch}
+.co-msg{margin:0;font-size:14px;font-weight:600}
+.mbadge{flex:none;font:600 12.5px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;background:#d3322a;border-radius:999px;padding:5px 9px}
+</style>
+<div class="wrap">
+ <div class="hd"><div><h2>Cash out</h2><span class="cnt">Football Mafia money only · nobody pays in</span></div></div>
+ <div class="cardx co-card" id="coCard"><div class="skel"><i></i><i style="width:60%"></i></div></div>
+</div>
+</section>
 <section class="band tab" data-tab="more" id="sec-more">
 <style>
 .mgrid{display:grid;gap:16px}
@@ -670,14 +704,14 @@ body[data-layout=phone] .stack td.act{padding-inline-start:0;text-align:start}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,calc((100vw - 560px)/2)) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -16px rgba(0,0,0,.35)}
 .tabbar button{min-width:0;position:relative;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--mut);font-weight:600;font-size:13px;cursor:pointer;border-radius:12px}
 .tabbar svg{width:24px;height:24px}
-.tabbar button[aria-current=page]{color:var(--ink);background:light-dark(#ece6d8,#172131)}
+.tabbar button[aria-current=page]{color:var(--ink);background:light-dark(#efe5d1,#172131)}
 .tabbar button[aria-current=page] svg{color:var(--up)}
 .tbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:20px;height:20px;border-radius:10px;background:#d3322a;color:#fff;font-size:13px;line-height:20px;padding:0 6px;text-align:center}
 </style>
 <button type="button" data-go="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Board</button>
 <button type="button" data-go="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Matches<span class="tbadge" id="voteBadge" hidden></span></button>
 <button type="button" data-go="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>Chat<span class="tbadge" id="chatBadge" hidden></span></button>
-<button type="button" data-go="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>More</button>
+<button type="button" data-go="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>More<span class="tbadge" id="moreBadge" hidden></span></button>
 </nav>
 
 <dialog id="betDlg">
@@ -747,7 +781,7 @@ body[data-layout=desktop]:not(.more-open) .tab[data-tab=more]{display:none}
 .lead .pos,.wrow.first .rk{background:var(--ink);color:var(--bg)}
 .prz{border-left:1px solid var(--line)}
 .rb,.rb.todo,.tbadge{background:var(--ink);color:var(--bg)}
-.rc.vote,.rc.bonus,.rc.buy,.rc.payout,.rc.money,.rc.sold{border-left-color:var(--line)}
+.rc.vote,.rc.bonus,.rc.buy,.rc.payout,.rc.cashout,.rc.money,.rc.sold{border-left-color:var(--line)}
 .slip,.slip.sellreq{border-left-color:var(--line)}
 .sst,.slip.sellreq .sst{background:var(--line);color:var(--ink)}
 .side.mine{box-shadow:inset 3px 0 0 var(--mut)}
@@ -1018,8 +1052,8 @@ function value(b){
  return n(b)*(fin(b.now)?b.now:(b.price|0));
 }
 const depsRaw=m=>Array.isArray(m?.deposits)?m.deposits:(Number(m?.amount)>0?[{amount:Number(m.amount),at:0}]:[]);
-/* Family Office (from Dec 21, 2026): every Sunday at 11:59 PM New York time, half of what each player is up that week
-   (picks that closed that week + ranked casino, together) goes to the Family Office, rounded down to the cent. A week
+/* Syndicate Fund (from Dec 21, 2026): every Sunday at 11:59 PM New York time, half of what each player is up that week
+   (picks that closed that week + ranked casino, together) goes to the Syndicate Fund, rounded down to the cent. A week
    that ends even or down sends nothing, and each week stands on its own. The server's weekly close (fm.fo_close_week)
    stores the board part as a deposit {kind:'wealth', week} on the player, so cash and profit go down by it while the
    pot doesn't, and the casino part as wsweeps/<id> (it comes off chips). There are no per-pick cuts. */
@@ -1088,7 +1122,7 @@ function stats(m){
   }
  }
  const inC=putIn(m),bonus=bonusIn(m),add=addIn(m),out=paidOut(m),fo=wealthOf(m),cash=inC-spent+back,now=cash+openV;
- /* base = the money a player put in themselves. What went to the Family Office comes out of profit, so it's added back here */
+ /* base = the money a player put in themselves. What went to the Syndicate Fund comes out of profit, so it's added back here */
  const base=inC-bonus-add+fo;
  const form=mine.filter(b=>b.status!=='open').sort((a,b)=>when(a)-when(b)).slice(-5).map(b=>b.status==='won'?'W':b.status==='lost'?'L':'S');
  /* bonuses from the slush fund and money the owner puts in count as winnings: P/L and Return are measured against the money a player put in themselves */
@@ -1098,7 +1132,7 @@ function totals(){
  const ms=members();
  /* the slush fund is kept separate: it is not part of the pot, the pool's worth or the chart */
  /* the pot is the money players put in themselves; bonuses and money the owner adds count as profit, and what went to the
-    Family Office comes out of profit, so it doesn't lower the pot */
+    Syndicate Fund comes out of profit, so it doesn't lower the pot */
  const inAll=ms.length?ms.reduce((t,m)=>t+putIn(m),0):Math.round((Number(pool?.pot)||0)*100);
  const potC=ms.length?ms.reduce((t,m)=>t+putIn(m)-bonusIn(m)-addIn(m)+wealthOf(m),0):inAll;
  let spent=0,back=0,openV=0,openPay=0,openN=0,settled=0,openPL=0;
@@ -1453,7 +1487,7 @@ function personHTML({m,s},i,rv){
  ].join('');
 
  const chart=bp?`<div class="pchart ${cls(s.pl)}"><p class="sub2" style="color:var(--ink)">Worth over time <span class="sm">· dashed line is money in</span></p><svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${bp.area}"/><path class="b" d="${bp.base}"/><path class="l" d="${bp.line}"/></svg><div class="axis2"><span>Start ${money(pp[0].v)}${pp.length>1?' · '+esc(short(pp[0].t)):''}</span><span>Now ${money(s.now)}</span></div></div>`:'';
- const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='wealth'?'Family Office −'+usd(-a):d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
+ const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='wealth'?'Syndicate Fund −'+usd(-a):d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?(d.state==='requested'?'Cash out asked −':d.co?'Cashed out −':'Paid out −')+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
  const h2h=rv.filter(r=>r.x===m.id||r.y===m.id).map(r=>{const me=r.x===m.id,mw=me?r.xw:r.yw,ow=me?r.yw:r.xw,o=me?r.y:r.x;return `<span class="${mw>ow?'up':mw<ow?'down':''}">vs ${esc(nameOf(o))} ${mw}–${ow}</span>`}).join('');
  const rows=mergeX(s.all,m,false,b=>{
   const k=fmtKo(b.kickoff);
@@ -1478,7 +1512,7 @@ function personHTML({m,s},i,rv){
   <div><p class="sub2">Bet history <span class="sm">· ${rec}</span></p>${histT}</div>
  </div><div class="pt-fo"${foTab.has(m.id)?'':' hidden'}>${foTab.has(m.id)?foHTML(m,s):''}</div></div></details>`;
 }
-/* ---------- each player's Family Office tab: what they've sent, week by week, and this week so far.
+/* ---------- each player's Syndicate Fund tab: what they've sent, week by week, and this week so far.
    The board part is on the player's deposits; the casino part, the closed weeks (foweeks), the week in progress and
    the fund's value per share come from fm_wealth, loaded with the board and refreshed every minute. */
 const foTab=new Set();let FOW=null,fowAt=0,fowBusy=false;
@@ -1515,7 +1549,7 @@ function foData(m){
 }
 function ptabsHTML(m,s){
  const on=foTab.has(m.id),d=FOW?foData(m):null,amt=d?d.total:s.fo;
- return `<div class="ptabs" role="tablist"><button type="button" role="tab" data-ptab="stats" aria-selected="${!on}" class="${on?'':'on'}">Stats</button><button type="button" role="tab" data-ptab="fo" aria-selected="${on}" class="${on?'on':''}">Family Office${amt>0?`<b>${usd(amt)}</b>`:''}</button></div>`;
+ return `<div class="ptabs" role="tablist"><button type="button" role="tab" data-ptab="stats" aria-selected="${!on}" class="${on?'':'on'}">Stats</button><button type="button" role="tab" data-ptab="fo" aria-selected="${on}" class="${on?'on':''}">Syndicate Fund${amt>0?`<b>${usd(amt)}</b>`:''}</button></div>`;
 }
 function foHTML(m,s){
  const d=foData(m),tile=(lab,val,sub)=>sqTile(lab,val,'',sub?esc(sub):'');
@@ -1529,7 +1563,7 @@ function foHTML(m,s){
  const parts=w=>[w.b&&'picks '+signed(w.b),w.c&&'casino '+signed(w.c)].filter(Boolean).join(', ');
  const list=d.weeks.length?`<ul class="folist">${d.weeks.slice(0,12).map(w=>`<li><span><b>Week of ${esc(wkOf(w.week))}</b><small>${w.gain>0?'Up '+usd(w.gain):w.gain<0?'Down '+usd(-w.gain)+', nothing taken':'Even, nothing taken'}${parts(w)?' ('+esc(parts(w))+')':''}</small></span><span class="amt">${w.cut>0?'+'+usd(w.cut):'$0'}</span></li>`).join('')}</ul>`
   :`<p class="fonote">${d.ready?'No week has closed yet. The first one closes Sunday at 11:59 PM.':'Loading…'}</p>`;
- return `<div class="sq">${tiles}</div>${now}<div><p class="sub2">Week by week</p>${list}</div><p class="fonote">Every Sunday at 11:59 PM, half of what you’re up that week (picks + ranked casino) goes to the Family Office. A week that ends even or down sends nothing. <a href="wealth.html">Open the Family Office</a></p>`;
+ return `<div class="sq">${tiles}</div>${now}<div><p class="sub2">Week by week</p>${list}</div><p class="fonote">Every Sunday at 11:59 PM, half of what you’re up that week (picks + ranked casino) goes to the Syndicate Fund. A week that ends even or down sends nothing. <a href="wealth.html">Open the Syndicate Fund</a></p>`;
 }
 const dayName=k=>{const p=k.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2],12)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})};
 function paintFO(id){
@@ -1700,23 +1734,23 @@ function renderStatements(){
  if(s.out)rows.push(row('Taken out','',-s.out));
  const moved=s.toCas+s.fromCas+s.xin+s.xout;
  if(moved)rows.push(row('Transfers',[s.toCas&&'To casino '+usd(s.toCas),s.fromCas&&'To Football Mafia '+usd(s.fromCas)].filter(Boolean).join(' · ')+' · moved, not counted',s.xNet));
- if(s.wB||s.wC)rows.push(row('Family Office','Half of what you were up this week · Sunday night',-(s.wB+s.wC)));
+ if(s.wB||s.wC)rows.push(row('Syndicate Fund','Half of what you were up this week · Sunday night',-(s.wB+s.wC)));
  rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas),s.close,'tot',false));
- rows.push(row('Week profit','Picks + casino + bonuses and money added'+(s.wB||s.wC?', after the Family Office':''),s.profit,'pl '+cls(s.profit)));
+ rows.push(row('Week profit','Picks + casino + bonuses and money added'+(s.wB||s.wC?', after the Syndicate Fund':''),s.profit,'pl '+cls(s.profit)));
  const adds=s.sum===s.close;
  let note=adds?'Adds up: opening plus this week’s activity equals closing.':'Doesn’t add up by '+usd(s.close-s.sum)+'. Tell the owner.';
  if(s.cur){
   const pr=(STM?.pending?.rows||[]).find(x=>x.m===m.id),pc=pr?+pr.cut||0:0;
-  if(pc>0)note+=` Sunday night ${usd(pc)} goes to the Family Office: half of the ${usd(+pr.gain||0)} you’re up this week so far.`;
+  if(pc>0)note+=` Sunday night ${usd(pc)} goes to the Syndicate Fund: half of the ${usd(+pr.gain||0)} you’re up this week so far.`;
   const okB=s.actualB===s.bClose,okC=s.actualC===null||s.actualC===s.cClose;
   note+=okB&&okC?' Matches the balances right now.':!okC&&okB?' Casino differs from the live balance while a hand is still being played.':' Differs from the live balance; refresh in a moment.';
   if(s.openCost)note+=` Open picks are counted at cost (${money(s.openCost)}); they’re worth ${money(s.openV)} right now.`;
  }
  const mno='SS-'+String((String(m.id).match(/\d+/)||[ms.indexOf(m)+1])[0]).padStart(4,'0'),made=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
- doc.innerHTML=`<div class="sh"><img class="crest" src="logo.svg" alt=""><div class="firm"><b>Sharpe Syndicate</b><span>Family Office · Member statement</span></div><div class="meta"><span>Statement period</span><b>${esc(wkLabel(s.wk))}</b><span>Member No. ${esc(mno)}</span></div></div>
+ doc.innerHTML=`<div class="sh"><img class="crest" src="logo.svg" alt=""><div class="firm"><b>Sharpe Syndicate</b><span>Member statement</span></div><div class="meta"><span>Statement period</span><b>${esc(wkLabel(s.wk))}</b><span>Member No. ${esc(mno)}</span></div></div>
  <div class="to"><div><span>Prepared for</span><b>${esc(m.name)}</b></div><small>Issued ${esc(made)}${s.cur?' · week in progress':''}</small></div>
  <table>${rows.join('')}</table><p class="ok">${esc(note)}</p>
- <div class="sfoot"><span>Sharpe Syndicate · Family Office</span><span>Private and confidential</span></div>`;
+ <div class="sfoot"><span>Sharpe Syndicate · Member statement</span><span>Private and confidential</span></div>`;
 }
 function stmtPdf(){
  const m=members().find(x=>x.id===$('stmtWho').value),old=document.title;
@@ -1986,13 +2020,13 @@ function render(){
  $('poolName').textContent=pool?.name||'Soccer Syndicate';
  const pl=t.now-t.potC;
  if(pool)countTo($('sNow'),t.now,money);else $('sNow').textContent='—';
- /* the pool in squares: put in, profit, Family Office and this week, then where the money sits */
+ /* the pool in squares: put in, profit, Syndicate Fund and this week, then where the money sits */
  const pn=putNote(ms),wkP=poolWeek(),wkFo=(FOW?.pending?.rows||[]).reduce((a,r)=>a+(+r.cutB||0),0);
  loadFOW();
  $('poolSq').innerHTML=pool?[
   sqTile('Put in',money(t.potC),'',pn||`${ms.length} player${ms.length===1?'':'s'}`,'sPot'),
   sqTile('Profit',signed(pl),cls(pl),'','sPl'),
-  sqTile('Family Office',money(t.fo),'',t.fo?'':'nothing yet'),
+  sqTile('Syndicate Fund',money(t.fo),'',t.fo?'':'nothing yet'),
   sqTile('This week',signed(wkP),cls(wkP),wkFo>0?usd(wkFo)+' goes in Sunday':''),
   sqTile('Cash not in a pick',money(t.cash),''),
   sqTile('In open picks',money(t.openV),'',t.openN?`${t.openN} pick${t.openN===1?'':'s'}`:'none right now'),
@@ -2023,7 +2057,7 @@ function render(){
  $('list').innerHTML=renderMatches(ms);renderDoneNote();
  const em=$('empty');em.hidden=shown.length>0;
  if(!shown.length)em.textContent=doneN?'Nothing to show right now. Finished picks are in each player’s history under Standings.':owner?'No picks yet. Start a vote with “New vote”, or tap “+ Add pick”.':admin?'No picks yet. Start a vote with “New vote”, or tap “+ Add pick” to suggest one.':'No picks yet. They show up here the moment they’re added.';
- renderSettle(st);renderRecap();renderMonthly();
+ renderSettle(st);renderRecap();renderMonthly();renderCashout();loadCO();
  tick();renderChat();
  if(tipFor&&!tipFor.isConnected)hideTip();
 }
@@ -2118,6 +2152,80 @@ $('prizes').addEventListener('click',async e=>{
  }catch(x){bt.disabled=false;bt.textContent='Couldn’t save'}
  finally{busy=false}
 });
+/* ---------- cash out (db/032): a player asks for part of their Football Mafia cash, the owner sends it himself
+   (Venmo, Zelle, cash) and marks it paid. The money leaves their balance as soon as they ask (a payout deposit with
+   state 'requested') and comes back if the request is cancelled or declined. Football Mafia cash only: $50 stays on
+   the board, this week's Syndicate Fund half is set aside, and money moved over from the casino stays play money.
+   Nobody can pay money in. The server (fm.cashout_room) works out the limit; this only shows it. */
+let cashouts=[],CO=null,coAt=0,coBusy=false,coMsg='',coArm='',coArmT=null;const coHow={};
+async function loadCO(force){
+ const se=window.FM&&FM.session();if(!se||coBusy)return;
+ if(!force&&CO&&Date.now()-coAt<30000)return;
+ coBusy=true;try{const r=await FM.rpc('fm_cashout_info',{p_token:se.token});if(r&&r.ok){CO=r;coAt=Date.now()}}catch(x){}coBusy=false;renderCashout();
+}
+const coState=x=>x.state==='requested'?['wait','Waiting']:x.state==='paid'?['paid','Paid']:x.state==='declined'?['','Declined']:['','Cancelled'];
+const coWhen=ms=>fin(Number(ms))&&ms>0?new Date(Number(ms)).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const coC=x=>Math.round((Number(x.amount)||0)*100);
+function renderCashout(){
+ const el=$('coCard');if(!el)return;
+ const me=(window.FM&&FM.session()?.member)||'',boss=ownerName()||'Romil';
+ const list=cashouts.filter(x=>x&&x.id&&x.member).sort((a,b)=>(Number(b.at)||0)-(Number(a.at)||0));
+ const waitAll=list.filter(x=>x.state==='requested'),nW=owner?waitAll.length:0;
+ const b1=$('moreBadge');if(b1){b1.hidden=!nW;b1.textContent=nW}
+ const b2=$('moreBadge2');if(b2){b2.hidden=!nW;b2.textContent=nW+' cash-out request'+(nW===1?'':'s')}
+ if(!me){el.innerHTML='<p class="co-fine">Sign in to cash out.</p>';return}
+ if(!CO)loadCO();
+ const mine=list.filter(x=>x.member===me),myWait=mine.find(x=>x.state==='requested');
+ const c=CO||{},mx=Math.max(0,Number(c.max)||0),cash=Number(c.cash)||0,wc=Number(c.weekCut)||0,fc=Number(c.fromCasino)||0;
+ let h='';
+ if(myWait){
+  h+=`<div><div class="co-lab">Waiting to be sent</div><div class="co-big">${usd(coC(myWait))}</div></div>`;
+  h+=`<div class="co-wait"><span>You asked ${esc(coWhen(myWait.at))}. ${esc(boss)} sends it, then marks it paid.</span><button class="btn" type="button" data-co="cancel" data-id="${esc(myWait.id)}">${coArm==='cancel:'+myWait.id?'Tap again to cancel':'Cancel request'}</button></div>`;
+ }else{
+  h+=`<div><div class="co-lab">You can cash out</div><div class="co-big">${CO?usd(mx*100):'…'}</div></div>`;
+  const why=[`Your Football Mafia cash is ${money(cash)}, and $50 of it stays on the board.`];
+  if(wc>0)why.push(`${usd(wc)} is set aside for Sunday’s Syndicate Fund half.`);
+  if(fc>0)why.push(`${usd(fc)} you moved over from the casino stays play money.`);
+  h+=`<p class="co-why">${CO?esc(why.join(' ')):'Checking your balance…'}</p>`;
+  if(CO&&mx>=1)h+=`<div class="co-form"><label class="co-in"><span>$</span><input id="coAmt" type="number" inputmode="numeric" min="1" max="${mx}" step="1" placeholder="${mx}" aria-label="Amount to cash out, in whole dollars"></label><button class="btn pri" type="button" data-co="req">Request cash out</button></div>`;
+ }
+ if(coMsg)h+=`<p class="co-msg" role="status">${esc(coMsg)}</p>`;
+ h+=`<p class="co-fine">${esc(boss)} sends it to you himself (Venmo or Zelle), then marks it paid. It leaves your balance as soon as you ask and comes back if the request is cancelled. Casino chips are play money and can’t be cashed out. Nobody can pay money in.</p>`;
+ if(owner){
+  h+=`<h3 class="co-h">Requests${waitAll.length?' · '+waitAll.length+' waiting':''}</h3>`;
+  h+=waitAll.length?`<div class="co-list">${waitAll.map(x=>`<div class="co-row"><div><b>${esc(nameOf(x.member))}</b><span class="sm">asked ${esc(coWhen(x.at))}</span></div><div class="r">${usd(coC(x))}</div><div class="co-act"><select data-how="${esc(x.id)}" aria-label="How you paid ${esc(nameOf(x.member))}">${['Venmo','Zelle','Cash','Other'].map(o=>`<option${coHow[x.id]===o?' selected':''}>${o}</option>`).join('')}</select><button class="btn pri" type="button" data-co="paid" data-id="${esc(x.id)}">${coArm==='paid:'+x.id?'Tap again: I sent it':'Mark paid'}</button><button class="btn" type="button" data-co="decline" data-id="${esc(x.id)}">${coArm==='decline:'+x.id?'Tap again to decline':'Decline'}</button></div></div>`).join('')}</div>`:'<p class="co-fine">No requests waiting.</p>';
+ }
+ const past=(owner?list:mine).filter(x=>x.state!=='requested').slice(0,owner?12:6);
+ if(past.length)h+=`<h3 class="co-h">${owner?'Past cash outs':'Your cash outs'}</h3><div class="co-list">${past.map(x=>{const[k,l]=coState(x);return `<div class="co-row"><div><b>${owner?esc(nameOf(x.member)):usd(coC(x))}</b><span class="co-st ${k}">${l}</span><span class="sm">${esc(coWhen(x.doneAt||x.at))}${x.how?' · '+esc(x.how):''}</span></div><div class="r">${owner?usd(coC(x)):''}</div></div>`}).join('')}</div>`;
+ el.innerHTML=h;
+}
+document.addEventListener('change',e=>{const sl=e.target.closest&&e.target.closest('select[data-how]');if(sl)coHow[sl.dataset.how]=sl.value});
+document.addEventListener('click',async e=>{
+ const bt=e.target.closest('[data-co]');if(!bt||bt.disabled)return;
+ const se=window.FM&&FM.session();if(!se)return;
+ const act=bt.dataset.co,id=bt.dataset.id||'';
+ if(act!=='req'&&coArm!==act+':'+id){coArm=act+':'+id;coMsg='';renderCashout();clearTimeout(coArmT);coArmT=setTimeout(()=>{coArm='';renderCashout()},3500);return}
+ coArm='';coMsg='';bt.disabled=true;
+ let r=null;
+ try{
+  if(act==='req'){
+   const v=Number($('coAmt')?.value||0);
+   if(!(v>=1)||v!==Math.floor(v)){coMsg='Enter whole dollars, at least $1.';bt.disabled=false;renderCashout();return}
+   r=await FM.rpc('fm_cashout_request',{p_token:se.token,p_amount:v});
+   coMsg=r&&r.ok?`Asked for ${usd(v*100)}. ${ownerName()||'Romil'} will send it and mark it paid.`:r?.error==='limit'?`You can cash out up to ${usd((Number(r.max)||0)*100)} right now.`:r?.error==='waiting'?'You already have a request waiting.':'That didn’t go through. Try again.';
+  }else if(act==='cancel'||act==='decline'){
+   r=await FM.rpc('fm_cashout_cancel',{p_token:se.token,p_id:id});
+   coMsg=r&&r.ok?(r.state==='declined'?'Declined. The money is back on their balance.':'Cancelled. The money is back on your balance.'):'That didn’t go through. Try again.';
+  }else if(act==='paid'){
+   const how=coHow[id]||[...document.querySelectorAll('select[data-how]')].find(s=>s.dataset.how===id)?.value||'Venmo';
+   r=await FM.rpc('fm_cashout_paid',{p_token:se.token,p_id:id,p_how:how});
+   coMsg=r&&r.ok?'Marked paid.':'That didn’t go through. Try again.';
+  }
+ }catch(x){coMsg='That didn’t go through. Try again.'}
+ if(r&&r.ok){if(r.max!=null){CO=r;coAt=Date.now()}else loadCO(true);try{FM.sync&&FM.sync()}catch(x){}}
+ renderCashout();
+});
+
 /* settle up: owner records a payout of someone's cash */
 $('settleCard').addEventListener('click',async e=>{
  const bt=e.target.closest('[data-payout]');if(!bt||!owner||busy||!db)return;
@@ -2485,7 +2593,7 @@ function syncRoom(){
  $('chatRO').textContent=!canChat?'You can read the chat. To post, ask the pool admin to switch you to “Can edit”.':`Only ${on} and the board post here. Talk in Free chat.`;
  $('chatIn').placeholder=room==='news'?'Post an announcement…':room==='picks'?'Message about picks…':'Say something…';
 }
-const botLabel={rival:'Rivalry',win:'Won',loss:'Lost',sold:'Sold',buy:'Bought',vote:'New vote',bonus:'Bonus',payout:'Paid out',money:'Money'};
+const botLabel={rival:'Rivalry',win:'Won',loss:'Lost',sold:'Sold',buy:'Bought',vote:'New vote',bonus:'Bonus',payout:'Paid out',cashout:'Cash out',money:'Money'};
 const botType=m=>m.t||(/ hit in /.test(m.text)?'win':/ lost in /.test(m.text)?'loss':/ sold /.test(m.text)?'sold':/^New vote/.test(m.text)?'vote':/^Bought | picked /.test(m.text)?'buy':'');
 const noEmoji=x=>String(x||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu,'').replace(/\s{2,}/g,' ').trim();
 const botText=(t,x)=>t==='vote'?x.replace(/^New vote:\s*/,''):t==='buy'?x.replace(/^Bought\s+/,''):t==='payout'?x.replace(/^Paid out\s+/,''):x;
@@ -3121,6 +3229,7 @@ applyLayout();
   db.doc('pool/main').onSnapshot(s=>{gp=true;pool=s.exists?s.data():null;poolCached=!!(s.metadata&&s.metadata.fromCache);got()},()=>{clearTimeout(timer);note('Couldn’t load the pool right now. Reopen the link to try again.')});
   db.collection('bets').onSnapshot(s=>{gb=true;const all=s.docs.map(d=>{const x=d.data()||{};return{...x,id:x.id||d.id}});slushBets=all.filter(b=>b.fund==='slush');bets=all.filter(b=>b.fund!=='slush');got()},()=>{clearTimeout(timer);note('Couldn’t load the picks right now. Reopen the link to try again.')});
   db.collection('backs').onSnapshot(s=>{gk=true;backs=s.docs.map(d=>d.data()||{}).filter(x=>x.pick&&x.member);got()},()=>{gk=true;got()});
+  db.collection('cashouts').onSnapshot(s=>{cashouts=s.docs.map(d=>d.data()||{});if(ready)renderCashout()},()=>{});
   db.collection('sells').onSnapshot(s=>{sells=s.docs.map(d=>d.data()||{}).filter(x=>x.pick&&x.member);if(ready)render()},()=>{});
   db.collection('hist').onSnapshot(s=>{hist=s.docs.map(d=>({...(d.data()||{}),id:d.id})).filter(h=>fin(h.at)&&fin(h.total)).sort((a,b)=>a.at-b.at);if(ready)render()},()=>{});
   db.collection('chat').onSnapshot(s=>{chatReady=true;chatCached=!!(s.metadata&&s.metadata.fromCache);chatDocs=s.docs.map(d=>{const x=d.data()||{};return{...x,uid:String(d.id||x.uid||'')}});if(seen===null){seen={news:0,picks:0,free:0};for(const m of allMsgs()){const r=roomOf(m);seen[r]=Math.max(seen[r],Number(m.at)||0)}LS.set('ss-seen3',JSON.stringify(seen))}const me=myPlayer();if(ready&&me!==lastMe){lastMe=me;render()}else renderChat()},()=>{$('chatSub').textContent='Couldn’t load the chat right now.'});
