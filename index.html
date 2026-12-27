@@ -641,7 +641,7 @@ body[data-layout=phone] .rtiles{grid-template-columns:1fr 1fr}
 .mbadge{flex:none;font:600 12.5px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;background:#d3322a;border-radius:999px;padding:5px 9px}
 </style>
 <div class="wrap">
- <div class="hd"><div><h2>Cash out</h2><span class="cnt">Football Mafia money only · nobody pays in</span></div></div>
+ <div class="hd"><div><h2>Cash out</h2><span class="cnt">Football Mafia winnings only · nobody pays in</span></div></div>
  <div class="cardx co-card" id="coCard"><div class="skel"><i></i><i style="width:60%"></i></div></div>
 </div>
 </section>
@@ -2155,7 +2155,8 @@ $('prizes').addEventListener('click',async e=>{
 /* ---------- cash out (db/032): a player asks for part of their Football Mafia cash, the owner sends it himself
    (Venmo, Zelle, cash) and marks it paid. The money leaves their balance as soon as they ask (a payout deposit with
    state 'requested') and comes back if the request is cancelled or declined. Football Mafia cash only: $50 stays on
-   the board, this week's Syndicate Fund half is set aside, and money moved over from the casino stays play money.
+   the board (their own money never leaves), this week's Syndicate Fund half is set aside, and money moved over from
+   the casino stays play money: Football Mafia winnings only (db/034).
    Nobody can pay money in. The server (fm.cashout_room) works out the limit; this only shows it. */
 let cashouts=[],CO=null,coAt=0,coBusy=false,coMsg='',coArm='',coArmT=null;const coHow={};
 async function loadCO(force){
@@ -2183,14 +2184,15 @@ function renderCashout(){
   h+=`<div class="co-wait"><span>You asked ${esc(coWhen(myWait.at))}. ${esc(boss)} sends it, then marks it paid.</span><button class="btn" type="button" data-co="cancel" data-id="${esc(myWait.id)}">${coArm==='cancel:'+myWait.id?'Tap again to cancel':'Cancel request'}</button></div>`;
  }else{
   h+=`<div><div class="co-lab">You can cash out</div><div class="co-big">${CO?usd(mx*100):'…'}</div></div>`;
-  const why=[`Your Football Mafia cash is ${money(cash)}, and $50 of it stays on the board.`];
-  if(wc>0)why.push(`${usd(wc)} is set aside for Sunday’s Syndicate Fund half.`);
-  if(fc>0)why.push(`${usd(fc)} you moved over from the casino stays play money.`);
+  const own=Number(c.own??5000)||0,win=Math.max(0,Number(c.winnings??(cash-own-fc))||0),why=[];
+  if(win>0){const pt=[`${usd(own)} you started with`];if(fc>0)pt.push(`${usd(fc)} moved over from the casino`);pt.push(`${usd(win)} in winnings`);why.push(`Your Football Mafia cash is ${money(cash)}: ${andJoin(pt)}.`)}
+  else why.push(`Your Football Mafia cash is ${money(cash)}, so there are no Football Mafia winnings to cash out yet.`);
+  if(wc>0&&win>0)why.push(`${usd(Math.min(wc,win))} of the winnings is set aside for Sunday’s Syndicate Fund half.`);
   h+=`<p class="co-why">${CO?esc(why.join(' ')):'Checking your balance…'}</p>`;
   if(CO&&mx>=1)h+=`<div class="co-form"><label class="co-in"><span>$</span><input id="coAmt" type="number" inputmode="numeric" min="1" max="${mx}" step="1" placeholder="${mx}" aria-label="Amount to cash out, in whole dollars"></label><button class="btn pri" type="button" data-co="req">Request cash out</button></div>`;
  }
  if(coMsg)h+=`<p class="co-msg" role="status">${esc(coMsg)}</p>`;
- h+=`<p class="co-fine">${esc(boss)} sends it to you himself (Venmo or Zelle), then marks it paid. It leaves your balance as soon as you ask and comes back if the request is cancelled. Casino chips are play money and can’t be cashed out. Nobody can pay money in.</p>`;
+ h+=`<p class="co-fine">Only Football Mafia winnings can be cashed out. The money you started with, casino chips and anything moved over from the casino stay in play. ${esc(boss)} sends it to you himself (Venmo or Zelle), then marks it paid. It leaves your balance as soon as you ask and comes back if the request is cancelled. Nobody can pay money in.</p>`;
  if(owner){
   h+=`<h3 class="co-h">Requests${waitAll.length?' · '+waitAll.length+' waiting':''}</h3>`;
   h+=waitAll.length?`<div class="co-list">${waitAll.map(x=>`<div class="co-row"><div><b>${esc(nameOf(x.member))}</b><span class="sm">asked ${esc(coWhen(x.at))}</span></div><div class="r">${usd(coC(x))}</div><div class="co-act"><select data-how="${esc(x.id)}" aria-label="How you paid ${esc(nameOf(x.member))}">${['Venmo','Zelle','Cash','Other'].map(o=>`<option${coHow[x.id]===o?' selected':''}>${o}</option>`).join('')}</select><button class="btn pri" type="button" data-co="paid" data-id="${esc(x.id)}">${coArm==='paid:'+x.id?'Tap again: I sent it':'Mark paid'}</button><button class="btn" type="button" data-co="decline" data-id="${esc(x.id)}">${coArm==='decline:'+x.id?'Tap again to decline':'Decline'}</button></div></div>`).join('')}</div>`:'<p class="co-fine">No requests waiting.</p>';
