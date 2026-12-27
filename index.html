@@ -86,6 +86,8 @@ body[data-layout=phone] .sq{grid-template-columns:repeat(2,minmax(0,1fr))}
 .folist small{display:block;color:var(--mut);font-size:12.5px}
 .folist .amt{font-weight:600;color:var(--yel);white-space:nowrap}
 .fonote{margin:0;color:var(--mut);font-size:13px;line-height:1.5}
+.fowk{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.45}
+.fowk b{font-weight:600}
 .board .psub{margin-top:7px;font:500 12.5px/1.4 Inter,system-ui,sans-serif;color:rgba(239,233,220,.62)}
 .board .psub b{font-weight:600;color:rgba(239,233,220,.9)}
 .skel i{display:block;height:13px;margin:10px 0;border-radius:7px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--mut)),var(--line));background-size:200% 100%;animation:skel 1.3s ease-in-out infinite}
@@ -1008,31 +1010,13 @@ function value(b){
  return n(b)*(fin(b.now)?b.now:(b.price|0));
 }
 const depsRaw=m=>Array.isArray(m?.deposits)?m.deposits:(Number(m?.amount)>0?[{amount:Number(m.amount),at:0}]:[]);
-/* Family Office: from 3:46 AM New York time on Dec 21, 2026 (and from 6:20 PM never below $50 of worth: free cash plus open picks), half of each backer's profit on every pick that closes up
-   (won, or sold for more than it cost) moves to the Family Office, rounded down to the cent; picks a one-time 25% catch-up
-   already covered are skipped (see sweepsMap). Nothing is stored: the sweeps are
-   worked out from the picks (fm.fm_sweep_rows does the same on the server) and count as money moved out of the board,
-   so cash and the pot go down by them but P/L doesn't change. Writes to pool/main use depsRaw, never these. */
+/* Family Office (from Dec 21, 2026): every Sunday at 11:59 PM New York time, half of what each player is up that week
+   (picks that closed that week + ranked casino, together) goes to the Family Office, rounded down to the cent. A week
+   that ends even or down sends nothing, and each week stands on its own. The server's weekly close (fm.fo_close_week)
+   stores the board part as a deposit {kind:'wealth', week} on the player, so cash and profit go down by it while the
+   pot doesn't, and the casino part as wsweeps/<id> (it comes off chips). There are no per-pick cuts. */
 const WEALTH_START=1797842760000;
-let SWC=null;
-/* the cut saved on a pick when it closed (half of the part of the win above the $50 floor); picks closed before the
-   floor rule fall back to half of the profit. Same rule as fm.fm_sweep_rows on the server */
-const cutOf=(b,id,p)=>b&&b.wealthCut&&typeof b.wealthCut==='object'&&!Array.isArray(b.wealthCut)?Math.trunc(Number(b.wealthCut[id])||0):Math.floor(p/2);
-function sweepsMap(){
- if(SWC&&SWC.b===bets&&SWC.k===backs&&SWC.p===pool)return SWC.m;
- /* picks the one-time 25% catch-up covered are listed in pool.wealthCatchup.ids; every other closed pick is swept at 50%,
-    including picks bought before the rule that settle later. If the list is missing, only picks bought from 3:46 AM count */
- const ids=Array.isArray(pool?.wealthCatchup?.ids)&&pool.wealthCatchup.ids.length?new Set(pool.wealthCatchup.ids.map(String)):null;
- const mp=new Map(),old=id=>{const x=bets.find(y=>y.id===id);return !x||!(Number(x.createdAt)>=WEALTH_START)};
- for(const b of bets){
-  if(!['won','lost','sold'].includes(b.status)||covered(b))continue;
-  if(ids){if(ids.has(String(b.id)))continue}
-  else{if(!(Number(b.createdAt)>=WEALTH_START))continue;if(b.parent&&old(b.parent))continue}
-  for(const id of backersOf(b)){const sh=shareOf(b,id);if(!sh)continue;const p=sh.v-sh.c;if(p>1){const a=cutOf(b,id,p);if(a>0){if(!mp.has(id))mp.set(id,[]);mp.get(id).push({amount:-a/100,at:settledAt(b),kind:'wealth',bet:b.id,profit:p})}}}
- }
- SWC={b:bets,k:backs,p:pool,m:mp};return mp;
-}
-const deps=m=>{const r=depsRaw(m),w=m&&m.id!=null?sweepsMap().get(String(m.id)):null;return w&&w.length?r.concat(w):r};
+const deps=m=>depsRaw(m);
 const wealthOf=m=>-sumC(deps(m).filter(d=>d.kind==='wealth'));
 const sumC=a=>Math.round(a.reduce((s,d)=>s+(Number(d.amount)||0),0)*100);
 const putIn=m=>sumC(deps(m));
@@ -1115,6 +1099,8 @@ function totals(){
  const extra=ms.reduce((a,m)=>a+bonusIn(m)+addIn(m),0),fo=ms.reduce((a,m)=>a+wealthOf(m),0);
  return{potC,cash,openV,openPay,openN,now:cash+openV,settled,openPL,extra,fo};
 }
+/* the board's picks that closed this week (from Monday 12 AM New York time): their combined P/L, in cents */
+function poolWeek(){const S=wkMs(monKey(Date.now()));let p=0;for(const b of bets){if(unbought(b)||b.status==='open'||covered(b))continue;if(settledAt(b)>=S)p+=value(b)-cost(b)}return p}
 const standings=()=>members().map(m=>({m,s:stats(m)})).sort((a,b)=>b.s.pl-a.s.pl||b.s.now-a.s.now||a.m.name.localeCompare(b.m.name));
 function badges(s){
  const out=[],dec=s.mine.filter(b=>b.status==='won'||b.status==='lost').sort((a,b)=>when(a)-when(b));
@@ -1443,12 +1429,12 @@ function personHTML({m,s},i,rv){
  const pp=playerPts(m,s),sp=paths(pp.map(p=>({t:p.t,v:p.v-p.b})),100,24),bp=paths(pp,600,90,true);
  const spark=sp?`<svg class="spark ${cls(s.pl)}" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="${sp.line}"/></svg>`:'';
  const tile=(lab,val,c,sub)=>sqTile(lab,val,c,sub?esc(sub):'');
+ const pw=pendOf(m.id);
  const tiles=[
+  tile('Balance',money(s.now)),
+  tile('Profit',signed(s.pl),cls(s.pl)),
+  tile('This week',pw?signed(pw.gain):'…',pw?cls(pw.gain):'',pw&&pw.cut>0?usd(pw.cut)+' goes in Sunday':''),
   tile('Put in',money(s.base),'',putNote([m])),
-  tile('Total made',signed(s.pl+s.fo),cls(s.pl+s.fo)),
-  tile('To Family Office',money(s.fo)),
-  tile('Profit kept',signed(s.pl),cls(s.pl)),
-  tile('Worth',money(s.now)),
   tile('Cash left',money(s.cash),s.cash<0?'down':''),
   tile('In open picks',money(s.openV),'',s.openPay?'pays '+money(s.openPay)+' if all hit':''),
   tile('Return',s.base?pct(100*s.pl/s.base):'—',cls(s.pl)),
@@ -1459,7 +1445,7 @@ function personHTML({m,s},i,rv){
  ].join('');
 
  const chart=bp?`<div class="pchart ${cls(s.pl)}"><p class="sub2" style="color:var(--ink)">Worth over time <span class="sm">· dashed line is money in</span></p><svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${bp.area}"/><path class="b" d="${bp.base}"/><path class="l" d="${bp.line}"/></svg><div class="axis2"><span>Start ${money(pp[0].v)}${pp.length>1?' · '+esc(short(pp[0].t)):''}</span><span>Now ${money(s.now)}</span></div></div>`:'';
- const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='wealth'?'To Family Office −'+usd(-a):d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
+ const dl=deps(m).map((d,j)=>{const a=Math.round((Number(d.amount)||0)*100);const lab=d.kind==='wealth'?'Family Office −'+usd(-a):d.kind==='transfer'?(a<0?'To casino −'+usd(-a):'From casino +'+usd(a)):d.kind==='bonus'?'Bonus +'+usd(a):d.kind==='profit'?'Added +'+usd(a)+' (profit)':d.kind==='payout'?'Paid out −'+usd(a):d.note==='Carried over'?'Carried over '+money(a):j===0&&a>0?'Start '+usd(a):(a<0?'−':'+')+usd(a);return `<span>${lab}${d.at?' · '+esc(short(d.at)):''}</span>`}).join('');
  const h2h=rv.filter(r=>r.x===m.id||r.y===m.id).map(r=>{const me=r.x===m.id,mw=me?r.xw:r.yw,ow=me?r.yw:r.xw,o=me?r.y:r.x;return `<span class="${mw>ow?'up':mw<ow?'down':''}">vs ${esc(nameOf(o))} ${mw}–${ow}</span>`}).join('');
  const rows=mergeX(s.all,m,false,b=>{
   const k=fmtKo(b.kickoff);
@@ -1473,7 +1459,7 @@ function personHTML({m,s},i,rv){
  const box=owner?`<div class="money" data-mid="${id}"><input type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount for ${esc(m.name)}"><button class="btn" type="button" data-act="add">Put in</button><button class="btn" type="button" data-act="out">Take out</button>${owner?'<button class="btn" type="button" data-act="bonus">Bonus from slush</button>':''}<span class="merr" role="alert"></span></div>`:'';
  return `<details class="p${i===0?' lead':''}" data-mid="${id}"${openSet.has(m.id)?' open':''}><summary><div class="row">
   <span class="pos">${i+1}</span>
-  <span class="pwho"><span class="nm">${esc(m.name)}</span><span class="rsub">${s.mine.length?`${s.w}W ${s.l}L${s.s?' '+s.s+'S':''}`:'No picks yet'}<span class="mb"> · worth ${money(s.now)}</span></span></span>
+  <span class="pwho"><span class="nm">${esc(m.name)}</span><span class="rsub">${s.mine.length?`${s.w}W ${s.l}L${s.s?' '+s.s+'S':''}`:'No picks yet'}<span class="mb"> · balance ${money(s.now)}</span></span></span>
   <span class="wn dk">${money(s.now)}</span><span class="pl ${cls(s.pl)}">${signed(s.pl)}</span><span class="chev" aria-hidden="true">›</span>
  </div></summary>
  <div class="panel">${ptabsHTML(m,s)}<div class="pt-stats"${foTab.has(m.id)?' hidden':''}>${collHTML(m.id)}<div class="sq">${tiles}</div>${chart}${box}
@@ -1484,27 +1470,29 @@ function personHTML({m,s},i,rv){
   <div><p class="sub2">Bet history <span class="sm">· ${rec}</span></p>${histT}</div>
  </div><div class="pt-fo"${foTab.has(m.id)?'':' hidden'}>${foTab.has(m.id)?foHTML(m,s):''}</div></div></details>`;
 }
-/* ---------- each player's Family Office tab: what they've sent to the Family Office, from where and when.
-   Football Mafia sweeps come from the board itself; casino amounts and the fund's value per share from fm_wealth. */
+/* ---------- each player's Family Office tab: what they've sent, week by week, and this week so far.
+   The board part is on the player's deposits; the casino part, the closed weeks (foweeks), the week in progress and
+   the fund's value per share come from fm_wealth, loaded with the board and refreshed every minute. */
 const foTab=new Set();let FOW=null,fowAt=0,fowBusy=false;
-setInterval(()=>{if(foTab.size&&!document.hidden)loadFOW()},60000);
+setInterval(()=>{if(!document.hidden)loadFOW()},60000);
 async function loadFOW(force){
- if(fowBusy||(!force&&FOW&&Date.now()-fowAt<60000))return;
+ if(fowBusy||(!force&&FOW&&Date.now()-fowAt<55000))return;
  const se=window.FM&&FM.session();if(!se)return;
  fowBusy=true;let changed=false;
- try{const r=await FM.rpc('fm_wealth',{p_token:se.token});if(r&&r.ok){changed=JSON.stringify(r.casino)+JSON.stringify(r.catchup)+JSON.stringify(r.fund)!==(FOW?JSON.stringify(FOW.casino)+JSON.stringify(FOW.catchup)+JSON.stringify(FOW.fund):'');FOW=r;fowAt=Date.now()}}catch(x){}
+ try{const r=await FM.rpc('fm_wealth',{p_token:se.token});if(r&&r.ok){const k=x=>JSON.stringify([x.weekly,x.weeks,x.pending,x.fund]);changed=!FOW||k(r)!==k(FOW);FOW=r;fowAt=Date.now()}}catch(x){}
  fowBusy=false;
- if(changed)for(const id of foTab)paintFO(id);
+ if(changed&&pool)render();
 }
+/* this week so far for one player (cents), from the server; null until fm_wealth has loaded */
+function pendOf(id){const r=(FOW?.pending?.rows||[]).find(x=>x.m===id);return r?{gain:+r.gain||0,b:+r.b||0,c:+r.c||0,cut:+r.cut||0,cutB:+r.cutB||0,cutC:+r.cutC||0}:null}
+const wkOf=k=>{const p=String(k||'').split('-').map(Number);return p.length===3?new Date(Date.UTC(p[0],p[1]-1,p[2],12)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}):''};
 function foData(m){
- const fmE=deps(m).filter(d=>d.kind==='wealth').map(d=>{const c=-Math.round((Number(d.amount)||0)*100),b=d.bet?bets.find(x=>x.id===d.bet):null;
-  return{at:Number(d.at)||0,c,src:'fm',title:b?(b.pick||'Pick')+' paid off':'Catch-up',sub:b?(b.match||''):'25% of Football Mafia profit before the 50% rule'}});
- const casE=[];
- if(FOW){
-  for(const x of FOW.casino||[])if(x.m===m.id){const p=String(x.day).split('-').map(Number),w=Number(x.wins)||0;casE.push({at:Date.UTC(p[0],p[1]-1,p[2],17),c:Math.round((Number(x.amt)||0)*100),src:'cas',title:'Casino · '+w+' winning round'+(w===1?'':'s'),sub:'',day:String(x.day)})}
-  for(const x of FOW.catchup||[])if(x.m===m.id&&x.src!=='fm')casE.push({at:Number(x.at)||0,c:Number(x.amt)||0,src:'cas',title:'Catch-up',sub:'25% of casino profit before the 50% rule'});
- }
+ const fmE=deps(m).filter(d=>d.kind==='wealth').map(d=>({at:Number(d.at)||0,c:-Math.round((Number(d.amount)||0)*100),src:'fm',week:String(d.week||'')}));
+ const W=FOW?(FOW.weekly||FOW.catchup||[]):[];
+ const casE=W.filter(x=>x.m===m.id&&x.src!=='fm').map(x=>({at:Number(x.at)||0,c:Number(x.amt)||0,src:'cas',week:String(x.week||'')}));
  const fmC=fmE.reduce((a,e)=>a+e.c,0),casC=casE.reduce((a,e)=>a+e.c,0);
+ /* closed weeks for this player, newest first: up or down, and what went in */
+ const weeks=(FOW?.weeks||[]).map(w=>{const r=(w.rows||[]).find(x=>x.m===m.id);return r?{week:String(w.week),gain:+r.gain||0,b:+r.b||0,c:+r.c||0,cut:+r.cut||0}:null}).filter(Boolean);
  /* value: every amount bought shares at that day's value per share (starts at $1) */
  let shares=null,value=null,pctOf=null;
  if(FOW){
@@ -1512,13 +1500,10 @@ function foData(m){
   const navAt=t=>{let v=1;for(const n of navs)if(Number(n.at)<=t)v=Number(n.nav)||v;return v};
   const nav=Number(fund.nav)||(navs.length?Number(navs[navs.length-1].nav):1)||1;
   const sh=list=>list.reduce((a,e)=>a+e.c/100/navAt(e.at),0);
-  let all=0;
-  for(const x of FOW.fm||[])all+=(Number(x.amt)||0)/100/navAt(Number(x.at));
-  for(const x of FOW.casino||[]){const p=String(x.day).split('-').map(Number);all+=(Number(x.amt)||0)/navAt(Date.UTC(p[0],p[1]-1,p[2],17))}
-  for(const x of FOW.catchup||[])all+=(Number(x.amt)||0)/100/navAt(Number(x.at));
+  let all=0;for(const x of W)all+=(Number(x.amt)||0)/100/navAt(Number(x.at));
   shares=sh(fmE)+sh(casE);value=Math.round(shares*nav*100);pctOf=all>0?100*shares/all:0;
  }
- return{fmE,casE,fmC,casC,total:fmC+casC,shares,value,pctOf,ready:!!FOW};
+ return{fmE,casE,fmC,casC,total:fmC+casC,weeks,pend:pendOf(m.id),shares,value,pctOf,ready:!!FOW};
 }
 function ptabsHTML(m,s){
  const on=foTab.has(m.id),d=FOW?foData(m):null,amt=d?d.total:s.fo;
@@ -1528,13 +1513,15 @@ function foHTML(m,s){
  const d=foData(m),tile=(lab,val,sub)=>sqTile(lab,val,'',sub?esc(sub):'');
  const wait=d.ready?null:'…';
  const tiles=[tile('Sent in total',wait&&d.casC===0?usd(d.fmC)+'…':usd(d.total),'all time'),
-  tile('From Football Mafia',usd(d.fmC),d.fmE.length?d.fmE.length+' payment'+(d.fmE.length===1?'':'s'):'nothing yet'),
-  tile('From casino',wait||usd(d.casC),d.ready?(d.casE.length?'ranked wins':'nothing yet'):'loading'),
+  tile('From Football Mafia',usd(d.fmC),''),
+  tile('From casino',wait||usd(d.casC),d.ready?'':'loading'),
   tile('Share of the fund',d.ready?(d.pctOf?d.pctOf.toFixed(1)+'%':'—'):'…',d.ready&&d.value?'worth '+usd(d.value)+' now':'')].join('');
- const items=[...d.fmE,...d.casE].filter(e=>e.c>0).sort((a,b)=>b.at-a.at);
- const list=items.length?`<ul class="folist">${items.slice(0,15).map(e=>`<li><span><b>${esc(e.title)}</b><small>${[e.sub,e.day?dayName(e.day):short(e.at)].filter(Boolean).map(esc).join(' · ')}</small></span><span class="amt">+${usd(e.c)}</span></li>`).join('')}</ul>${items.length>15?`<p class="fonote">Showing the latest 15 of ${items.length}.</p>`:''}`
-  :`<p class="fonote">Nothing yet. ${esc(m.name)}’s first win will start it.</p>`;
- return `<div class="sq">${tiles}</div><div><p class="sub2">What went in</p>${list}</div><p class="fonote">Football Mafia: half of each pick’s profit above $50 of worth (cash + open picks). Casino: half of every ranked win. <a href="wealth.html">Open the Family Office</a></p>`;
+ const p=d.pend;
+ const now=p?`<p class="fowk">${p.gain>0?`This week so far: up <b class="up">${usd(p.gain)}</b>, so <b>${usd(p.cut)}</b> goes in Sunday night`:p.gain<0?`This week so far: down <b class="down">${usd(-p.gain)}</b>, so nothing goes in if it ends that way`:'This week so far: even, nothing goes in yet'}</p>`:'';
+ const parts=w=>[w.b&&'picks '+signed(w.b),w.c&&'casino '+signed(w.c)].filter(Boolean).join(', ');
+ const list=d.weeks.length?`<ul class="folist">${d.weeks.slice(0,12).map(w=>`<li><span><b>Week of ${esc(wkOf(w.week))}</b><small>${w.gain>0?'Up '+usd(w.gain):w.gain<0?'Down '+usd(-w.gain)+', nothing taken':'Even, nothing taken'}${parts(w)?' ('+esc(parts(w))+')':''}</small></span><span class="amt">${w.cut>0?'+'+usd(w.cut):'$0'}</span></li>`).join('')}</ul>`
+  :`<p class="fonote">${d.ready?'No week has closed yet. The first one closes Sunday at 11:59 PM.':'Loading…'}</p>`;
+ return `<div class="sq">${tiles}</div>${now}<div><p class="sub2">Week by week</p>${list}</div><p class="fonote">Every Sunday at 11:59 PM, half of what you’re up that week (picks + ranked casino) goes to the Family Office. A week that ends even or down sends nothing. <a href="wealth.html">Open the Family Office</a></p>`;
 }
 const dayName=k=>{const p=k.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2],12)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})};
 function paintFO(id){
@@ -1705,16 +1692,14 @@ function renderStatements(){
  if(s.out)rows.push(row('Taken out','',-s.out));
  const moved=s.toCas+s.fromCas+s.xin+s.xout;
  if(moved)rows.push(row('Transfers',[s.toCas&&'To casino '+usd(s.toCas),s.fromCas&&'To Football Mafia '+usd(s.fromCas)].filter(Boolean).join(' · ')+' · moved, not counted',s.xNet));
- if(s.wB||s.wC)rows.push(row('To Family Office',[s.wB&&'Football Mafia '+usd(s.wB),s.wC&&'Casino '+usd(s.wC)].filter(Boolean).join(' · ')+' · taken from profit',-(s.wB+s.wC)));
+ if(s.wB||s.wC)rows.push(row('Family Office','Half of what you were up this week · Sunday night',-(s.wB+s.wC)));
  rows.push(row('Closing balance',split(s.bClose,s.cClose,s.hasCas),s.close,'tot',false));
- if(s.wB||s.wC){
-  rows.push(row('Made this week','Picks + casino + bonuses and money added',s.profit+s.wB+s.wC,'pl '+cls(s.profit+s.wB+s.wC)));
-  rows.push(row('To Family Office','Sent to grow',-(s.wB+s.wC)));
-  rows.push(row('Profit kept this week','Yours after the Family Office',s.profit,'pl '+cls(s.profit)));
- }else rows.push(row('Week profit','Picks + casino + bonuses and money added',s.profit,'pl '+cls(s.profit)));
+ rows.push(row('Week profit','Picks + casino + bonuses and money added'+(s.wB||s.wC?', after the Family Office':''),s.profit,'pl '+cls(s.profit)));
  const adds=s.sum===s.close;
  let note=adds?'Adds up: opening plus this week’s activity equals closing.':'Doesn’t add up by '+usd(s.close-s.sum)+'. Tell the owner.';
  if(s.cur){
+  const pr=(STM?.pending?.rows||[]).find(x=>x.m===m.id),pc=pr?+pr.cut||0:0;
+  if(pc>0)note+=` Sunday night ${usd(pc)} goes to the Family Office: half of the ${usd(+pr.gain||0)} you’re up this week so far.`;
   const okB=s.actualB===s.bClose,okC=s.actualC===null||s.actualC===s.cClose;
   note+=okB&&okC?' Matches the balances right now.':!okC&&okB?' Casino differs from the live balance while a hand is still being played.':' Differs from the live balance; refresh in a moment.';
   if(s.openCost)note+=` Open picks are counted at cost (${money(s.openCost)}); they’re worth ${money(s.openV)} right now.`;
@@ -1937,7 +1922,8 @@ function recapPlain(){
 let MW={months:[],cur:'',wins:new Map()};
 const monthOf=ms=>{if(NYF){const p=NYF.formatToParts(new Date(ms)),g=k=>p.find(x=>x.type===k).value;return g('year')+'-'+g('month')}const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const monthName=(k,withYear)=>{const [y,mo]=k.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('en-US',withYear?{month:'long',year:'numeric'}:{month:'long'})};
-const settledAt=b=>Math.min(Date.now(),koMs(b.kickoff)||Number(b.updatedAt)||Number(b.createdAt)||Date.now());
+/* when a closed pick counts: the moment its result went in (closedAt, stamped by the server), else for older picks the kickoff */
+const settledAt=b=>fin(b.closedAt)&&b.closedAt>0?b.closedAt:Math.min(Date.now(),koMs(b.kickoff)||Number(b.updatedAt)||Number(b.createdAt)||Date.now());
 function monthsData(){
  const ms=members(),by=new Map();
  for(const b of bets){
@@ -1977,13 +1963,14 @@ function render(){
  $('poolName').textContent=pool?.name||'Soccer Syndicate';
  const pl=t.now-t.potC;
  if(pool)countTo($('sNow'),t.now,money);else $('sNow').textContent='—';
- /* the pool in squares: put in, total made, Family Office and profit kept, then where the money sits */
- const pn=putNote(ms);
+ /* the pool in squares: put in, profit, Family Office and this week, then where the money sits */
+ const pn=putNote(ms),wkP=poolWeek(),wkFo=(FOW?.pending?.rows||[]).reduce((a,r)=>a+(+r.cutB||0),0);
+ loadFOW();
  $('poolSq').innerHTML=pool?[
   sqTile('Put in',money(t.potC),'',pn||`${ms.length} player${ms.length===1?'':'s'}`,'sPot'),
-  sqTile('Total made',signed(pl+t.fo),cls(pl+t.fo)),
-  sqTile('To Family Office',money(t.fo),''),
-  sqTile('Profit kept',signed(pl),cls(pl),'','sPl'),
+  sqTile('Profit',signed(pl),cls(pl),'','sPl'),
+  sqTile('Family Office',money(t.fo),'',t.fo?'':'nothing yet'),
+  sqTile('This week',signed(wkP),cls(wkP),wkFo>0?usd(wkFo)+' goes in Sunday':''),
   sqTile('Cash not in a pick',money(t.cash),''),
   sqTile('In open picks',money(t.openV),'',t.openN?`${t.openN} pick${t.openN===1?'':'s'}`:'none right now'),
   sqTile('If all picks hit',t.openN?money(t.cash+t.openPay):'—',''),
@@ -1997,7 +1984,7 @@ function render(){
  renderWeekly();
  $('stand').hidden=!ms.length;$('standEmpty').hidden=ms.length>0;
  $('standEmpty').textContent=admin?'Add players under Pool settings.':'No players yet.';
- $('stand').innerHTML=ms.length?'<div class="th"><span>Pos</span><span>Player</span><span class="r dk">Worth</span><span class="r">Profit kept</span><span></span></div>'+st.map((x,i)=>personHTML(x,i,rv)).join(''):'';
+ $('stand').innerHTML=ms.length?'<div class="th"><span>Pos</span><span>Player</span><span class="r dk">Balance</span><span class="r">Profit</span><span></span></div>'+st.map((x,i)=>personHTML(x,i,rv)).join(''):'';
  const un=bets.filter(b=>!unbought(b)&&!backersOf(b).some(id=>ms.some(m=>m.id===id))).length;
  $('unassigned').hidden=!(un&&admin);
  $('unassigned').textContent=`${un} bought pick${un===1?' has':'s have'} no backers yet. Tap Edit on it to choose who's in.`;

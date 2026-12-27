@@ -574,7 +574,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
      <div class="seg" role="group" aria-label="Leaderboard period" id="lbPick"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button><button type="button" data-p="with" aria-pressed="false">Incl. taken out</button></div>
     </div>
     <ul class="lb" id="lb"></ul>
-    <p class="lbnote" id="lbNote">P/L from the $25 start</p>
+    <p class="lbnote" id="lbNote">Profit from the $25 start, after the Family Office</p>
    </section>
    <section class="panel" id="admin" hidden>
     <div class="ph2"><h2>Chips</h2><span class="mut" style="font-size:12.5px">Only you see this</span></div>
@@ -775,16 +775,18 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
     if (!holdChips) countTo($('myChips'), Number(st.me.chips));
     $('house').textContent = PRACTICE ? 'Unlimited' : money(st.house.chips);
     $('houseNote').textContent = PRACTICE ? 'Fun table' : Number(st.house.free) < 20 ? 'Running low' : 'Bank';
-    var al = Number(st.me.all) || 0;
+    // profit counts from the $25 start, after what the Family Office has taken on Sunday nights
+    var al = PRACTICE ? (Number(st.me.all) || 0) : Math.round(((Number(st.me.all) || 0) - (Number(st.me.wealth) || 0)) * 100) / 100;
+    if (!PRACTICE) $('allLab').textContent = 'Profit';
     $('myAll').textContent = al ? signed(al) : '$0';
     $('myAll').className = al > 0 ? 'up' : al < 0 ? 'down' : '';
-    var rank = (st.board || []).slice().sort(function (a, b) { return Number(b.all) - Number(a.all); }).findIndex(function (b) { return S && b.m === S.member; });
+    var rank = (st.board || []).slice().sort(function (a, b) { return profitOf(b) - profitOf(a); }).findIndex(function (b) { return S && b.m === S.member; });
     if (PRACTICE) { $('pxClaim').hidden = !st.claim; $('pxNext').hidden = !!st.claim; }
     if (!PRACTICE && st.me.left != null) {
-      var lf = Number(st.me.left), wl = Number(st.me.wealth) || 0;
-      // half of every ranked win goes to Wealth Creation (see wealth.html); show what this player's wins have sent there
+      var lf = Number(st.me.left), wg = Number(st.me.weekGain) || 0, wc = Number(st.me.weekCut) || 0;
+      // Sunday night the Family Office takes half of what a player is up that week (casino and picks together); wins pay in full
       $('balNote').textContent = (lf > 0 ? lf + ' of ' + (st.me.limit || 10) + ' rounds left today' : 'No rounds left today · resets at midnight') +
-        (wl > 0 ? ' · ' + money(wl) + ' in the Family Office' : ' · half of each win goes to the Family Office');
+        (wc > 0 ? ' · up ' + money(wg) + ' this week, ' + money(wc) + ' goes to the Family Office Sunday night' : ' · Sunday night, half of what you’re up that week goes to the Family Office');
     }
     $('myRank').textContent = PRACTICE ? 'From $10,000' : rank >= 0 ? 'Rank ' + (rank + 1) + ' of ' + st.board.length : '\u00a0';
     if (!PRACTICE && (!XF || Number(XF.chips) !== Number(st.me.chips))) xfLoad();
@@ -792,7 +794,9 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
   }
   function ago(t) { var m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
   // P/L counts from the $25 start (chips added are profit, chips taken back come off); "Incl. taken out" adds those back
-  function lbVal(r) { return period === 'with' ? (Number(r.all) || 0) + (Number(r.out) || 0) : Number(r[period]) || 0; }
+  // profit = round results minus what the Family Office took on Sunday nights; "This week" is before Sunday's half
+  function profitOf(r) { return Math.round(((Number(r.all) || 0) - (Number(r.fo) || 0)) * 100) / 100; }
+  function lbVal(r) { return period === 'with' ? profitOf(r) + (Number(r.out) || 0) : period === 'week' ? Number(r.week) || 0 : profitOf(r); }
   function paintBoard() {
     if (!ST) return;
     var rows = (ST.board || []).slice().sort(function (a, b) { return (lbVal(b) - lbVal(a)) || (Number(b.chips) - Number(a.chips)) || a.name.localeCompare(b.name); });
@@ -801,7 +805,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
       return '<li class="' + (S && r.m === S.member ? 'me' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(r.name) + '</span>' +
         '<span class="r"><b class="' + (n > 0 ? 'up' : n < 0 ? 'down' : '') + '">' + (n ? signed(n) : '$0') + '</b><small>' + money(r.chips) + ' balance' + (out > 0 ? ' · ' + money(out) + ' taken out' : '') + '</small></span></li>';
     }).join('');
-    $('lbNote').textContent = PRACTICE ? 'Everyone starts at $10,000 · $500 a day' : period === 'with' ? 'P/L plus chips taken out' : 'P/L from the $25 start';
+    $('lbNote').textContent = PRACTICE ? 'Everyone starts at $10,000 · $500 a day' : period === 'with' ? 'Profit plus chips taken out' : period === 'week' ? 'This week so far · Sunday night, half of anyone’s gain goes to the Family Office' : 'Profit from the $25 start, after the Family Office';
   }
   $('lbPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-p]'); if (!b) return;

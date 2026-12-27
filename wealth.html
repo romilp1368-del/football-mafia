@@ -100,7 +100,7 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
    <div>
     <div class="lab" id="wName">Family Office</div>
     <div class="big" id="wTotal">—</div>
-    <div class="note">Half of every win, set aside to grow</div>
+    <div class="note">Half of each player’s winning week, set aside to grow</div>
    </div>
    <div class="me" id="wMe" hidden><span class="lab">Your share</span><b id="wMine">—</b><small id="wMineSub"></small></div>
   </div>
@@ -115,8 +115,8 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
  </div>
 
  <section class="panel fade" id="inBox">
-  <div class="ph"><h2>Money in</h2><span>What came in each day, and from where</span></div>
-  <div class="days" id="inDays" role="tablist" aria-label="Day"></div>
+  <div class="ph"><h2>Money in</h2><span>What came in each week, and from whom</span></div>
+  <div class="days" id="inDays" role="tablist" aria-label="Week"></div>
   <p class="insum" id="inSum"><i class="sk"></i></p>
   <ul class="feed" id="inList"></ul>
  </section>
@@ -154,12 +154,12 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
 
  <section class="panel rules fade">
   <div class="ph"><h2>How it works</h2></div>
-  <p><b>Football Mafia:</b> from Dec 21, 2026, half of your profit goes here whenever a pick wins or sells for more than it cost, including picks bought earlier that were still open. Losses aren’t touched.</p>
-  <p><b>Football Mafia floor:</b> the cut only applies to the part of a win that takes your worth on the board (free cash plus your open picks) above $50. If a pick only gets you back up to $50, nothing is taken, so a player who’s down can climb back.</p>
-  <p><b>Casino:</b> half of every ranked win goes here straight away, whatever your balance. Fun mode isn’t included.</p>
-  <p><b>Catch-up:</b> on Dec 21, 25% of everyone’s net profit from before the rule (the first 3 weeks) moved here once. Anyone who was down overall paid nothing.</p>
+  <p><b>The rule:</b> every Sunday at 11:59 PM New York time, each player’s week is added up: Football Mafia picks whose result came in that week, plus ranked casino rounds. If you’re up, half of it comes here. If you’re even or down, nothing does.</p>
+  <p><b>Each week stands on its own.</b> A losing week isn’t carried into the next one. A pick counts in the week its result goes in, not while it’s open. Prizes, top-ups, moving chips between the casino and the board, and Fun mode don’t count.</p>
+  <p><b>Where the half comes from:</b> whichever side made the money. Up only in the casino, it comes off your chips; up only on picks, it comes off your board cash; up on both, it comes off both in proportion.</p>
+  <p><b>Started Dec 21, 2026.</b> Everything taken under the earlier rules (half of each win, the $50 floor and the 25% catch-up) was given back, and the first week was worked out under this rule.</p>
   <p><b>Shares:</b> money that comes in buys shares at that day’s value per share, which started at $1.00. When the investments grow, the value per share grows, so everyone gains in proportion to what they put in and when.</p>
-  <p>It happens automatically for everyone and comes out of profit: the Football Mafia pot still shows the money everyone put in, and your P/L shows what you made after the Family Office’s half. Your weekly statement lists it as “To Family Office”.</p>
+  <p>It happens automatically and comes out of profit, not the pot: the Football Mafia pot still shows the money everyone put in, and your profit is what you made after the Family Office’s half. Your weekly statement shows it as one line, “Family Office”.</p>
  </section>
 </main>
 <script>
@@ -190,47 +190,34 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
   var tm = function (ms) { return new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }); };
   var gameName = function (g) { g = String(g || 'casino').replace(/^tbl[_-]?/, '').replace(/[_-]+/g, ' '); if (g === 'bj') g = 'blackjack'; return g.charAt(0).toUpperCase() + g.slice(1); };
   var listAnd = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
-  // "Money in": every amount that reached the Family Office, grouped by New York day. Casino rounds are grouped per
-  // player and game; Football Mafia picks and catch-ups are listed one by one.
-  function buildIn(r, names) {
-    var out = [];
-    (r.fm || []).forEach(function (x) { out.push({ d: ymdNY(Number(x.at)), t: Number(x.at), m: x.m, c: Number(x.amt) || 0, src: 'fm', title: (x.pick || 'Pick') + ' paid off', sub: (x.match || '') + (x.profit ? ' · profit ' + usd(Number(x.profit)) : '') }); });
-    var grp = {};
-    (r.rounds || []).forEach(function (x) {
-      var at = Number(x.at), d = ymdNY(at), k = d + '|' + x.m + '|' + x.g, c = Math.round((Number(x.amt) || 0) * 100), w = Math.round((Number(x.net) || 0) * 100);
-      var g = grp[k] || (grp[k] = { d: d, t: at, t0: at, m: x.m, c: 0, w: 0, n: 0, src: 'casino', g: x.g });
-      g.c += c; g.w += w; g.n++; g.t = Math.max(g.t, at); g.t0 = Math.min(g.t0, at);
-    });
-    Object.keys(grp).forEach(function (k) {
-      var g = grp[k];
-      g.title = gameName(g.g) + ' · ' + g.n + ' winning ' + (/roulette|slots?|wheel/i.test(g.g) ? 'spin' : /blackjack|bj|poker|baccarat/i.test(g.g) ? 'hand' : 'round') + (g.n === 1 ? '' : 's');
-      g.sub = 'won ' + usd(g.w) + ' · ' + (g.n > 1 && tm(g.t0) !== tm(g.t) ? tm(g.t0) + '–' + tm(g.t) : tm(g.t));
-      out.push(g);
-    });
-    (r.catchup || []).forEach(function (x) { out.push({ d: ymdNY(Number(x.at)), t: Number(x.at), m: x.m, c: Number(x.amt) || 0, src: 'catch', title: 'Catch-up', sub: '25% of ' + (x.src === 'fm' ? 'Football Mafia' : 'casino') + ' profit before the 50% rule' }); });
-    return out;
+  var sgn = function (c) { return (c > 0 ? '+' : c < 0 ? '−' : '') + usd(c); };
+  // "Money in": what each closed week sent, per member and from where, plus the week in progress (it goes in Sunday night)
+  function buildIn(r) {
+    var rowsOf = function (rows) { return (rows || []).map(function (x) { return { m: x.m, gain: +x.gain || 0, b: +x.b || 0, c: +x.c || 0, cut: +x.cut || 0, cutB: +x.cutB || 0, cutC: +x.cutC || 0 }; }); };
+    var weeks = (r.weeks || []).map(function (w) { return { k: String(w.week), done: true, rows: rowsOf(w.rows) }; });
+    var p = r.pending;
+    if (p && p.week && !weeks.some(function (w) { return w.k === String(p.week); })) weeks.push({ k: String(p.week), done: false, rows: rowsOf(p.rows) });
+    weeks.sort(function (a, b) { return a.k < b.k ? 1 : a.k > b.k ? -1 : 0; });
+    return weeks.slice(0, 8);
   }
   function paintIn(names) {
-    var today = ymdNY(Date.now()), days = [];
-    for (var i = 0; i < 7; i++) days.push(ymdNY(Date.now() - i * 864e5));
-    days = days.filter(function (d, i) { return days.indexOf(d) === i; });
-    if (!inDay || days.indexOf(inDay) < 0) inDay = today;
-    var tot = {}; IN.forEach(function (e) { tot[e.d] = (tot[e.d] || 0) + e.c; });
-    $('inDays').innerHTML = days.map(function (d, i) {
-      var lab = i === 0 ? 'Today' : i === 1 ? 'Yesterday' : dayLab(d).replace(/,.*$/, '');
-      return '<button type="button" role="tab" data-d="' + d + '" aria-selected="' + (d === inDay) + '" class="' + (d === inDay ? 'on' : '') + (tot[d] ? '' : ' zero') + '">' + esc(lab) + '<b>' + (tot[d] ? '+' + usd(tot[d]) : '$0') + '</b></button>';
+    if (!IN.length) { $('inDays').innerHTML = ''; $('inSum').textContent = 'Nothing yet.'; $('inList').innerHTML = ''; return; }
+    if (!inDay || !IN.some(function (w) { return w.k === inDay; })) inDay = IN[0].k;
+    var totOf = function (w) { return w.rows.reduce(function (a, x) { return a + x.cut; }, 0); };
+    $('inDays').innerHTML = IN.map(function (w) {
+      var tot = totOf(w);
+      return '<button type="button" role="tab" data-d="' + w.k + '" aria-selected="' + (w.k === inDay) + '" class="' + (w.k === inDay ? 'on' : '') + (tot ? '' : ' zero') + '">' + esc(w.done ? 'Week of ' + dayLab(w.k) : 'This week') + '<b>' + (tot ? usd(tot) : '$0') + '</b></button>';
     }).join('');
-    var items = IN.filter(function (e) { return e.d === inDay && e.c > 0; }).sort(function (a, b) { return b.t - a.t; });
-    var when = inDay === today ? 'today' : inDay === days[1] ? 'yesterday' : 'on ' + dayLab(inDay);
-    if (!items.length) { $('inSum').textContent = 'Nothing came in ' + when + '.'; $('inList').innerHTML = ''; return; }
-    var byM = {}, bySrc = { fm: 0, casino: 0, catch: 0 }, sum = 0;
-    items.forEach(function (e) { byM[e.m] = (byM[e.m] || 0) + e.c; bySrc[e.src] += e.c; sum += e.c; });
-    var who = Object.keys(byM).sort(function (a, b) { return byM[b] - byM[a]; }).map(function (m) { return usd(byM[m]) + ' from ' + esc(names[m] || 'a member'); });
-    var srcs = [bySrc.fm && 'Football Mafia', bySrc.casino && 'the casino', bySrc['catch'] && 'the catch-up'].filter(Boolean);
-    $('inSum').innerHTML = '<b>' + usd(sum) + '</b> came in ' + when + ': ' + listAnd(who) + (srcs.length === 1 ? ', all from ' + srcs[0] : '') + '.';
-    var tag = { fm: 'Football Mafia', casino: 'Casino', catch: 'Catch-up' };
-    $('inList').innerHTML = items.map(function (e) {
-      return '<li><span><b>' + esc(names[e.m] || 'Member') + '</b><span class="src">' + tag[e.src] + '</span><small>' + esc(e.title) + (e.sub ? ' · ' + esc(e.sub) : '') + '</small></span><span class="amt">+' + usd(e.c) + '</span></li>';
+    var w = IN.filter(function (x) { return x.k === inDay; })[0], sum = totOf(w);
+    var who = w.rows.filter(function (x) { return x.cut > 0; }).sort(function (a, b) { return b.cut - a.cut; }).map(function (x) { return usd(x.cut) + ' from ' + esc(names[x.m] || 'a member'); });
+    $('inSum').innerHTML = w.done
+      ? (sum ? '<b>' + usd(sum) + '</b> came in for the week of ' + esc(dayLab(w.k)) + ': ' + listAnd(who) + '.' : 'Nothing came in for the week of ' + esc(dayLab(w.k)) + ': nobody finished it up.')
+      : (sum ? 'So far <b>' + usd(sum) + '</b> comes in Sunday at 11:59 PM: ' + listAnd(who) + '. It can still change until then.' : 'Nobody is up this week yet. Sunday at 11:59 PM, half of what anyone is up comes in.');
+    var parts = function (x) { return [x.b && 'picks ' + sgn(x.b), x.c && 'casino ' + sgn(x.c)].filter(Boolean).join(', '); };
+    var items = w.rows.filter(function (x) { return x.gain !== 0 || x.cut > 0; }).sort(function (a, b) { return b.cut - a.cut || b.gain - a.gain; });
+    $('inList').innerHTML = items.map(function (x) {
+      var src = x.cutB && x.cutC ? 'Picks + casino' : x.cutC ? 'Casino' : x.cutB ? 'Football Mafia' : '';
+      return '<li><span><b>' + esc(names[x.m] || 'Member') + '</b>' + (src ? '<span class="src">' + src + '</span>' : '') + '<small>' + (x.gain > 0 ? 'Up ' + usd(x.gain) : x.gain < 0 ? 'Down ' + usd(-x.gain) + ', nothing taken' : 'Even') + (parts(x) ? ' (' + esc(parts(x)) + ')' : '') + '</small></span><span class="amt">' + (x.cut > 0 ? usd(x.cut) : '$0') + '</span></li>';
     }).join('');
   }
   $('inDays').addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'); if (!b) return; inDay = b.dataset.d; if (LAST) paintIn(LAST.__names || {}); });
@@ -245,24 +232,21 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     var nav = Number(fund.nav) || (navs.length ? Number(navs[navs.length - 1].nav) : 1) || 1;
     var names = {}, order = [];
     (r.members || []).forEach(function (m) { names[m.id] = m.name; order.push(m.id); });
-    r.__names = names; IN = buildIn(r, names); paintIn(names);
+    r.__names = names; IN = buildIn(r); paintIn(names);
     var per = {}, row = function (id) { if (!per[id]) { per[id] = { fm: 0, cas: 0, sh: 0 }; if (order.indexOf(id) < 0) order.push(id); } return per[id]; };
     order.forEach(row);
     var fmT = 0, casT = 0, fmN = 0, casN = 0, feed = [], flows = [];
     var add = function (m, cents, at, src) { var p = row(m), sh = cents / 100 / navAt(at); p[src] += cents; p.sh += sh; flows.push({ m: m, c: cents, at: at, src: src, sh: sh }); };
-    (r.fm || []).forEach(function (x) {
-      var a = Number(x.amt) || 0, at = Number(x.at); add(x.m, a, at, 'fm'); fmT += a; fmN++;
-      feed.push({ key: ymdNY(at), t: at, html: '<span><b>' + esc(names[x.m] || 'Someone') + '</b> · ' + esc(x.pick || '') + ' paid off<small>' + esc(x.match || '') + ' · ' + esc(day(at)) + ' · profit ' + usd(Number(x.profit) || 0) + '</small></span><span class="amt">+' + usd(a) + '</span>' });
-    });
-    (r.casino || []).forEach(function (x) {
-      var a = Math.round((Number(x.amt) || 0) * 100), w = Number(x.wins) || 0, p = String(x.day).split('-').map(Number), at = Date.UTC(p[0], p[1] - 1, p[2], 17);
-      add(x.m, a, at, 'cas'); casT += a; casN += w;
-      feed.push({ key: String(x.day), t: 0, html: '<span><b>' + esc(names[x.m] || 'Someone') + '</b> · casino<small>' + w + ' winning round' + (w === 1 ? '' : 's') + ' · ' + esc(dayLab(String(x.day))) + '</small></span><span class="amt">+' + usd(a) + '</span>' });
-    });
-    (r.catchup || []).forEach(function (x) {
-      var a = Number(x.amt) || 0, at = Number(x.at), isFm = x.src === 'fm';
+    // every weekly amount (board part from Football Mafia, casino part from chips) bought shares at that moment's value
+    var fw = {}, wkN = (r.weeks || []).length;
+    (r.weekly || r.catchup || []).forEach(function (x) {
+      var a = Number(x.amt) || 0, at = Number(x.at), isFm = x.src === 'fm', k = String(x.week || ymdNY(at));
       add(x.m, a, at, isFm ? 'fm' : 'cas'); if (isFm) fmT += a; else casT += a;
-      feed.push({ key: ymdNY(at), t: at, html: '<span><b>' + esc(names[x.m] || 'Someone') + '</b> · catch-up<small>25% of ' + (isFm ? 'Football Mafia' : 'casino') + ' profit before the 50% rule · ' + esc(day(at)) + '</small></span><span class="amt">+' + usd(a) + '</span>' });
+      var g = fw[k + '|' + x.m] || (fw[k + '|' + x.m] = { k: k, m: x.m, b: 0, c: 0 }); if (isFm) g.b += a; else g.c += a;
+    });
+    Object.keys(fw).forEach(function (q) {
+      var g = fw[q];
+      feed.push({ key: g.k, t: g.b + g.c, html: '<span><b>' + esc(names[g.m] || 'Someone') + '</b> · week of ' + esc(dayLab(g.k)) + '<small>' + [g.b && 'Football Mafia ' + usd(g.b), g.c && 'casino ' + usd(g.c)].filter(Boolean).join(' · ') + '</small></span><span class="amt">+' + usd(g.b + g.c) + '</span>' });
     });
     var shares = 0, put = 0; order.forEach(function (id) { shares += per[id].sh; put += per[id].fm + per[id].cas; });
     var value = Math.round(shares * nav * 100);
@@ -270,8 +254,8 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     countTo($('tNav'), nav, navFmt);
     $('tNavN').textContent = shares > 0 ? (Math.round(shares * 100) / 100).toLocaleString('en-US') + ' shares outstanding' : 'Started at $1.0000';
     var ret = nav - 1; $('tRet').textContent = (ret >= 0 ? '+' : '−') + Math.abs(ret * 100).toFixed(2) + '%'; $('tRet').className = ret > 0 ? 'up' : ret < 0 ? 'down' : '';
-    $('tFm').textContent = money(fmT); $('tFmN').textContent = fmN ? fmN + ' winning pick share' + (fmN === 1 ? '' : 's') + ' + catch-up' : 'Catch-up so far';
-    $('tCas').textContent = money(casT); $('tCasN').textContent = casN ? casN + ' winning round' + (casN === 1 ? '' : 's') + ' + catch-up' : 'Catch-up so far';
+    $('tFm').textContent = money(fmT); $('tCas').textContent = money(casT);
+    $('tFmN').textContent = $('tCasN').textContent = wkN ? wkN + ' week' + (wkN === 1 ? '' : 's') + ' closed' : 'The first week closes Sunday night';
     var mine = per[r.me];
     if (mine) {
       var mv = Math.round(mine.sh * nav * 100);
@@ -315,21 +299,25 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     // feed
     feed.sort(function (a, b) { return a.key < b.key ? 1 : a.key > b.key ? -1 : b.t - a.t; });
     $('wFeed').innerHTML = feed.length ? feed.slice(0, 40).map(function (f) { return '<li>' + f.html + '</li>'; }).join('')
-      : '<li><span class="empty">Nothing yet. The next winning pick or ranked casino win starts the fund.</span></li>';
+      : '<li><span class="empty">Nothing yet. The first week closes Sunday at 11:59 PM.</span></li>';
     $('ownBox').hidden = !r.owner;
-    var moved = Math.round((hold.reduce(function (t, h) { return t + (Number(h.cost) || 0); }, 0) + (Number(fund.cash) || 0)) * 100);
-    if (r.owner && moved > 0) $('ownTxt').textContent = (fund.account ? 'The ' + fund.account + ' account' : 'The Family Office account') + ' holds ' + money(moved) + ' at cost (' +
-      money(moved - Math.round((Number(fund.cash) || 0) * 100)) + ' invested, ' + money(Math.round((Number(fund.cash) || 0) * 100)) + ' cash' + (fund.cashNote ? ' ' + fund.cashNote : '') + '). ' +
-      (function () {
-        // moves happen in $25 lots; whatever is left over carries to the next lot
-        var owed = put - moved, lots = Math.floor(Math.max(0, owed) / 2500) * 2500, carry = owed - lots;
-        if (owed <= 0) return 'Everything that has come in so far has been moved over.';
-        return lots > 0 ? 'Move ' + money(lots) + ' to the Family Office account now (' + (lots / 2500) + ' lot' + (lots === 2500 ? '' : 's') + ' of $25). ' + money(carry) + ' carries over to the next lot.'
-                        : money(owed) + ' is waiting. The next $25 lot is ready once it reaches $25.';
-      })());
-    else if (r.owner) $('ownTxt').textContent = put > 0
-      ? money(put) + ' has gone to the Family Office so far (' + money(fmT) + ' from Football Mafia, ' + money(casT) + ' from the casino). That real cash is still in the betting money: move it into the Family Office account, then decide what to buy.'
-      : 'Nothing to move yet. When wins start coming in, this shows how much real cash to move into the Family Office account.';
+    if (r.owner) {
+      // The account holds what was moved (at cost). Everything that has come in should be there, in $25 lots; the rest
+      // of the real money (board cash, slush fund, casino chips and the house, plus anything not moved yet) sits in Predict.
+      var cashC = Math.round((Number(fund.cash) || 0) * 100), acct = fund.account || 'the Family Office account';
+      var moved = Math.round(hold.reduce(function (t, h) { return t + (Number(h.cost) || 0); }, 0) * 100) + cashC;
+      var owed = put - moved, lots = Math.floor(Math.max(0, owed) / 2500) * 2500;
+      var pend = ((r.pending && r.pending.rows) || []).reduce(function (a, x) { return a + (+x.cut || 0); }, 0);
+      var ac = r.accounts || {}, games = (+ac.boardCash || 0) + (+ac.slush || 0) + (+ac.casinoPlayers || 0) + (+ac.house || 0);
+      var txt = [(acct.charAt(0).toUpperCase() + acct.slice(1)) + ' holds ' + money(moved) + ' at cost (' + money(moved - cashC) + ' invested, ' + money(cashC) + ' cash). The Family Office has taken in ' + money(put) + '.'];
+      if (lots > 0) txt.push('Move ' + money(lots) + ' from Predict to ' + acct + ' now (' + (lots / 2500) + ' lot' + (lots === 2500 ? '' : 's') + ' of $25). ' + money(owed - lots) + ' carries over to the next lot.');
+      else if (owed > 0) txt.push(money(owed) + ' is waiting in Predict. The next $25 lot is ready once it reaches $25.');
+      else if (owed === 0) txt.push('Everything that has come in is in the account.');
+      else txt.push('The account has ' + money(-owed) + ' more than has come in, so nothing needs to move' + (-owed >= 2500 ? ' (or move ' + money(-owed) + ' back to Predict).' : '; the next weeks use it up.'));
+      if (pend > 0) txt.push('About ' + money(pend) + ' more comes in Sunday night.');
+      if (r.accounts) txt.push('Predict should have ' + money(games + owed) + ' in cash, not counting the open picks: board cash ' + money(+ac.boardCash || 0) + ', slush fund ' + money(+ac.slush || 0) + ', casino chips ' + money(+ac.casinoPlayers || 0) + ', house ' + money(+ac.house || 0) + (owed ? (owed > 0 ? ', plus ' : ', minus ') + money(Math.abs(owed)) + ' for the Family Office' : '') + '. Anything above that is your own money.');
+      $('ownTxt').textContent = txt.join(' ');
+    }
   }
 
   // the monthly letter, written from the month's numbers
@@ -342,10 +330,10 @@ tr.mine td:first-child b::after{content:" · you";color:var(--gold);font-weight:
     var navEnd = cur ? nav : navAt(endMs), shEnd = flows.filter(function (f) { return f.at <= endMs; }).reduce(function (a, f) { return a + f.sh; }, 0);
     var owners = Object.keys(flows.filter(function (f) { return f.at <= endMs; }).reduce(function (o, f) { o[f.m] = 1; return o; }, {})).length;
     var parts = [];
-    if (fm) parts.push(money(fm) + ' from winning Football Mafia picks');
-    if (cas) parts.push(money(cas) + ' from ranked casino wins');
+    if (fm) parts.push(money(fm) + ' from Football Mafia');
+    if (cas) parts.push(money(cas) + ' from the casino');
     var html = '<h3>' + esc(monthName(k)) + (cur ? ' · so far' : '') + '</h3>';
-    html += '<p>' + (tot ? (cur ? 'So far this month, ' : 'In ' + esc(monthName(k).split(' ')[0]) + ', ') + money(tot) + ' came into the Family Office: ' + esc(parts.join(' and ')) + (k === monthKey(t0) ? ', including the one-time catch-up of 25% of everyone’s earlier profit' : '') + '.' : 'Nothing came into the Family Office this month.') + '</p>';
+    html += '<p>' + (tot ? (cur ? 'So far this month, ' : 'In ' + esc(monthName(k).split(' ')[0]) + ', ') + money(tot) + ' came into the Family Office: ' + esc(parts.join(' and ')) + ', half of each member’s winning weeks.' : 'Nothing came into the Family Office this month.') + '</p>';
     if (top.length) html += '<p>The biggest contribution came from ' + esc(names[top[0]] || 'a member') + ' (' + money(byM[top[0]]) + ')' + (top.length > 1 ? ', followed by ' + top.slice(1, 3).map(function (id) { return esc(names[id] || 'a member') + ' (' + money(byM[id]) + ')'; }).join(' and ') : '') + '. ' + owners + ' member' + (owners === 1 ? '' : 's') + ' now own part of the fund.</p>';
     var buys = (Array.isArray(fund && fund.buys) ? fund.buys : []).filter(function (b) { return monthKey(Number(b.at)) === k; });
     var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
