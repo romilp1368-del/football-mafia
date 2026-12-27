@@ -60,6 +60,14 @@ body[data-layout=phone] table{font-size:14px}body[data-layout=phone] .stack thea
 
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table')?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="polish2">
+.lgt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}
+.lgt th{font:600 11.5px/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);text-align:left;padding:0 0 8px}
+.lgt td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+.lgt .r{text-align:right;padding-left:10px;white-space:nowrap}
+.lgt td small{display:block;color:var(--mut);font-size:12.5px}
+.lgt tfoot td{font-weight:600}
+.lgmore{margin-top:12px}.lgmore>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--mut)}
+.lgmore[open]>summary{margin-bottom:10px}
 .sq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-width:0}
 @media(max-width:700px){.sq{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body[data-layout=phone] .sq{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1799,13 +1807,18 @@ function rowsFor(sides,ms,me,who){
    Only people with money in an open pick are listed; everyone else shows up once a pick is bought for them.
    Tapping a name shows just that person's bought picks below; All (the default on every visit) shows everyone */
 let whoF='';
+/* long-running picks (a final more than 3 weeks away, like the Champions League winner): they'd sit in Matches for months,
+   so they're left out of the list and grouped under their own tab in On the line (whoF '__long') */
+const LONG_MS=21*864e5;
+const longPick=b=>{const k=koMs(b.kickoff);return fin(k)&&k-Date.now()>LONG_MS};
+function longLabel(L){const lg=[...new Set(L.map(b=>b.league||''))];return lg.length===1&&lg[0]==='Champions League'?'Champions League':'Long bets'}
 /* picks the slush fund holds: kept apart from everyone's money until they're divided */
 function renderSlushPicks(){
  const box=$('slushPicks');if(!box)return;
  const L=slushBets.filter(b=>b.status==='open');box.hidden=!L.length;if(!L.length){box.innerHTML='';return}
  const tot=L.reduce((t,b)=>t+cost(b),0);
  box.innerHTML=`<div class="otlh"><span class="otll">Slush fund picks</span><b class="num otlv">${money(tot)}</b><span class="sm">${esc(L[0].match)}</span></div>`+
-  L.map(b=>`<div class="spr"><b>${esc(b.pick)}</b><span class="meta"><span>Stake <b>${money(cost(b))}</b></span><span>Entry <b>${b.price|0}¢</b></span><span>To win <b class="up">${signed(n(b)*100-cost(b))}</b></span></span></div>`).join('');
+  L.map(b=>`<div class="spr"><b>${esc(b.pick)}</b><span class="meta"><span>Contracts <b>${n(b)}</b></span><span>Stake <b>${money(cost(b))}</b></span><span>Entry <b>${b.price|0}¢</b></span><span>To win <b class="up">${signed(n(b)*100-cost(b))}</b></span></span></div>`).join('');
 }
 function renderOnLine(ms){
  renderSlushPicks();
@@ -1816,18 +1829,20 @@ function renderOnLine(ms){
   tot+=cost(b);pay+=n(b)*100;
   for(const id of backersOf(b)){if(!ms.some(m=>m.id===id))continue;const sh=shareOf(b,id);if(sh&&sh.c>0)per.set(id,(per.get(id)||0)+sh.c)}
  }
- if(whoF&&!per.has(whoF))whoF='';
+ const lo=open.filter(longPick),lc=lo.reduce((a,b)=>a+cost(b),0),ll=longLabel(lo);
+ if(whoF==='__long'?!lo.length:(whoF&&!per.has(whoF)))whoF='';
  const me=myPlayer(),rows=[...per.entries()].sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])));
  $('olAmt').textContent=money(tot);
  $('olSub').textContent=`${open.length} open pick${open.length===1?'':'s'} · pays ${money(pay)} if ${open.length===1?'it hits':'they all hit'}`;
- $('olPpl').innerHTML=(rows.length?`<button type="button" class="op" data-f="" aria-pressed="${!whoF}"><b>All</b></button>`:'')+rows.map(([id,c])=>`<button type="button" class="op${id===me?' me':''}" data-f="${esc(id)}" aria-pressed="${whoF===id}"><b>${esc(nameOf(id))}${id===me?' <span class="sm">· you</span>':''}</b><span class="num">${money(c)}</span></button>`).join('');
- $('olHint').textContent=!rows.length?'':whoF?`Showing only ${nameOf(whoF)}’s bets. Tap All to see everyone’s.`:'';
+ $('olPpl').innerHTML=(rows.length?`<button type="button" class="op" data-f="" aria-pressed="${!whoF}"><b>All</b></button>`:'')+rows.map(([id,c])=>`<button type="button" class="op${id===me?' me':''}" data-f="${esc(id)}" aria-pressed="${whoF===id}"><b>${esc(nameOf(id))}${id===me?' <span class="sm">· you</span>':''}</b><span class="num">${money(c)}</span></button>`).join('')+(lo.length?`<button type="button" class="op" data-f="__long" aria-pressed="${whoF==='__long'}"><b>${esc(ll)}</b><span class="num">${money(lc)}</span></button>`:'');
+ $('olHint').textContent=!rows.length?'':whoF==='__long'?`${ll} picks run for months, so they’re kept here instead of in the list. Tap All to go back.`:whoF?`Showing only ${nameOf(whoF)}’s bets. Tap All to see everyone’s.`:lo.length?`${ll} picks are under their own tab.`:'';
  box.hidden=false;
 }
 function renderList(){const ms=members();renderOnLine(ms);$('list').innerHTML=renderMatches(ms);renderDoneNote();tick()}
 /* under the list: how many finished picks moved to the players' history, with a way there */
 function renderDoneNote(){
  const el=$('doneNote');if(!el)return;
+ if(whoF==='__long'){el.hidden=true;el.innerHTML='';return}
  const n=bets.filter(b=>!unbought(b)&&isFinal(b)&&(!whoF||backersOf(b).includes(whoF))).length;
  el.hidden=!(n&&$('list').children.length);
  if(el.hidden){el.innerHTML='';return}
@@ -1844,7 +1859,8 @@ $('olPpl').addEventListener('click',e=>{const t=e.target.closest('[data-f]');if(
 function renderMatches(ms){
  const g=new Map();
  /* finished picks (won, lost or sold) leave Matches, like covered ones; they stay in each player's history under Standings */
- for(const b of bets){if(isPend(b)||covered(b)||isFinal(b))continue;if(whoF&&(isVote(b)||!backersOf(b).includes(whoF)))continue;const k=mkey(b);if(!g.has(k))g.set(k,[]);g.get(k).push(b)}
+ const LT=whoF==='__long';
+ for(const b of bets){if(isPend(b)||covered(b)||isFinal(b))continue;if(LT!==longPick(b))continue;if(whoF&&!LT&&(isVote(b)||!backersOf(b).includes(whoF)))continue;const k=mkey(b);if(!g.has(k))g.set(k,[]);g.get(k).push(b)}
  const live=x=>x.some(b=>b.status==='open'||(isVote(b)&&!ended(b)));
  const groups=[...g.values()].map(x=>x.sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0))).sort((a,b)=>{const la=live(a),lb=live(b);if(la!==lb)return la?-1:1;return la?when(a[0])-when(b[0]):when(b[0])-when(a[0])});
  const me=myPlayer();
@@ -1860,6 +1876,13 @@ function renderMatches(ms){
   const sname=sk.map(x=>sides.find(b=>sideKey(b.pick)===x).pick||'Side'),counts=sk.map(x=>new Set(sides.filter(b=>sideKey(b.pick)===x).flatMap(b=>backersOf(b))).size),tot=counts.reduce((a,c)=>a+c,0);
   const ticker=!whoF&&sk.length>1?`<div class="ticker" role="img" aria-label="${esc(sname.map((nm,i)=>`${nm}: ${counts[i]}`).join(', '))}">${sname.map((nm,i)=>`<span class="seg2 s${i%4}" style="flex:${tot?counts[i]:1} 1 0"></span>`).join('')}</div><div class="tickl">${sname.map((nm,i)=>`<span><i class="sw s${i%4}"></i>${esc(nm)} <b>${counts[i]}</b></span>`).join('')}</div>`:'';
   const sub=`${esc(f.league||'')}${votingOpen?cd('vote'):joinOpen?cd('join'):voteSides.length?' · voting closed at the final whistle':''}${pxAge(sides)}`;
+  if(LT){
+   /* one compact table: team, who, contracts, stake and what it pays; the full cards (edit, sell, back) fold away underneath */
+   const bo=sides.filter(b=>!isVote(b)).sort((a,b)=>String(a.pick).localeCompare(String(b.pick))||cost(b)-cost(a));
+   const tc=bo.reduce((a,b)=>a+cost(b),0),tn=bo.reduce((a,b)=>a+n(b),0),tw=bo.reduce((a,b)=>a+n(b)*100-cost(b),0);
+   const trs=bo.map(b=>`<tr><td><b>${esc(b.pick||'—')}</b><small>${esc(andJoin(backersOf(b).map(nameOf)))} · ${b.price|0}¢${fin(b.now)?' · now '+b.now+'¢':''}</small></td><td class="r">${n(b)}</td><td class="r">${money(cost(b))}</td><td class="r up">${signed(n(b)*100-cost(b))}</td></tr>`).join('');
+   return `<li class="mcard"><div class="mbh"><div class="ko"><b>${esc(k.d)}</b><span>${esc(k.t)}</span></div><div><div class="match">${esc(f.match)}</div><div class="sm">${sub}</div></div><span class="mstate ${sc}">${state}</span></div>${ticker}<table class="lgt"><thead><tr><th>Pick</th><th class="r">Contracts</th><th class="r">Stake</th><th class="r">To win</th></tr></thead><tbody>${trs}</tbody><tfoot><tr><td>${bo.length} pick${bo.length===1?'':'s'}</td><td class="r">${tn}</td><td class="r">${money(tc)}</td><td class="r up">${signed(tw)}</td></tr></tfoot></table><details class="lgmore"><summary>Edit, sell or back these picks</summary><div class="sides">${rowsFor(sides,ms,me,'')}</div></details></li>`;
+  }
   return `<li class="mcard"><div class="mbh"><div class="ko"><b>${esc(k.d)}</b><span>${esc(k.t)}</span></div><div><div class="match">${esc(f.match)}</div><div class="sm">${sub}</div></div><span class="mstate ${sc}">${state}</span></div>${ticker}<div class="sides">${rowsFor(sides,ms,me,whoF)}</div></li>`;
  }).join('');
 }
