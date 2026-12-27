@@ -1441,7 +1441,7 @@ function personHTML({m,s},i,rv){
  const tiles=[
   tile('Balance',money(s.now)),
   tile('Profit',signed(s.pl),cls(s.pl)),
-  tile('This week',pw?signed(pw.gain):'…',pw?cls(pw.gain):'',pw&&pw.cut>0?usd(pw.cut)+' goes in Sunday':''),
+  tile('This week',pw?signed(pw.gain):FOW?'—':'…',pw?cls(pw.gain):'',pw&&pw.cut>0?usd(pw.cut)+' goes in Sunday':FOW&&!pw?'week closed':''),
   tile('Put in',money(s.base),'',putNote([m])),
   tile('Cash left',money(s.cash),s.cash<0?'down':''),
   tile('In open picks',money(s.openV),'',s.openPay?'pays '+money(s.openPay)+' if all hit':''),
