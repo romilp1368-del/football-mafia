@@ -812,7 +812,7 @@
       if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     } catch (e) {}
   })();
-  var BANNER = { text: '', until: 0 }; // no banner right now; set text and an end time to show one
+  var BANNER = { text: 'Advik started a rivalry: TOT vs BHA', until: Date.UTC(2026, 11, 29, 21, 30) }; // until Dec 29, 2026, 4:30 PM New York time (the final whistle of Tottenham vs Brighton)
   function paintBanner() {
     if (!BANNER.text || Date.now() > BANNER.until || $('fmBanner') || !document.body) return;
     var el = document.createElement('div');
