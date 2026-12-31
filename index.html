@@ -3253,6 +3253,19 @@ applyLayout();
 /* light mode: profit green and team names dark enough to read on cream */
 :root{--up:light-dark(#137443,#4fc58b)}
 :root[data-theme=light] .rvx-p{color:color-mix(in srgb,var(--c) 40%,var(--ink))}
+
+/* elegance: a fine guilloche, the engraving on banknotes and share certificates, behind the header */
+.topbar::after{content:"";position:absolute;z-index:-1;inset:0;background:url(guilloche.svg?v=da76601f) center/480px 220px repeat-x;opacity:.13;pointer-events:none}
+:root[data-theme=light] .topbar::after{opacity:.17}
+
+/* elegance: summaries read like a statement, fine rules between rows instead of boxes; labels in sentence case */
+.sq{gap:0 24px}
+.sqt{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 0 14px;min-height:0}
+.sqt>span{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
+.lgt th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500}
+.colr .cl,.przr .cl,.bsub{text-transform:none;letter-spacing:0;font-size:13px}
+.bwrap h4,.otll{text-transform:none;letter-spacing:0}
+.co-lab{text-transform:none;letter-spacing:0;font-size:13px}
 </style>
 </body>
 </html>

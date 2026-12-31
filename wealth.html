@@ -472,6 +472,19 @@ main:not([data-view=yield])>[data-v=yield]{display:none}
 .lab{font-size:12px;letter-spacing:.145em}
 th{font-size:12px;letter-spacing:.05em}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* elegance: a fine guilloche, the engraving on banknotes and share certificates, behind the header */
+.top{position:relative;isolation:isolate}.top::after{content:"";position:absolute;z-index:-1;inset:0;background:url(guilloche.svg?v=da76601f) center/480px 220px repeat-x;opacity:.13;pointer-events:none}
+:root[data-theme=light] .top::after{opacity:.17}
+
+/* elegance: summaries read like a statement, fine rules between rows instead of boxes; labels in sentence case */
+.tiles{gap:0 24px}
+.tile{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 0 14px;min-height:0}
+.lab{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
+th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500}
+/* light mode: profit green dark enough to read on cream */
+:root[data-theme=light]{--up:#137443}
+:root[data-theme=light] .top{--up:#7fe0aa}
 </style>
 </body>
 </html>

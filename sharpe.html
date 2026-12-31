@@ -2085,6 +2085,17 @@ th.r,td.r{text-align:right}
 .tk{font-size:12px;letter-spacing:0}
 .rets span{font-size:12px}
 .asw button i{font-size:12px}
+
+/* elegance: a fine guilloche, the engraving on banknotes and share certificates, behind the header */
+.top{isolation:isolate}.top::after{content:"";position:absolute;z-index:-1;inset:0;background:url(guilloche.svg?v=da76601f) center 40px/480px 220px repeat-x;opacity:.13;pointer-events:none}
+:root[data-theme=light] .top::after{opacity:.17}
+
+/* elegance: summaries read like a statement, fine rules between rows instead of boxes; labels in sentence case */
+.stats{gap:0 24px}
+.stats .st{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 0 14px;min-height:0;--line:rgba(255,255,255,.12)}
+.kick,.lab,.totw .k,.rvl h4,.day{text-transform:none;letter-spacing:0}
+.kick{font-size:13px;font-weight:500}
+.lab{font-size:13px;font-weight:500}
 </style>
 </body>
 </html>
