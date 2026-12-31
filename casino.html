@@ -403,7 +403,7 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
  </div>
 </header>
 
-<main>
+<main><h1 class="vh">Casino</h1>
  <div class="wrap grid">
   <div>
    <div class="modes" role="group" aria-label="Casino" id="modePick">
@@ -1516,5 +1516,18 @@ body.practice #lbPick,body.practice #admin,body.practice #liveCard,body.practice
   FM.onReady(function (sess) { S = sess; refresh().then(pullChat); });
 })();
 </script>
+<style id="ux">
+/* tap areas: every button answers a press in at least 44px; how it looks doesn't change */
+.games button,.seg button,.rules summary{position:relative}
+.games button::after,.seg button::after,.rules summary::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+/* small labels: 12px, letters a touch closer so each label keeps its width */
+.zlab{font-size:12px;letter-spacing:.125em}
+.lab,.bal .lab{font-size:12px;letter-spacing:.145em}
+.last .lab{font-size:12px;letter-spacing:.07em}
+.lab2{font-size:12px;letter-spacing:.02em}
+.ptab .ph{font-size:12px;letter-spacing:.04em}
+.bspot small{font-size:12px;letter-spacing:.02em}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
 </body>
 </html>

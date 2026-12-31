@@ -851,7 +851,9 @@
       '#fmGetDlg .fga-link button{flex:none;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer}#fmGetDlg .fga-link button:hover{background:rgba(255,255,255,.18)}' +
       '#fmGetDlg .fga-btns{display:flex;justify-content:flex-end}' +
       '#fmGetDlg .fga-btns button{min-height:44px;padding:0 24px;border:0;border-radius:999px;background:#c9a54c;color:#1a1405;font:700 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
-      '.fm-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);background:#11301f;color:#cdf6dd;border:1px solid #2d6c47;border-radius:999px;padding:9px 16px;font:600 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 14px 30px -14px rgba(0,0,0,.7);transition:opacity .4s}.fm-toast.out{opacity:0}';
+      '.fm-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);background:#11301f;color:#cdf6dd;border:1px solid #2d6c47;border-radius:999px;padding:9px 16px;font:600 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 14px 30px -14px rgba(0,0,0,.7);transition:opacity .4s}.fm-toast.out{opacity:0}' +
+      /* tap areas: header buttons answer a press in at least 44px; how they look doesn't change */
+      '.fm-apps a,.fm-get,.fm-theme{position:relative}.fm-apps a::after,.fm-get::after,.fm-theme::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}';
   }
 
   /* ---------- account card and the owner's login controls ---------- */

@@ -3239,5 +3239,20 @@ applyLayout();
 })();
 }
 </script>
+<style id="ux">
+/* tap areas: every button answers a press in at least 44px; how it looks doesn't change */
+.op,.ptabs button,.mdel{position:relative}
+.op::after,.ptabs button::after,.mdel::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+#meSel,#asSel{min-height:44px}
+/* small labels: 12px, letters a touch closer so each label keeps its width */
+.sqt>span{font-size:12px;letter-spacing:.04em}
+.co-lab{font-size:12px;letter-spacing:.11em}
+.stmt .sfoot{font-size:12px;letter-spacing:.04em}
+.stmt .to span{font-size:12px;letter-spacing:.085em}
+.rvx-st{font-size:12px;letter-spacing:0}
+/* light mode: profit green and team names dark enough to read on cream */
+:root{--up:light-dark(#137443,#4fc58b)}
+:root[data-theme=light] .rvx-p{color:color-mix(in srgb,var(--c) 40%,var(--ink))}
+</style>
 </body>
 </html>

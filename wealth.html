@@ -132,7 +132,7 @@ main:not([data-view=yield])>[data-v=yield]{display:none}
   </div>
  </div>
 </header>
-<main class="wrap" id="wMain">
+<main class="wrap" id="wMain"><h1 class="vh">Syndicate Fund</h1>
  <div class="views" role="tablist" aria-label="View" id="views" hidden><button type="button" role="tab" data-view="fund" aria-selected="true">Syndicate Fund</button><button type="button" role="tab" data-view="yield" aria-selected="false">Cash yield</button></div>
 
  <section class="panel" id="yieldBox" data-v="yield">
@@ -461,5 +461,17 @@ main:not([data-view=yield])>[data-v=yield]{display:none}
   setInterval(function () { if (!document.hidden) load(); }, 60000);
 })();
 </script>
+<style id="ux">
+/* tap areas: every button answers a press in at least 44px; how it looks doesn't change */
+.days{padding:4px 0;margin:8px 0 -2px}
+.days button{position:relative}
+.days button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+#lMonth{min-height:44px}
+/* small labels: 12px, letters a touch closer so each label keeps its width */
+.src,.feed .src{font-size:12px;letter-spacing:0}
+.lab{font-size:12px;letter-spacing:.145em}
+th{font-size:12px;letter-spacing:.05em}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
 </body>
 </html>

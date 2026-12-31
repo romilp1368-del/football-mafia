@@ -2074,5 +2074,17 @@ th.r,td.r{text-align:right}
   FM.onReady(function (sess) { S = sess; load(); });
 })();
 </script>
+<style id="ux">
+/* tap areas: every button answers a press in at least 44px; how it looks doesn't change */
+.rng button,.btn,.lnk,.tbtn,.rvtabs button{position:relative}
+.rng button::after,.btn::after,.lnk::after,.tbtn::after,.rvtabs button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.rvtabs button{min-height:38px}
+.srch{min-height:44px}
+#mType,#mSym{min-height:44px}
+/* small labels: 12px */
+.tk{font-size:12px;letter-spacing:0}
+.rets span{font-size:12px}
+.asw button i{font-size:12px}
+</style>
 </body>
 </html>
