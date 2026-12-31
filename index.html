@@ -641,7 +641,7 @@ body[data-layout=phone] .rtiles{grid-template-columns:1fr 1fr}
 .mbadge{flex:none;font:600 12.5px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;background:#d3322a;border-radius:999px;padding:5px 9px}
 </style>
 <div class="wrap">
- <div class="hd"><div><h2>Cash out</h2><span class="cnt">Football Mafia winnings only · nobody pays in</span></div></div>
+ <div class="hd"><div><h2>Cash out</h2><span class="cnt">Only Football Mafia winnings can be cashed out. Nobody pays in.</span></div></div>
  <div class="cardx co-card" id="coCard"><div class="skel"><i></i><i style="width:60%"></i></div></div>
 </div>
 </section>
@@ -1337,8 +1337,8 @@ function renderWeekly(){
  {const lead=weekPrizes(monthStartMs(mNow),now+DAY),tot=members().map(m=>[m.name,bonusIn(m)]).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]),pc=x=>`<span class="ttlc"><b>${esc(nameOf(x.id))}</b> ${usd(x.c)}</span>`;
   $('prizes').hidden=!bets.some(b=>!unbought(b)&&!isVote(b));
   $('prizes').innerHTML=`<div class="hd" style="margin:0"><h3>Monthly prizes</h3><span class="cnt">$3 · $2 · $1 to the month’s top 3</span></div>
-  ${monthStartMs(mNow)<=poolStart()?'':`<div class="przr"><span class="cl">${esc(monthName(mPrev))}</span>${pz.length?pz.map(pc).join('')+(pd?' <span class="sm">· paid</span>':''):'<span class="sm">Nobody finished that month up</span>'}${owner&&!pd&&pz.length?`<button class="btn edit pri" type="button" data-prizes-month="${mPrev}">Pay prizes from slush</button>`:''}</div>`}
-  <div class="przr"><span class="cl">This month</span>${lead.length?lead.map(pc).join('')+' <span class="sm">· leading so far</span>':'<span class="sm">Nobody up yet</span>'}</div>
+  ${monthStartMs(mNow)<=poolStart()?'':`<div class="przr"><span class="cl">${esc(monthName(mPrev))}</span>${pz.length?pz.map(pc).join('')+(pd?' <span class="sm">Paid</span>':''):'<span class="sm">Nobody finished that month up</span>'}${owner&&!pd&&pz.length?`<button class="btn edit pri" type="button" data-prizes-month="${mPrev}">Pay prizes from slush</button>`:''}</div>`}
+  <div class="przr"><span class="cl">This month</span>${lead.length?lead.map(pc).join('')+' <span class="sm">Leading so far</span>':'<span class="sm">Nobody up yet</span>'}</div>
   ${tot.length?`<div class="przr"><span class="cl">All-time</span>${tot.map(([n,c])=>`<span class="ttlc"><b>${esc(n)}</b> ${usd(c)}</span>`).join('')}</div>`:''}`}
  $('titles').hidden=!bets.some(b=>!unbought(b)&&!isVote(b));
  const allB=[...won.map(x=>[...x,false]),...early.map(x=>[...x,true])],hon=allB.filter(x=>!ROAST.has(x[0])),rst=allB.filter(x=>ROAST.has(x[0]));
@@ -1933,7 +1933,7 @@ function renderSettle(st){
  $('settleList').innerHTML=st.map(({m,s})=>`<div class="crow"><div><b>${esc(m.name)}</b><span class="sm"><span class="${cls(s.pl)}">${signed(s.pl)}</span> · ${money(s.cash)} cash${s.openV?` · ${money(s.openV)} in picks`:''}${s.out?` · ${money(s.out)} paid out`:''}</span></div><div class="amt">${money(s.now)}${owner&&s.cash>0?`<button class="btn" type="button" data-payout="${esc(m.id)}">Pay ${money(s.cash)}</button>`:'<small>owed now</small>'}</div></div>`).join('')||'<p class="sm">No players yet.</p>';
  $('settleTbl').innerHTML=`<thead><tr><th>Player</th><th class="r">Put in</th>${anyOut?'<th class="r">Paid out</th>':''}<th class="r">Cash now</th><th class="r">In open picks</th><th class="r">Owed now</th><th class="r">Up / down</th><th></th></tr></thead><tbody>${st.map(({m,s})=>`<tr><td>${esc(m.name)}</td><td class="r">${money(s.own)}</td>${anyOut?`<td class="r">${money(s.out)}</td>`:''}<td class="r">${money(s.cash)}</td><td class="r">${money(s.openV)}</td><td class="r"><b>${money(s.now)}</b></td><td class="r ${cls(s.pl)}">${signed(s.pl)}</td><td class="act">${owner&&s.cash>0?`<button class="btn edit" type="button" data-payout="${esc(m.id)}">Pay out ${money(s.cash)}</button>`:''}</td></tr>`).join('')||`<tr><td colspan="${anyOut?8:7}">No players yet.</td></tr>`}</tbody>`;
  const t=totals();
- $('settleNote').textContent=`Slush fund ${money(slushBal())} kept separately${t.openN?` · ${t.openN} open pick${t.openN===1?'':'s'} to settle`:''}`;
+ $('settleNote').textContent=`The slush fund (${money(slushBal())}) is kept separately.${t.openN?` ${t.openN} open pick${t.openN===1?' is':'s are'} still to settle.`:''}`;
 }
 function settleText(){
  const st=standings();
@@ -3266,6 +3266,21 @@ applyLayout();
 .colr .cl,.przr .cl,.bsub{text-transform:none;letter-spacing:0;font-size:13px}
 .bwrap h4,.otll{text-transform:none;letter-spacing:0}
 .co-lab{text-transform:none;letter-spacing:0;font-size:13px}
+
+/* elegance, part two: prizes, standings, matches and chat on fine rules instead of boxed cards */
+.prz,.otl{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:14px 0 6px}
+.tbl{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+.tbl .row{padding-left:2px;padding-right:2px}
+.prz .ttlc{background:none;border:0;padding:0 8px 0 0;font-size:14px}
+.list{gap:0}
+.mcard{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:16px 0}
+.chat{background:none;border-width:1px 0;border-radius:0}
+.chat .bub{background:var(--card)}
+.przr{display:block;padding-left:92px;text-indent:-92px;line-height:1.9}
+.przr .sm{display:block}
+.przr>*{text-indent:0}
+.przr .cl{display:inline-block;width:92px;min-width:0}
+.przr .ttlc{display:inline-block}
 </style>
 </body>
 </html>

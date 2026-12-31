@@ -126,7 +126,7 @@ main:not([data-view=yield])>[data-v=yield]{display:none}
    <div>
     <div class="lab" id="wName">Syndicate Fund</div>
     <div class="big" id="wTotal">—</div>
-    <div class="note" id="wNote">Half of each player’s winning week, set aside to grow</div>
+    <div class="note" id="wNote">Half of each player’s winning week, set aside to grow.</div>
    </div>
    <div class="me" id="wMe" hidden><span class="lab">Your share</span><b id="wMine">—</b><small id="wMineSub"></small></div>
   </div>
@@ -332,8 +332,8 @@ main:not([data-view=yield])>[data-v=yield]{display:none}
     var pTot = pSum(function (x) { return +x.cut; }), pFm = pSum(function (x) { return +x.cutB; }), pCas = pSum(function (x) { return +x.cutC; });
     var pMine = pSum(function (x) { return x.m === r.me ? +x.cut : 0; });
     var pWhen = pEnd && pEnd - Date.now() < 864e5 ? 'tonight at 11:59 PM' : 'Sunday night';
-    var comes = function (c) { return '+' + usd(c) + ' comes in ' + pWhen; };
-    $('wNote').textContent = 'Half of each player’s winning week, set aside to grow' + (pTot > 0 ? ' · ' + comes(pTot) : '');
+    var comes = function (c) { return '+' + usd(c) + ' comes in ' + (pWhen === 'Sunday night' ? 'on Sunday night' : pWhen); };
+    $('wNote').textContent = 'Half of each player’s winning week, set aside to grow.' + (pTot > 0 ? '\n' + comes(pTot) + '.' : '');
     $('tFm').textContent = money(fmT); $('tCas').textContent = money(casT);
     var closed = wkN ? wkN + ' week' + (wkN === 1 ? '' : 's') + ' closed' : 'The first week closes ' + pWhen;
     $('tFmN').textContent = pFm > 0 ? comes(pFm) : closed;
@@ -343,7 +343,7 @@ main:not([data-view=yield])>[data-v=yield]{display:none}
       var mv = mine ? Math.round(mine.sh * nav * 100) : 0;
       $('wMe').hidden = false; $('wMine').textContent = money(mv);
       $('wMineSub').textContent = mine && shares > 0 && mine.sh > 0
-        ? (Math.round(mine.sh * 100) / 100) + ' shares · ' + Math.round(1000 * mine.sh / shares) / 10 + '% of the fund' + (pMine > 0 ? ' · ' + comes(pMine) : '')
+        ? (Math.round(mine.sh * 100) / 100) + ' shares · ' + Math.round(1000 * mine.sh / shares) / 10 + '% of the fund' + (pMine > 0 ? '\n' + comes(pMine) + '.' : '')
         : pMine > 0 ? comes(pMine) : 'Your first winning week starts it';
     }
     // members
@@ -485,6 +485,9 @@ th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500}
 /* light mode: profit green dark enough to read on cream */
 :root[data-theme=light]{--up:#137443}
 :root[data-theme=light] .top{--up:#7fe0aa}
+
+/* notes: one thought per line */
+#wNote,#wMineSub{white-space:pre-line}
 </style>
 </body>
 </html>

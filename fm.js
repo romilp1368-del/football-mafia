@@ -412,7 +412,7 @@
   var initials = function (n) { var w = String(n || '?').trim().split(/\s+/); return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); };
   function gateHtml() {
     return '<div class="fmg-wrap">' +
-      '<div class="fmg-head"><span class="fmg-mark" aria-hidden="true">' + SHIELD + '</span><div class="fmg-name" id="fmgPool">Sharpe Syndicate</div><div class="fmg-kick">Private · Members only</div>' +
+      '<div class="fmg-head"><span class="fmg-mark" aria-hidden="true">' + SHIELD + '</span><div class="fmg-name" id="fmgPool">Sharpe Syndicate</div><div class="fmg-kick">Members only</div>' +
       '<svg class="fmg-art" viewBox="0 0 400 140" aria-hidden="true"><defs><linearGradient id="fmgA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c9a54c" stop-opacity=".28"/><stop offset="1" stop-color="#c9a54c" stop-opacity="0"/></linearGradient></defs>' +
       '<path d="M0 120 L40 112 L80 116 L120 96 L160 100 L200 78 L240 84 L280 58 L320 64 L360 36 L400 24 L400 140 L0 140Z" fill="url(#fmgA)"/>' +
       '<path d="M0 120 L40 112 L80 116 L120 96 L160 100 L200 78 L240 84 L280 58 L320 64 L360 36 L400 24" fill="none" stroke="#c9a54c" stroke-width="2" stroke-linejoin="round"/>' +
@@ -420,7 +420,7 @@
       '<div class="fmg-card">' +
       '<button type="button" class="fmg-back" data-k="back" id="fmgBack" hidden aria-label="Choose another account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '<div class="fmg-who" id="fmgWho" hidden></div>' +
-      '<h1 id="fmgT">Choose your account</h1>' +
+      '<h2 id="fmgT">Choose your account</h2>' +
       '<p class="fmg-sub" id="fmgSub" hidden></p>' +
       '<div class="fmg-names" id="fmgNames"><p class="fmg-load">Loading members…</p></div>' +
       '<div class="fmg-pin" id="fmgPin" hidden>' +
@@ -447,7 +447,7 @@
       '.fmg-name{font:700 24px/1.1 "Source Serif 4",Georgia,serif;color:#fff;letter-spacing:.01em;margin-top:12px}' +
       '.fmg-kick{font:600 10.5px/1.4 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#c9a54c;margin-top:6px}' +
       '.fmg-card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.03));border:1px solid rgba(201,165,76,.28);border-radius:22px;padding:26px 20px 22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
-      '.fmgate h1{font:600 17px/1.3 Inter,system-ui,sans-serif;margin:0 0 18px;color:#dfe6f0;text-align:center;letter-spacing:.01em}' +
+      '.fmgate #fmgT{font:600 17px/1.3 Inter,system-ui,sans-serif;margin:0 0 18px;color:#dfe6f0;text-align:center;letter-spacing:.01em}' +
       '.fmg-sub:not([hidden]){display:block}.fmg-sub{margin:-12px 0 16px;color:#9fb0c6;font-size:14px;text-align:center}' +
       '.fmg-back{position:absolute;top:14px;left:12px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#9fb0c6;display:grid;place-items:center;cursor:pointer}.fmg-back:hover{background:rgba(255,255,255,.07);color:#fff}' +
       '.fmg-names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}' +
@@ -480,7 +480,7 @@
         '.fmg-mark svg{width:84px}.fmg-name{font-size:44px;margin-top:22px}.fmg-kick{font-size:12px;margin-top:10px}' +
         '.fmg-art{display:block;width:100%;max-width:420px;margin-top:40px}' +
         '.fmg-card{padding:34px 30px 28px;grid-column:2}.fmg-foot,.fmg-get{grid-column:2}' +
-        '.fmgate h1{font-size:19px}' +
+        '.fmgate #fmgT{font-size:19px}' +
         '.fmg-names .fmg-av{width:64px;height:64px;font-size:20px}' +
       '}' +
       '.fmg-foot:empty{display:none}.fmg-foot{margin:16px 4px 0;color:#7d8aa0;font-size:12.5px;text-align:center}.fmg-foot button{background:none;border:0;color:#c9a54c;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}' +
@@ -760,7 +760,7 @@
     var url = location.origin + location.pathname.replace(/[^\/]*$/, '');
     d.dataset.url = url;
     d.innerHTML = '<div class="fga">' +
-      '<div class="fga-top"><img class="fga-ic" src="icon-192.png" alt="" width="52" height="52"><div><h2 id="fmGetT">Get the app</h2><p class="fga-sub">Private · Members only</p></div>' +
+      '<div class="fga-top"><img class="fga-ic" src="icon-192.png" alt="" width="52" height="52"><div><h2 id="fmGetT">Get the app</h2><p class="fga-sub">Members only</p></div>' +
       '<button type="button" class="fga-x" data-ga="close" aria-label="Close">' + GI.x + '</button></div>' +
       '<p class="fga-lead">' + s.lead + '</p>' +
       '<ol>' + s.steps.map(function (t) { return '<li><span>' + t + '</span></li>'; }).join('') + '</ol>' +
@@ -853,6 +853,10 @@
       '#fmGetDlg .fga-btns button{min-height:44px;padding:0 24px;border:0;border-radius:999px;background:#c9a54c;color:#1a1405;font:700 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
       '.fm-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);background:#11301f;color:#cdf6dd;border:1px solid #2d6c47;border-radius:999px;padding:9px 16px;font:600 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 14px 30px -14px rgba(0,0,0,.7);transition:opacity .4s}.fm-toast.out{opacity:0}' +
       /* tap areas: header buttons answer a press in at least 44px; how they look doesn't change */
+      '/* sign-in screen: the same engraving as the headers, in place of the striped texture and the chart drawing; the small line in normal case */' +
+      '.fmgate::before{background:radial-gradient(1000px 600px at 50% -20%,rgba(46,82,138,.55),transparent 62%),radial-gradient(600px 420px at 50% 120%,rgba(201,165,76,.12),transparent 60%)}' +
+      '.fmgate::after{content:"";position:fixed;inset:0;z-index:-1;background:url(guilloche.svg?v=da76601f) center/480px 220px repeat;opacity:.05;pointer-events:none}' +
+      '.fmg-art{display:none}.fmg-kick,#fmGetDlg .fga-sub{text-transform:none;letter-spacing:0;font-size:13px}@media (min-width:900px){.fmg-kick{font-size:15px}}' +
       '.fm-apps a,.fm-get,.fm-theme{position:relative}.fm-apps a::after,.fm-get::after,.fm-theme::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}';
   }
 
